@@ -5,6 +5,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "@/theme/theme";
 import { AuthProvider } from "@/lib/auth/AuthContext";
+import { NightActionsProvider } from "@/lib/nights/NightActions";
 import { ToastProvider } from "./Toast";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -13,7 +14,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <AuthProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            <NightActionsProvider>{children}</NightActionsProvider>
+          </ToastProvider>
         </AuthProvider>
       </ThemeProvider>
     </AppRouterCacheProvider>

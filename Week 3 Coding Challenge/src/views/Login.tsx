@@ -147,7 +147,7 @@ export function LoginView() {
       <Typography sx={{ mt: 4 }}>
         New here?{" "}
         <Link component={NextLink} href="/signup">
-          Sign up
+          Join Dance Tonight
         </Link>
       </Typography>
     </FormPage>

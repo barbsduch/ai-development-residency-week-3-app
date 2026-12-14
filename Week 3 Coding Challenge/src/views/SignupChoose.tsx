@@ -11,15 +11,15 @@ import { FormPage, PageTitle } from "@/components/ui";
 import { color } from "@/theme/tokens";
 
 const OPTIONS = [
-  { href: "/signup/dancer", title: "I dance", helper: "Find nights that suit you" },
-  { href: "/signup/organiser", title: "I run or promote nights", helper: "Host, teacher, DJ or promoter" },
+  { href: "/signup/dancer", title: "Join as a dancer", helper: "Find nights that suit you" },
+  { href: "/signup/organiser", title: "Join as an organiser", helper: "Host, teacher, DJ or promoter" },
 ];
 
 // FR-2
 export function SignupChooseView() {
   return (
     <FormPage width={520}>
-      <PageTitle>Sign up</PageTitle>
+      <PageTitle>Join Dance Tonight</PageTitle>
       <Typography variant="h2" id="choose-type" sx={{ mb: 2, fontWeight: 500 }}>
         How will you use Dance Tonight?
       </Typography>

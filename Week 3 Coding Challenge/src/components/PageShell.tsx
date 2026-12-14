@@ -5,6 +5,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
@@ -85,7 +86,7 @@ function AccountMenu() {
 }
 
 export function PageShell({ children }: { children: React.ReactNode }) {
-  const { account } = useAuth();
+  const { account, status } = useAuth();
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <a className="skip-link" href="#main">
@@ -95,7 +96,18 @@ export function PageShell({ children }: { children: React.ReactNode }) {
         <Container sx={{ maxWidth: layout.contentMax }} maxWidth={false}>
           <Toolbar disableGutters sx={{ minHeight: { xs: 64, sm: 72 }, justifyContent: "space-between" }}>
             <Logo />
-            {account ? <AccountMenu /> : null}
+            {account ? (
+              <AccountMenu />
+            ) : status === "ready" ? (
+              <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.5, sm: 1 } }}>
+                <Button variant="text" component={NextLink} href="/login" sx={{ px: { xs: 1.5, sm: 2 } }}>
+                  Log in
+                </Button>
+                <Button variant="contained" component={NextLink} href="/signup" sx={{ px: { xs: 2, sm: 3 } }}>
+                  Join
+                </Button>
+              </Box>
+            ) : null}
           </Toolbar>
         </Container>
       </AppBar>

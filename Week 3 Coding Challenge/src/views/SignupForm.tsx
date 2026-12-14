@@ -41,7 +41,7 @@ export function SignupFormView({ type }: { type: AccountType }) {
   const alertRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
-  const title = type === "dancer" ? "Sign up as a dancer" : "Sign up as an organiser";
+  const title = type === "dancer" ? "Join as a dancer" : "Join as an organiser";
 
   function markStarted() {
     if (!started.current) {

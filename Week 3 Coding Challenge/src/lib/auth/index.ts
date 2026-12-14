@@ -6,13 +6,16 @@ let backend: AuthBackend | null = null;
 
 /**
  * Picks the backend once per page load.
- * Supabase keys in .env.local → real Supabase. No keys → local mock (localhost only).
+ * Real Supabase only when NEXT_PUBLIC_USE_SUPABASE=true AND the keys are in .env.local.
+ * Otherwise → local dummy-data mode (data lives in this browser only).
+ * Barbara's decision (14 Dec 2026): build with dummy data first, switch to the real database later.
  */
 export function getAuthBackend(): AuthBackend {
   if (backend) return backend;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  backend = url && key ? new SupabaseAuthBackend(url, key) : new MockAuthBackend();
+  const useSupabase = process.env.NEXT_PUBLIC_USE_SUPABASE === "true";
+  backend = useSupabase && url && key ? new SupabaseAuthBackend(url, key) : new MockAuthBackend();
   return backend;
 }
 

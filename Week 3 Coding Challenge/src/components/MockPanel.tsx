@@ -30,14 +30,14 @@ export function MockPanel() {
       sx={{ mt: 2, p: 2, borderRadius: `${radius.control}px`, border: `1px dashed ${color.border.control}`, bgcolor: color.surface.soft }}
     >
       <Typography variant="body2" sx={{ fontWeight: 600 }}>
-        Local test mode
+        Dummy data mode
       </Typography>
       <Typography variant="body2" sx={{ color: "text.secondary" }}>
-        No Supabase keys yet, so accounts are saved in this browser only and emails go to a test inbox on screen.
+        The app isn&rsquo;t connected to the real database yet. Nights are sample data. Accounts and saved nights stay in this browser, and emails go to a test inbox on screen.
       </Typography>
       <FormControlLabel
         control={<Switch checked={failNext} onChange={(e) => setMockFailNext(e.target.checked)} />}
-        label={<Typography variant="body2">Make the next save fail (to see error messages)</Typography>}
+        label={<Typography variant="body2">Make the next save or load fail (to see error messages)</Typography>}
         sx={{ ml: 0, mt: 1 }}
       />
     </Box>
