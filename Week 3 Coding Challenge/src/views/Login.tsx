@@ -8,7 +8,6 @@ import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { MockInbox } from "@/components/MockPanel";
 import { FormAlert, FormPage, PageTitle, PasswordField } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AuthError } from "@/lib/auth/types";
@@ -112,7 +111,6 @@ export function LoginView() {
           )}
         </FormAlert>
       )}
-      {problem === "unconfirmed" && resend === "sent" && <MockInbox email={email} kind="signup" />}
 
       <Box component="form" noValidate onSubmit={onSubmit} sx={{ display: "grid", gap: 2.5, mt: problem === "unconfirmed" && resend === "sent" ? 3 : 0 }}>
         <TextField

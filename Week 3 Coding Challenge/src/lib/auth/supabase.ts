@@ -1,10 +1,9 @@
 // Real backend: Supabase Auth + the slice 1 tables (docs/data/schema-slice1.md).
-// Used automatically when NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
-// are set in .env.local. NOT TESTED YET: there is no Supabase project yet.
+// Needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local (and in Vercel).
 // Row level security in the database is what keeps each person's data private;
 // this file only asks for the signed-in person's own rows.
 
-import { createBrowserClient } from "@supabase/ssr";
+import { getSupabase } from "@/lib/supabase/client";
 import type { AuthError as SbAuthError, SupabaseClient } from "@supabase/supabase-js";
 import {
   Account,
@@ -28,6 +27,7 @@ function mapError(error: SbAuthError | { message?: string; code?: string; status
   if (code === "invalid_credentials") return new AuthError("invalid_credentials");
   if (code === "weak_password") return new AuthError("weak_password");
   if (code === "user_already_exists" || code === "email_exists") return new AuthError("email_taken");
+  if (code === "email_address_invalid" || code === "email_address_not_authorized") return new AuthError("email_invalid");
   if (code === "otp_expired" || code === "flow_state_expired" || code === "flow_state_not_found") {
     return new AuthError("link_expired");
   }
@@ -41,8 +41,8 @@ export class SupabaseAuthBackend implements AuthBackend {
   readonly kind = "supabase" as const;
   private client: SupabaseClient;
 
-  constructor(url: string, anonKey: string) {
-    this.client = createBrowserClient(url, anonKey);
+  constructor() {
+    this.client = getSupabase();
   }
 
   onChange(listener: () => void) {
@@ -121,9 +121,18 @@ export class SupabaseAuthBackend implements AuthBackend {
       return otpType;
     }
     if (code) {
+      const kind = params.get("next") === "/reset-password" ? "recovery" : "signup";
+      // The Supabase browser client may already have swapped the code for a session on page load.
+      // So: if a session exists, the link worked; only then try the swap ourselves.
+      const before = await this.client.auth.getSession();
+      if (before.data.session) return kind;
       const { error } = await this.client.auth.exchangeCodeForSession(code);
-      if (error) throw mapError(error);
-      return params.get("next") === "/reset-password" ? "recovery" : "signup";
+      if (error) {
+        const after = await this.client.auth.getSession();
+        if (after.data.session) return kind;
+        throw mapError(error);
+      }
+      return kind;
     }
     throw new AuthError("link_expired");
   }

@@ -8,7 +8,6 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import ArrowBack from "@mui/icons-material/ArrowBack";
-import { MockInbox } from "@/components/MockPanel";
 import { FormAlert, FormPage, FormSkeleton, PageTitle, PasswordField } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { emailError, landingPathFor, passwordError, setFlash, track } from "@/lib/helpers";
@@ -51,7 +50,6 @@ export function ForgotPasswordView() {
           If there&rsquo;s an account for <strong>{email.trim()}</strong>, we&rsquo;ve sent a reset link.
         </Typography>
         <Typography sx={{ color: "text.secondary" }}>The link works for 1 hour.</Typography>
-        <MockInbox email={email} kind="recovery" />
       </FormPage>
     );
 

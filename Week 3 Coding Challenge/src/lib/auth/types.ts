@@ -1,6 +1,4 @@
-// The one interface every screen talks to. Two implementations sit behind it:
-// - mock.ts: works on localhost with no keys (data lives in this browser only)
-// - supabase.ts: real Supabase Auth + database, used when the keys are in .env.local
+// The one interface every screen talks to. supabase.ts implements it (real Supabase Auth + database).
 // Field names match docs/data (schema-slice1.md) so swapping is a drop-in.
 
 export type AccountType = "dancer" | "organiser";
@@ -51,6 +49,8 @@ export interface Account {
 /** Errors the screens know how to explain. Anything else shows the generic network message. */
 export type AuthErrorCode =
   | "email_taken"
+  /** Supabase won't send to this address (made-up, or outside the team on the free email sender). */
+  | "email_invalid"
   | "invalid_credentials"
   | "email_not_confirmed"
   | "too_many_requests"
@@ -75,8 +75,7 @@ export interface SignUpInput {
 }
 
 export interface AuthBackend {
-  /** "mock" or "supabase", shown in the local test panel. */
-  readonly kind: "mock" | "supabase";
+  readonly kind: "supabase";
 
   /** Returns the signed-in account, or null when signed out. */
   getAccount(): Promise<Account | null>;

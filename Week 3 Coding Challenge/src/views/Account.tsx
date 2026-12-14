@@ -13,7 +13,6 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
 import { SignedInOnly } from "@/components/Guards";
-import { MockInbox } from "@/components/MockPanel";
 import { ContentPage, PageTitle } from "@/components/ui";
 import { ProfileSummary } from "@/components/ProfileSummary";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -129,7 +128,6 @@ function AccountDetails({ account }: { account: Account }) {
             Couldn&rsquo;t send the link. Check your connection and try again.
           </Alert>
         )}
-        {reset === "sent" && <MockInbox email={account.email} kind="recovery" />}
       </Section>
       <Divider />
 

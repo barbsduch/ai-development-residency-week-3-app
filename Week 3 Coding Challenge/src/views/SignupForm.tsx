@@ -79,6 +79,12 @@ export function SignupFormView({ type }: { type: AccountType }) {
       setPendingEmail(email.trim());
       router.push("/check-email");
     } catch (err) {
+      if (err instanceof AuthError && err.code === "email_invalid") {
+        setErrors((x) => ({ ...x, email: "We can't send an email to this address. Check it, or use another one." }));
+        setBusy(false);
+        setTimeout(() => refs.email.current?.focus(), 0);
+        return;
+      }
       setPassword("");
       setFormError(err instanceof AuthError && err.code === "email_taken" ? "email_taken" : "network");
       setBusy(false);

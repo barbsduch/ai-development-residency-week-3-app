@@ -2,14 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { MockInbox } from "@/components/MockPanel";
 import { FormAlert, FormPage, PageTitle } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AuthError } from "@/lib/auth/types";
@@ -80,7 +79,6 @@ export function CheckEmailView() {
         )}
       </Typography>
       {email && <ResendButton email={email} label="Send it again" />}
-      {email && <MockInbox email={email} kind="signup" />}
     </FormPage>
   );
 }
@@ -117,7 +115,6 @@ function ExpiredConfirm() {
         <Typography role="status" sx={{ mb: 3 }}>
           If <strong>{email.trim()}</strong> is waiting to be confirmed, we&rsquo;ve sent it a new link.
         </Typography>
-        <MockInbox email={email} kind="signup" />
       </FormPage>
     );
 
@@ -160,7 +157,6 @@ function ExpiredReset() {
 // FR-4.3, FR-4.4, FR-7 (the page every email link opens)
 export function ConfirmLinkView() {
   const { backend, refresh } = useAuth();
-  const router = useRouter();
   const params = useSearchParams();
   const [state, setState] = useState<"working" | "expired" | "error">("working");
   const ran = useRef(false);
@@ -173,21 +169,23 @@ export function ConfirmLinkView() {
       try {
         const kind = await backend.handleEmailLink(new URLSearchParams(params.toString()));
         const account = await refresh();
+        // A full page move (not router.replace): the app reloads with the new session,
+        // and the page can't get stuck on "Opening your link…" (bug found 12 Dec 2026).
         if (kind === "recovery") {
-          router.replace("/reset-password");
+          window.location.replace("/reset-password");
           return;
         }
         if (account) {
           track("email_confirmed", { type: account.profile.account_type });
-          router.replace(landingPathFor(account));
+          window.location.replace(landingPathFor(account));
         } else {
-          router.replace("/login");
+          window.location.replace("/login");
         }
       } catch (err) {
         setState(err instanceof AuthError && err.code === "link_expired" ? "expired" : "error");
       }
     })();
-  }, [backend, params, refresh, router]);
+  }, [backend, params, refresh]);
 
   if (state === "expired") return isRecovery ? <ExpiredReset /> : <ExpiredConfirm />;
   if (state === "error")
