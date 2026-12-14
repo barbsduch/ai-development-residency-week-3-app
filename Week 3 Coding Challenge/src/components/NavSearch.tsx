@@ -197,7 +197,7 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
               {filters.query ? `“${filters.query}”` : "Search nights, venues…"}
             </Typography>
             <Typography variant="body2" sx={{ color: color.text.secondary, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {where} · {when} · {style}
+              {[where.trim(), when, style].filter(Boolean).join(" · ")}
             </Typography>
           </Box>
         </ButtonBase>
