@@ -21,9 +21,13 @@ import Typography from "@mui/material/Typography";
 import AccountCircleOutlined from "@mui/icons-material/AccountCircleOutlined";
 import Close from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
+import Favorite from "@mui/icons-material/Favorite";
+import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { setFlash, setLeavingSession } from "@/lib/helpers";
-import { color, layout } from "@/theme/tokens";
+import { useNightActions } from "@/lib/nights/NightActions";
+import { color, layout, radius } from "@/theme/tokens";
+import { NavSearch } from "./NavSearch";
 
 type NavLink = { href: string; label: string };
 
@@ -74,38 +78,6 @@ function Logo() {
   );
 }
 
-/** Desktop links. The current page is underlined and marked with aria-current. */
-function DesktopLinks({ links }: { links: NavLink[] }) {
-  const pathname = usePathname();
-  return (
-    <Box component="nav" aria-label="Main" sx={{ display: { xs: "none", md: "block" } }}>
-      <Box component="ul" sx={{ display: "flex", gap: 1, listStyle: "none", m: 0, p: 0 }}>
-        {links.map((l) => {
-          const current = isCurrent(pathname, l.href);
-          return (
-            <li key={l.href}>
-              <Button
-                variant="text"
-                component={NextLink}
-                href={l.href}
-                aria-current={current ? "page" : undefined}
-                sx={{
-                  fontWeight: current ? 600 : 500,
-                  textDecoration: current ? "underline" : "none",
-                  textDecorationThickness: 2,
-                  textUnderlineOffset: 8,
-                }}
-              >
-                {l.label}
-              </Button>
-            </li>
-          );
-        })}
-      </Box>
-    </Box>
-  );
-}
-
 function AccountMenu() {
   const logOut = useLogOut();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -147,7 +119,7 @@ function AccountMenu() {
 }
 
 /** Phone and small tablet: ☰ opens a panel from the right with every link. */
-function MobileMenu({ links }: { links: NavLink[] }) {
+function MobileMenu({ links, joinHref = "/signup" }: { links: NavLink[]; joinHref?: string }) {
   const { account } = useAuth();
   const pathname = usePathname();
   const logOut = useLogOut();
@@ -200,7 +172,7 @@ function MobileMenu({ links }: { links: NavLink[] }) {
             </List>
           ) : (
             <Box sx={{ p: 3, display: "grid", gap: 1.5 }}>
-              <Button variant="contained" component={NextLink} href="/signup" onClick={() => setOpen(false)}>
+              <Button variant="contained" component={NextLink} href={joinHref} onClick={() => setOpen(false)}>
                 Join
               </Button>
               <Button variant="outlined" component={NextLink} href="/login" onClick={() => setOpen(false)}>
@@ -214,19 +186,56 @@ function MobileMenu({ links }: { links: NavLink[] }) {
   );
 }
 
+/** Pages where searching makes no sense (forms, onboarding). */
+const NO_SEARCH = ["/signup", "/login", "/welcome", "/forgot-password", "/reset-password", "/check-email", "/auth"];
+
 function Header() {
   const { account, status } = useAuth();
+  const { count } = useNightActions();
+  const pathname = usePathname();
   const links = useNavLinks();
+  const showSearch = !NO_SEARCH.some((p) => pathname.startsWith(p));
+  // On the organiser page, "Join" goes straight to the organiser sign-up.
+  const joinHref = pathname.startsWith("/organisers") ? "/signup/organiser" : "/signup";
+  const myNightsCurrent = isCurrent(pathname, "/my-nights");
+
   return (
     <AppBar position="sticky">
       <Container sx={{ maxWidth: layout.contentMax + 48, px: { xs: 2, sm: 3 } }} maxWidth={false}>
         <Toolbar disableGutters sx={{ minHeight: { xs: 64, sm: 72 }, gap: 2 }}>
           <Logo />
-          <Box sx={{ flex: 1, display: "flex", justifyContent: "center" }}>
-            <DesktopLinks links={links} />
+          <Box sx={{ flex: 1, display: "flex", justifyContent: "center", minWidth: 0 }}>
+            {showSearch ? (
+              <Box sx={{ display: { xs: "none", md: "block" } }}>
+                <NavSearch variant="desktop" />
+              </Box>
+            ) : null}
           </Box>
           {status !== "ready" ? null : account ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <Button
+                variant="text"
+                component={NextLink}
+                href="/my-nights"
+                aria-current={myNightsCurrent ? "page" : undefined}
+                aria-label={count ? `My nights, ${count} saved` : "My nights"}
+                startIcon={count ? <Favorite sx={{ color: color.action.primaryBg }} /> : <FavoriteBorder />}
+                sx={{
+                  display: { xs: "none", md: "inline-flex" },
+                  fontWeight: myNightsCurrent ? 600 : 500,
+                  textDecoration: myNightsCurrent ? "underline" : "none",
+                  textDecorationThickness: 2,
+                  textUnderlineOffset: 8,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                My nights
+                {count ? (
+                  <Box component="span" aria-hidden="true" sx={{ ml: 1, px: 0.75, minWidth: 22, borderRadius: `${radius.full}px`, bgcolor: color.text.primary, color: color.surface.canvas, fontSize: "0.75rem", fontWeight: 600, lineHeight: "20px", textAlign: "center" }}>
+                    {count}
+                  </Box>
+                ) : null}
+              </Button>
               <Box sx={{ display: { xs: "none", md: "block" } }}>
                 <AccountMenu />
               </Box>
@@ -234,16 +243,31 @@ function Header() {
             </Box>
           ) : (
             <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.5, sm: 1 } }}>
-              <Button variant="text" component={NextLink} href="/login" sx={{ display: { xs: "none", md: "inline-flex" } }}>
+              <Button
+                variant="text"
+                component={NextLink}
+                href="/organisers"
+                aria-current={isCurrent(pathname, "/organisers") ? "page" : undefined}
+                sx={{ display: { xs: "none", lg: "inline-flex" }, whiteSpace: "nowrap", fontWeight: isCurrent(pathname, "/organisers") ? 600 : 500, textDecoration: isCurrent(pathname, "/organisers") ? "underline" : "none", textDecorationThickness: 2, textUnderlineOffset: 8 }}
+              >
+                For organisers
+              </Button>
+              <Button variant="text" component={NextLink} href="/login" sx={{ display: { xs: "none", md: "inline-flex" }, whiteSpace: "nowrap" }}>
                 Log in
               </Button>
-              <Button variant="contained" component={NextLink} href="/signup" sx={{ px: { xs: 2, sm: 3 } }}>
+              <Button variant="contained" component={NextLink} href={joinHref} sx={{ px: { xs: 2, sm: 3 } }}>
                 Join
               </Button>
-              <MobileMenu links={links} />
+              <MobileMenu links={links} joinHref={joinHref} />
             </Box>
           )}
         </Toolbar>
+        {/* Phones and small tablets: search sits on its own row under the logo. */}
+        {showSearch ? (
+          <Box sx={{ display: { xs: "block", md: "none" }, pb: 1.5 }}>
+            <NavSearch variant="phone" />
+          </Box>
+        ) : null}
       </Container>
     </AppBar>
   );

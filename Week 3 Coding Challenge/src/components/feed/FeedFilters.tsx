@@ -34,7 +34,16 @@ export const pillOn = {
 } as const;
 
 /** Day chips. Scroll sideways on phones; every chip is a real button with aria-pressed. */
-export function WhenChips({ value, onChange }: { value: Filters["when"]; onChange: (w: Filters["when"]) => void }) {
+export function WhenChips({
+  value,
+  onChange,
+  wrap = false,
+}: {
+  value: Filters["when"];
+  onChange: (w: Filters["when"]) => void;
+  /** Wrap onto more lines instead of scrolling sideways. */
+  wrap?: boolean;
+}) {
   return (
     <Box
       role="group"
@@ -42,7 +51,8 @@ export function WhenChips({ value, onChange }: { value: Filters["when"]; onChang
       sx={{
         display: "flex",
         gap: 1,
-        overflowX: "auto",
+        flexWrap: wrap ? "wrap" : "nowrap",
+        overflowX: wrap ? "visible" : "auto",
         py: 0.5,
         px: 0.5,
         mx: -0.5,

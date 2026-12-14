@@ -15,6 +15,8 @@ interface NightActionsValue {
   isGoing: (id: string) => boolean;
   toggleSave: (night: Night) => void;
   toggleGoing: (night: Night) => void;
+  /** Nights saved or going (each counted once): shown on "My nights" in the nav. */
+  count: number;
 }
 
 const Ctx = createContext<NightActionsValue | null>(null);
@@ -64,6 +66,7 @@ export function NightActionsProvider({ children }: { children: React.ReactNode }
       isGoing: (id) => going.includes(id),
       toggleSave: (n) => toggle("saved", n),
       toggleGoing: (n) => toggle("going", n),
+      count: new Set([...saved, ...going]).size,
     }),
     [saved, going, toggle],
   );

@@ -16,15 +16,15 @@ import ViewList from "@mui/icons-material/ViewAgendaOutlined";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { applyFilters, cityLabel, extraFilterCount } from "@/lib/nights/format";
 import { listNights } from "@/lib/nights/repository";
-import { EMPTY_FILTERS, type Filters, type Night, type Place } from "@/lib/nights/types";
+import { EMPTY_FILTERS, type Night, type Place } from "@/lib/nights/types";
+import { useSearch } from "@/lib/nights/SearchContext";
 import { CARD_GRID, FeedEmpty, FeedError, FeedSkeleton } from "@/components/feed/FeedStates";
 import { FiltersButton, WhenChips } from "@/components/feed/FeedFilters";
 import { NightCard } from "@/components/feed/NightCard";
 import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
-import { PlaceButton, PlaceChooser } from "@/components/feed/PlaceChooser";
+import { PlaceChooser } from "@/components/feed/PlaceChooser";
 import { color, layout, radius } from "@/theme/tokens";
 
-const CITY_KEY = "dt-place-city";
 const PROMPT_KEY = "dt-place-prompt-dismissed";
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; nights: Night[] };
@@ -41,10 +41,8 @@ export function FeedView() {
   const { account, status: authStatus } = useAuth();
 
   const [load, setLoad] = useState<Load>({ state: "loading" });
-  const [place, setPlace] = useState<Place | null>(null);
-  const [placeReady, setPlaceReady] = useState(false);
+  const { place, placeReady, setPlace, filters, setFilters } = useSearch();
   const [promptDismissed, setPromptDismissed] = useState(true);
-  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [view, setView] = useState<"list" | "map">("list");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const cardRefs = useRef(new Map<string, HTMLElement>());
@@ -62,19 +60,15 @@ export function FeedView() {
     fetchNights();
   }, [fetchNights]);
 
-  // Remember the chosen city (not exact location: that is never saved).
   useEffect(() => {
-    const city = localStorage.getItem(CITY_KEY);
-    if (city === "edinburgh" || city === "glasgow" || city === "manchester") setPlace({ kind: "city", city });
     setPromptDismissed(sessionStorage.getItem(PROMPT_KEY) === "1");
-    setPlaceReady(true);
   }, []);
+
+  // A new place or filter clears the highlighted night.
+  useEffect(() => setSelectedId(null), [place, filters]);
 
   function choosePlace(p: Place | null) {
     setPlace(p);
-    setSelectedId(null);
-    if (p?.kind === "city") localStorage.setItem(CITY_KEY, p.city);
-    else localStorage.removeItem(CITY_KEY);
   }
 
   function dismissPrompt() {
@@ -145,9 +139,6 @@ export function FeedView() {
         <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, visibility: placeReady ? "visible" : "hidden" }}>
           {headingFor(place)}
         </Typography>
-        <Box sx={{ visibility: placeReady ? "visible" : "hidden" }}>
-          <PlaceButton value={place} onChoose={choosePlace} />
-        </Box>
       </Box>
       {authStatus === "ready" && !account ? (
         <Typography sx={{ color: color.text.secondary, mb: 3, maxWidth: 640 }}>
