@@ -11,6 +11,9 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import InputBase from "@mui/material/InputBase";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
@@ -24,7 +27,7 @@ import { pillOn, WhenChips } from "@/components/feed/FeedFilters";
 import { PlaceChooser, placeLabel } from "@/components/feed/PlaceChooser";
 import { color, radius } from "@/theme/tokens";
 
-type Section = "where" | "when" | "style";
+type Section = "what" | "where" | "when" | "style";
 
 function whenText(f: Filters) {
   return f.when === "any" ? "Any day" : (WHEN_OPTIONS.find((o) => o.value === f.when)?.label ?? "Any day");
@@ -91,6 +94,30 @@ function SearchPanel({
         </IconButton>
       </Box>
       <DialogContent sx={{ py: 0 }}>
+        <Box component="form" role="search" onSubmit={(e) => { e.preventDefault(); apply(); }} sx={{ pt: 2.5, pb: 1 }}>
+          <TextField
+            id="search-what"
+            label="Search"
+            placeholder="Night, venue, organiser or area"
+            value={draft.query}
+            onChange={(e) => setDraft((d) => ({ ...d, query: e.target.value }))}
+            autoFocus={focus === "what"}
+            autoComplete="off"
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search aria-hidden="true" />
+                  </InputAdornment>
+                ),
+              },
+              htmlInput: { enterKeyHint: "search" },
+            }}
+          />
+          <Typography variant="body2" sx={{ color: color.text.muted, mt: 1 }}>
+            Typing searches every city.
+          </Typography>
+        </Box>
         {section("where", "Where", <PlaceChooser value={draftPlace} onChoose={setDraftPlace} />)}
         {section("when", "When", <WhenChips wrap value={draft.when} onChange={(when) => setDraft((d) => ({ ...d, when }))} />)}
         {section(
@@ -121,7 +148,7 @@ function SearchPanel({
           variant="text"
           onClick={() => {
             setDraftPlace(null);
-            setDraft((d) => ({ ...d, when: "any", styles: [] }));
+            setDraft((d) => ({ ...d, query: "", when: "any", styles: [] }));
           }}
         >
           Clear all
@@ -136,7 +163,9 @@ function SearchPanel({
 
 /** Desktop: three-part pill. Phone: one full-width bar. Both open the same panel. */
 export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
-  const { place, placeReady, filters } = useSearch();
+  const { place, placeReady, filters, setFilters } = useSearch();
+  const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState<Section | null>(null);
   const where = placeReady ? placeLabel(place) : " ";
   const when = whenText(filters);
@@ -148,8 +177,8 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
     return (
       <>
         <ButtonBase
-          onClick={() => setOpen("where")}
-          aria-label={`Search nights. ${where}, ${when}, ${style}`}
+          onClick={() => setOpen("what")}
+          aria-label={`Search nights. ${filters.query ? `“${filters.query}”, ` : ""}${where}, ${when}, ${style}`}
           sx={{
             width: "100%",
             minHeight: 48,
@@ -164,9 +193,11 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
         >
           <Search aria-hidden="true" />
           <Box sx={{ textAlign: "left", minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 600, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{where}</Typography>
+            <Typography sx={{ fontWeight: 600, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {filters.query ? `“${filters.query}”` : "Search nights, venues…"}
+            </Typography>
             <Typography variant="body2" sx={{ color: color.text.secondary, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {when} · {style}
+              {where} · {when} · {style}
             </Typography>
           </Box>
         </ButtonBase>
@@ -213,12 +244,32 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
           bgcolor: color.surface.canvas,
         }}
       >
+        <Box
+          component="form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (pathname !== "/") router.push("/");
+          }}
+          sx={{ display: "flex", alignItems: "center", pl: 2, pr: 1, borderRight: `1px solid ${color.border.hairline}`, minHeight: 48 }}
+        >
+          <InputBase
+            value={filters.query}
+            onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
+            placeholder="Search nights, venues…"
+            inputProps={{ "aria-label": "Search nights, venues, organisers or areas", enterKeyHint: "search" }}
+            sx={{ width: { md: 170, lg: 210 }, fontSize: "0.9375rem" }}
+          />
+          {filters.query ? (
+            <IconButton aria-label="Clear search" size="small" onClick={() => setFilters((f) => ({ ...f, query: "" }))} sx={{ width: 32, height: 32 }}>
+              <Close fontSize="small" />
+            </IconButton>
+          ) : null}
+        </Box>
         {seg("where", "Where", where)}
-        {seg("when", "When", when)}
-        {seg("style", "Style", style, true)}
+        <Box sx={{ display: { md: "none", lg: "flex" } }}>{seg("when", "When", when, true)}</Box>
         <IconButton
           aria-label="Search"
-          onClick={() => setOpen("where")}
+          onClick={() => (pathname !== "/" ? router.push("/") : setOpen("where"))}
           sx={{ width: 40, height: 40, mx: 0.75, bgcolor: color.text.primary, color: color.surface.canvas, "&:hover": { bgcolor: "#000" } }}
         >
           <Search fontSize="small" />

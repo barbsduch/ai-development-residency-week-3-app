@@ -118,6 +118,16 @@ function matchesWhen(n: Night, when: When, now: Date): boolean {
   }
 }
 
+/** Every word typed must appear somewhere: name, venue, address, area, organiser or dance style. */
+export function matchesQuery(n: Night, query: string): boolean {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const text = [n.name, n.venue_name, n.address, cityLabel(n.city), n.organiser_name, stylesLabel(n), n.description ?? ""]
+    .join(" ")
+    .toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+
 export interface NightView {
   night: Night;
   miles: number | null;
@@ -127,12 +137,15 @@ export interface NightView {
 export function applyFilters(nights: Night[], place: Place | null, f: Filters, now = new Date()): NightView[] {
   const origin =
     place?.kind === "near" ? { latitude: place.latitude, longitude: place.longitude } : null;
+  const typed = f.query.trim().length > 0;
   return nights
     .filter((n) => new Date(n.ends_at) > now)
-    .filter((n) => (place?.kind === "city" ? n.city === place.city : true))
+    // A typed search looks in every city (typing "Glasgow" should work even if Edinburgh is picked).
+    .filter((n) => (place?.kind === "city" && !typed ? n.city === place.city : true))
     .map((n) => ({ night: n, miles: origin ? milesBetween(origin, n) : null }))
-    .filter((v) => (v.miles === null ? true : v.miles <= NEAR_RADIUS_MILES))
+    .filter((v) => (v.miles === null || typed ? true : v.miles <= NEAR_RADIUS_MILES))
     .filter(({ night: n }) => matchesWhen(n, f.when, now))
+    .filter(({ night: n }) => matchesQuery(n, f.query))
     .filter(({ night: n }) => (f.styles.length ? n.styles.some((s) => f.styles.includes(s)) : true))
     .filter(({ night: n }) => (f.level ? n.level === f.level : true))
     .filter(({ night: n }) => (f.freeOnly ? n.price_pence === 0 : true))

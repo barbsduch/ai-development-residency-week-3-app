@@ -44,10 +44,12 @@ export type Place =
 export type When = "any" | "tonight" | "tomorrow" | "weekend" | "week";
 
 export interface Filters {
+  /** Typed search: night, venue, organiser or area. */
+  query: string;
   when: When;
   styles: DanceStyle[];
   level: DanceLevel | null;
   freeOnly: boolean;
 }
 
-export const EMPTY_FILTERS: Filters = { when: "any", styles: [], level: null, freeOnly: false };
+export const EMPTY_FILTERS: Filters = { query: "", when: "any", styles: [], level: null, freeOnly: false };

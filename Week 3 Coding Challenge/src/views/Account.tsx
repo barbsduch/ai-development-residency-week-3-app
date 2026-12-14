@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -16,13 +15,14 @@ import Typography from "@mui/material/Typography";
 import { SignedInOnly } from "@/components/Guards";
 import { MockInbox } from "@/components/MockPanel";
 import { ContentPage, PageTitle } from "@/components/ui";
+import { ProfileSummary } from "@/components/ProfileSummary";
 import { useAuth } from "@/lib/auth/AuthContext";
 import type { Account } from "@/lib/auth/types";
 import { setFlash, setLeavingSession, track } from "@/lib/helpers";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children, first = false }: { title: string; children: React.ReactNode; first?: boolean }) {
   return (
-    <Box component="section" aria-labelledby={`sec-${title}`} sx={{ py: 3 }}>
+    <Box component="section" aria-labelledby={`sec-${title}`} sx={{ pt: first ? 0 : 3, pb: 3 }}>
       <Typography variant="h2" id={`sec-${title}`} sx={{ mb: 1.5 }}>
         {title}
       </Typography>
@@ -81,7 +81,12 @@ function AccountDetails({ account }: { account: Account }) {
 
   return (
     <ContentPage width={640}>
-      <PageTitle>Account</PageTitle>
+      <PageTitle>Profile</PageTitle>
+
+      <Section first title={isDancer ? "Your dance preferences" : "Your organiser profile"}>
+        <ProfileSummary account={account} />
+      </Section>
+      <Divider />
 
       <Section title="Your details">
         <Box component="dl" sx={{ m: 0, display: "grid", gap: 2 }}>
@@ -103,7 +108,7 @@ function AccountDetails({ account }: { account: Account }) {
           </Box>
         </Box>
         <Typography variant="body2" sx={{ color: "text.secondary", mt: 2 }}>
-          Need a different account type? Delete this account, then sign up again with the right one.
+          Need a different account type? Delete this account, then join again with the right one.
         </Typography>
       </Section>
       <Divider />
@@ -128,12 +133,6 @@ function AccountDetails({ account }: { account: Account }) {
       </Section>
       <Divider />
 
-      <Section title={isDancer ? "Dance preferences" : "Organiser profile"}>
-        <Button variant="outlined" component={NextLink} href="/account/edit">
-          {isDancer ? "Edit preferences" : "Edit profile"}
-        </Button>
-      </Section>
-      <Divider />
 
       <Section title="Log out">
         <Button variant="outlined" onClick={logOut}>

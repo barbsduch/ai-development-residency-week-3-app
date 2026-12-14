@@ -169,6 +169,20 @@ export function NightDetailsView({ id }: { id: string }) {
               <span className="visually-hidden"> (opens in a new tab)</span>
             </Button>
           </Box>
+          {going ? (
+            <Alert
+              severity="success"
+              role="status"
+              sx={{ mt: 2 }}
+              action={
+                <Button color="inherit" component={NextLink} href="/my-nights" sx={{ minHeight: 40, whiteSpace: "nowrap" }}>
+                  See My nights
+                </Button>
+              }
+            >
+              <strong>You&rsquo;re going.</strong> It&rsquo;s saved in My nights, under Going.
+            </Alert>
+          ) : null}
           {!cancelled ? (
             <Typography variant="body2" sx={{ color: color.text.muted, mt: 1.5 }}>
               {goingCount} {goingCount === 1 ? "dancer is" : "dancers are"} going
@@ -218,7 +232,7 @@ export function NightDetailsView({ id }: { id: string }) {
           aria-label={`Map showing ${n.venue_name}`}
           sx={{ height: { xs: 260, md: 360 }, borderRadius: `${radius.card}px`, overflow: "hidden", border: `1px solid ${color.border.hairline}`, position: { md: "sticky" }, top: { md: 96 }, zIndex: 0 }}
         >
-          <NightsMapLazy nights={[n]} place={null} selectedId={n.id} onSelect={() => {}} />
+          <NightsMapLazy nights={[n]} place={null} selectedId={n.id} onSelect={() => {}} interactive={false} />
         </Box>
       </Box>
     </Box>,

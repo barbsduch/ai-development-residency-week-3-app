@@ -80,7 +80,7 @@ function AccountMenu() {
   return (
     <>
       <IconButton
-        aria-label="Account menu"
+        aria-label="Profile menu"
         aria-haspopup="menu"
         aria-expanded={anchor ? "true" : undefined}
         aria-controls={anchor ? "account-menu" : undefined}
@@ -98,7 +98,7 @@ function AccountMenu() {
         transformOrigin={{ vertical: "top", horizontal: "right" }}
       >
         <MenuItem component={NextLink} href="/account" onClick={() => setAnchor(null)} sx={{ minHeight: 44, minWidth: 160 }}>
-          Account
+          Profile
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -155,7 +155,7 @@ function MobileMenu({ links, joinHref = "/signup" }: { links: NavLink[]; joinHre
           <Divider />
           {account ? (
             <List>
-              {item("/account", "Account")}
+              {item("/account", "Profile")}
               <ListItemButton
                 onClick={() => {
                   setOpen(false);

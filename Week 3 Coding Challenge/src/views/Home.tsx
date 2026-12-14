@@ -1,96 +1,61 @@
 "use client";
 
+// "My nights". Dancers: Going and Saved tabs. Organisers: their own nights (posting comes later).
+// Preferences and organiser details live on the Profile page (/account).
 import { useCallback, useEffect, useState } from "react";
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import Link from "@mui/material/Link";
-import Paper from "@mui/material/Paper";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
-import InfoOutlined from "@mui/icons-material/InfoOutlined";
+import EventAvailable from "@mui/icons-material/EventAvailableOutlined";
+import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
+import PostAdd from "@mui/icons-material/PostAddOutlined";
 import { SignedInOnly } from "@/components/Guards";
 import { ContentPage } from "@/components/ui";
-import type { Account } from "@/lib/auth/types";
-import { linkHref, linkLabel } from "@/lib/helpers";
-import { CITIES, DANCE_LEVELS, DANCE_STYLES, ORGANISER_ROLES, labelFor, labelsFor } from "@/lib/options";
-import { color } from "@/theme/tokens";
 import { CARD_GRID, FeedError, FeedSkeleton } from "@/components/feed/FeedStates";
 import { NightCard } from "@/components/feed/NightCard";
+import type { Account } from "@/lib/auth/types";
 import { useNightActions } from "@/lib/nights/NightActions";
 import { listNights } from "@/lib/nights/repository";
 import type { Night } from "@/lib/nights/types";
+import { color, radius } from "@/theme/tokens";
 
-const NOT_ADDED = "Not added";
+type TabKey = "going" | "saved";
 
-function SummaryList({ rows }: { rows: { term: string; value: React.ReactNode }[] }) {
+function Empty({ icon: Icon, title, body }: { icon: typeof FavoriteBorder; title: string; body: string }) {
   return (
-    <Box component="dl" sx={{ m: 0, display: "grid", gap: 2 }}>
-      {rows.map((r) => (
-        <Box key={r.term}>
-          <Typography component="dt" variant="h3">
-            {r.term}
-          </Typography>
-          <Typography component="dd" sx={{ m: 0, color: r.value === NOT_ADDED ? "text.secondary" : "text.primary" }}>
-            {r.value}
-          </Typography>
-        </Box>
+    <Box sx={{ textAlign: "center", py: 6, px: 3, borderRadius: `${radius.card}px`, bgcolor: color.surface.soft }}>
+      <Icon aria-hidden="true" sx={{ fontSize: 40, color: color.text.muted }} />
+      <Typography variant="h2" sx={{ mt: 1, mb: 1 }}>
+        {title}
+      </Typography>
+      <Typography sx={{ color: color.text.secondary, mb: 3, maxWidth: 420, mx: "auto" }}>{body}</Typography>
+      <Button variant="contained" component={NextLink} href="/">
+        Find nights
+      </Button>
+    </Box>
+  );
+}
+
+function NightGrid({ nights, label }: { nights: Night[]; label: string }) {
+  return (
+    <Box component="ul" aria-label={label} sx={{ ...CARD_GRID, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "1fr 1fr 1fr" }, listStyle: "none", p: 0, m: 0 }}>
+      {nights.map((n) => (
+        <li key={n.id}>
+          <NightCard night={n} miles={null} />
+        </li>
       ))}
     </Box>
   );
 }
 
-function ComingSoon({ children }: { children: React.ReactNode }) {
-  return (
-    <Paper
-      variant="outlined"
-      component="section"
-      aria-label="Coming soon"
-      sx={{ p: 3, bgcolor: color.surface.soft, borderColor: color.border.hairline, display: "flex", gap: 1.5 }}
-    >
-      <InfoOutlined aria-hidden="true" sx={{ mt: "2px" }} />
-      <Typography>{children}</Typography>
-    </Paper>
-  );
-}
-
-function HomeGrid({ main, side }: { main: React.ReactNode; side: React.ReactNode }) {
-  return (
-    <Box sx={{ display: "grid", gap: 3, alignItems: "start", gridTemplateColumns: { xs: "1fr", md: "7fr 5fr" } }}>
-      {main}
-      {side}
-    </Box>
-  );
-}
-
-// Dancer "My nights": saved and going nights, plus dance preferences (FR-10).
-function NightGroup({ title, nights, empty }: { title: string; nights: Night[]; empty: string }) {
-  const id = `group-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-  return (
-    <Box component="section" aria-labelledby={id} sx={{ mb: 4 }}>
-      <Typography variant="h2" id={id} sx={{ mb: 2 }}>
-        {title}
-      </Typography>
-      {nights.length === 0 ? (
-        <Typography sx={{ color: "text.secondary" }}>{empty}</Typography>
-      ) : (
-        <Box component="ul" sx={{ ...CARD_GRID, listStyle: "none", p: 0, m: 0 }}>
-          {nights.map((n) => (
-            <li key={n.id}>
-              <NightCard night={n} miles={null} headingLevel="h3" />
-            </li>
-          ))}
-        </Box>
-      )}
-    </Box>
-  );
-}
-
-function MyDancerNights() {
+function DancerNights() {
   const { isSaved, isGoing } = useNightActions();
   const [nights, setNights] = useState<Night[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [tab, setTab] = useState<TabKey>("going");
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -105,143 +70,94 @@ function MyDancerNights() {
     load();
   }, [load]);
 
-  if (failed) return <FeedError onRetry={load} />;
-  if (!nights) return <FeedSkeleton count={2} />;
-  const going = nights.filter((n) => isGoing(n.id));
-  const saved = nights.filter((n) => isSaved(n.id) && !isGoing(n.id));
-  if (going.length === 0 && saved.length === 0)
-    return (
-      <Box sx={{ textAlign: "center", py: 6, px: 3, borderRadius: "14px", bgcolor: color.surface.soft }}>
-        <Typography variant="h2" sx={{ mb: 1 }}>
-          No nights yet
-        </Typography>
-        <Typography sx={{ color: "text.secondary", mb: 3 }}>
-          Tap the heart on a night to save it, or say you&rsquo;re going. They&rsquo;ll show up here.
-        </Typography>
-        <Button variant="contained" component={NextLink} href="/">
-          Find nights
-        </Button>
-      </Box>
-    );
+  const now = new Date();
+  const upcoming = (nights ?? [])
+    .filter((n) => new Date(n.ends_at) > now)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const going = upcoming.filter((n) => isGoing(n.id));
+  const saved = upcoming.filter((n) => isSaved(n.id));
+
+  // Open on Saved if there is nothing in Going yet.
+  useEffect(() => {
+    if (nights && going.length === 0 && saved.length > 0) setTab("saved");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nights]);
+
   return (
     <>
-      <NightGroup title="Going" nights={going} empty="You haven't said you're going to any nights yet." />
-      <NightGroup title="Saved" nights={saved} empty="No other saved nights." />
+      <Tabs
+        value={tab}
+        onChange={(_, v: TabKey) => setTab(v)}
+        aria-label="My nights"
+        sx={{
+          mb: 3,
+          borderBottom: `1px solid ${color.border.hairline}`,
+          "& .MuiTab-root": { textTransform: "none", fontSize: "1rem", minHeight: 48, color: color.text.secondary },
+          "& .Mui-selected": { color: `${color.text.primary} !important`, fontWeight: 600 },
+          "& .MuiTabs-indicator": { bgcolor: color.text.primary, height: 3 },
+        }}
+      >
+        <Tab value="going" id="tab-going" aria-controls="panel-going" label={nights ? `Going (${going.length})` : "Going"} />
+        <Tab value="saved" id="tab-saved" aria-controls="panel-saved" label={nights ? `Saved (${saved.length})` : "Saved"} />
+      </Tabs>
+
+      <Box role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {failed ? (
+          <FeedError onRetry={load} />
+        ) : !nights ? (
+          <FeedSkeleton count={3} />
+        ) : tab === "going" ? (
+          going.length ? (
+            <NightGrid nights={going} label="Nights you're going to" />
+          ) : (
+            <Empty
+              icon={EventAvailable}
+              title="You're not going to any nights yet"
+              body="Open a night and tap “I'm going”. It will show here, so you can find it again."
+            />
+          )
+        ) : saved.length ? (
+          <NightGrid nights={saved} label="Saved nights" />
+        ) : (
+          <Empty icon={FavoriteBorder} title="No saved nights yet" body="Tap the heart on any night to keep it here for later." />
+        )}
+      </Box>
     </>
   );
 }
 
-function DancerHome({ account }: { account: Account }) {
-  const p = account.dancer!;
-  const nothing = p.styles.length === 0 && !p.level && !p.city;
+function OrganiserNights() {
   return (
-    <ContentPage>
-      <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 4 }}>
-        My nights
+    <Box sx={{ textAlign: "center", py: 6, px: 3, borderRadius: `${radius.card}px`, bgcolor: color.surface.soft }}>
+      <PostAdd aria-hidden="true" sx={{ fontSize: 40, color: color.text.muted }} />
+      <Typography variant="h2" sx={{ mt: 1, mb: 1 }}>
+        Your nights will show here
       </Typography>
-      <HomeGrid
-        main={
-          <Box sx={{ minWidth: 0 }}>
-            <MyDancerNights />
-          </Box>
-        }
-        side={
-          <Card component="section" aria-labelledby="prefs-title">
-            <CardContent sx={{ p: 3, "&:last-child": { pb: 3 } }}>
-              {nothing ? (
-                <>
-                  <Typography variant="h2" id="prefs-title" sx={{ mb: 1 }}>
-                    Tell us what you dance
-                  </Typography>
-                  <Typography sx={{ color: "text.secondary", mb: 3 }}>
-                    Add your dances, level and city so we can show nights that suit you.
-                  </Typography>
-                  <Button variant="contained" component={NextLink} href="/account/edit">
-                    Add your preferences
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Typography variant="h2" id="prefs-title" sx={{ mb: 2 }}>
-                    Your dance preferences
-                  </Typography>
-                  <SummaryList
-                    rows={[
-                      { term: "Styles", value: labelsFor(DANCE_STYLES, p.styles) || NOT_ADDED },
-                      { term: "Level", value: labelFor(DANCE_LEVELS, p.level) ?? NOT_ADDED },
-                      { term: "City", value: labelFor(CITIES, p.city) ?? NOT_ADDED },
-                    ]}
-                  />
-                  <Button variant="outlined" component={NextLink} href="/account/edit" sx={{ mt: 3 }}>
-                    Edit preferences
-                  </Button>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        }
-      />
-    </ContentPage>
+      <Typography sx={{ color: color.text.secondary, mb: 3, maxWidth: 460, mx: "auto" }}>
+        Posting nights is coming soon. You&rsquo;ll paste a link to a post you&rsquo;ve already made, then confirm with one tap on the day.
+      </Typography>
+      <Button variant="outlined" component={NextLink} href="/account">
+        View your profile
+      </Button>
+    </Box>
   );
 }
 
-// FR-11
-function OrganiserHome({ account }: { account: Account }) {
-  const o = account.organiser!;
+function MyNights({ account }: { account: Account }) {
+  const dancer = account.profile.account_type === "dancer";
   return (
     <ContentPage>
       <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
         My nights
       </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 4, overflowWrap: "anywhere" }}>Hi {o.public_name}</Typography>
-      <HomeGrid
-        main={
-          <Card component="section" aria-labelledby="profile-title">
-            <CardContent sx={{ p: 3, "&:last-child": { pb: 3 } }}>
-              <Typography variant="h2" id="profile-title" sx={{ mb: 2 }}>
-                Your organiser profile
-              </Typography>
-              <SummaryList
-                rows={[
-                  { term: "Name", value: o.public_name || NOT_ADDED },
-                  { term: "What you do", value: labelsFor(ORGANISER_ROLES, o.roles) || NOT_ADDED },
-                  { term: "City", value: labelFor(CITIES, o.city) ?? NOT_ADDED },
-                  {
-                    term: "Link",
-                    value: o.public_link ? (
-                      <Link href={linkHref(o.public_link)} target="_blank" rel="noopener noreferrer" sx={{ overflowWrap: "anywhere" }}>
-                        {linkLabel(o.public_link)}
-                        <span className="visually-hidden"> (opens in a new tab)</span>
-                      </Link>
-                    ) : (
-                      NOT_ADDED
-                    ),
-                  },
-                ]}
-              />
-              <Button variant="outlined" component={NextLink} href="/account/edit" sx={{ mt: 3 }}>
-                Edit profile
-              </Button>
-            </CardContent>
-          </Card>
-        }
-        side={
-          <ComingSoon>
-            Posting nights is coming soon. You&rsquo;ll paste a link to a post you&rsquo;ve already made, then confirm with
-            one tap on the day.
-          </ComingSoon>
-        }
-      />
+      <Typography sx={{ color: color.text.secondary, mb: 3 }}>
+        {dancer ? "Nights you're going to, and nights you saved for later." : `Hi ${account.organiser?.public_name ?? ""}`}
+      </Typography>
+      {dancer ? <DancerNights /> : <OrganiserNights />}
     </ContentPage>
   );
 }
 
 export function HomeView() {
-  return (
-    <SignedInOnly need="onboarded">
-      {(account) =>
-        account.profile.account_type === "dancer" ? <DancerHome account={account} /> : <OrganiserHome account={account} />
-      }
-    </SignedInOnly>
-  );
+  return <SignedInOnly need="onboarded">{(account) => <MyNights account={account} />}</SignedInOnly>;
 }

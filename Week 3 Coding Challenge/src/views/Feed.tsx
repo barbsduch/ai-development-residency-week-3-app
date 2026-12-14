@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
@@ -12,6 +14,8 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import Close from "@mui/icons-material/Close";
 import MapOutlined from "@mui/icons-material/MapOutlined";
+import MyLocation from "@mui/icons-material/MyLocation";
+import ZoomOutMap from "@mui/icons-material/ZoomOutMap";
 import ViewList from "@mui/icons-material/ViewAgendaOutlined";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { applyFilters, cityLabel, extraFilterCount } from "@/lib/nights/format";
@@ -22,12 +26,23 @@ import { CARD_GRID, FeedEmpty, FeedError, FeedSkeleton } from "@/components/feed
 import { FiltersButton, WhenChips } from "@/components/feed/FeedFilters";
 import { NightCard } from "@/components/feed/NightCard";
 import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
+import { MapPreview } from "@/components/feed/MapPreview";
 import { PlaceChooser } from "@/components/feed/PlaceChooser";
 import { color, layout, radius } from "@/theme/tokens";
 
 const PROMPT_KEY = "dt-place-prompt-dismissed";
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; nights: Night[] };
+
+const mapButton = {
+  bgcolor: color.surface.canvas,
+  minHeight: 40,
+  px: 1.5,
+  fontSize: "0.875rem",
+  boxShadow: "0 1px 4px rgba(0,0,0,.15)",
+  "&:hover": { bgcolor: color.surface.strong },
+  "&.Mui-disabled": { bgcolor: color.surface.canvas },
+} as const;
 
 function headingFor(place: Place | null) {
   if (!place) return "Dance nights";
@@ -45,7 +60,12 @@ export function FeedView() {
   const [promptDismissed, setPromptDismissed] = useState(true);
   const [view, setView] = useState<"list" | "map">("list");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** Card under the mouse or keyboard focus: its pin is highlighted, no card opens. */
+  const [hoverId, setHoverId] = useState<string | null>(null);
   const cardRefs = useRef(new Map<string, HTMLElement>());
+  const [fitSignal, setFitSignal] = useState(0);
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState<string | null>(null);
 
   const fetchNights = useCallback(async () => {
     setLoad({ state: "loading" });
@@ -81,15 +101,46 @@ export function FeedView() {
     [load, place, filters],
   );
   const shownNights = useMemo(() => views.map((v) => v.night), [views]);
-  const filtersOn = filters.when !== "any" || extraFilterCount(filters) > 0;
+  const typed = filters.query.trim();
+  const filtersOn = filters.when !== "any" || extraFilterCount(filters) > 0 || !!typed;
 
-  function selectFromMap(id: string) {
+  function selectFromMap(id: string | null) {
     setSelectedId(id);
-    if (wide) cardRefs.current.get(id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (id && wide) cardRefs.current.get(id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  /** Previous / Next in the map card: follows the list order, wraps round. */
+  function stepSelected(delta: number) {
+    if (views.length === 0) return;
+    const i = Math.max(0, views.findIndex((v) => v.night.id === selectedId));
+    selectFromMap(views[(i + delta + views.length) % views.length].night.id);
+  }
+
+  /** "Near me" on the map: same rules as "Use my location" (never saved). */
+  function nearMe() {
+    if (!("geolocation" in navigator)) return setLocateError("Couldn't find where you are. Pick a city in the search bar instead.");
+    setLocating(true);
+    setLocateError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        setPlace({ kind: "near", latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+      },
+      (err) => {
+        setLocating(false);
+        setLocateError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location is turned off for this site. Pick a city in the search bar instead."
+            : "Couldn't find where you are. Pick a city in the search bar instead.",
+        );
+      },
+      { timeout: 10_000, maximumAge: 300_000 },
+    );
   }
 
   const showPrompt = placeReady && !place && !promptDismissed;
   const selectedView = views.find((v) => v.night.id === selectedId) ?? null;
+  const selectedIndex = views.findIndex((v) => v.night.id === selectedId);
 
   let results: React.ReactNode;
   if (load.state === "loading") results = <FeedSkeleton count={wide ? 4 : 2} />;
@@ -98,7 +149,7 @@ export function FeedView() {
     results = filtersOn ? (
       <FeedEmpty
         title="No nights match"
-        body="Try another day, or fewer filters."
+        body={typed ? "Check the spelling, or try a venue, organiser, dance or city." : "Try another day, or fewer filters."}
         actions={[
           { label: "Clear filters", onClick: () => setFilters(EMPTY_FILTERS) },
           ...(place ? [{ label: "Show all cities", onClick: () => choosePlace(null) }] : []),
@@ -123,8 +174,9 @@ export function FeedView() {
               }}
               night={night}
               miles={miles}
-              selected={night.id === selectedId}
-              onFocusCard={wide ? () => setSelectedId(night.id) : undefined}
+              selected={night.id === selectedId || night.id === hoverId}
+              onFocusCard={wide ? () => setHoverId(night.id) : undefined}
+              onLeaveCard={wide ? () => setHoverId(null) : undefined}
             />
           </li>
         ))}
@@ -136,9 +188,14 @@ export function FeedView() {
       {/* Title + where */}
       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 1 }}>
         {/* Hidden until the saved city is read, so the title doesn't flash "Dance nights". */}
-        <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, visibility: placeReady ? "visible" : "hidden" }}>
-          {headingFor(place)}
+        <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, visibility: placeReady ? "visible" : "hidden", overflowWrap: "anywhere" }}>
+          {typed ? `Nights matching “${typed}”` : headingFor(place)}
         </Typography>
+        {typed ? (
+          <Button variant="outlined" startIcon={<Close />} onClick={() => setFilters((f) => ({ ...f, query: "" }))} sx={{ borderRadius: `${radius.full}px`, minHeight: 44 }}>
+            Clear search
+          </Button>
+        ) : null}
       </Box>
       {authStatus === "ready" && !account ? (
         <Typography sx={{ color: color.text.secondary, mb: 3, maxWidth: 640 }}>
@@ -229,21 +286,58 @@ export function FeedView() {
                 <Typography sx={{ color: color.text.secondary, textAlign: "center" }}>The map shows once nights load.</Typography>
               </Box>
             ) : wide || view === "map" ? (
-              <NightsMapLazy nights={shownNights} place={place} selectedId={selectedId} onSelect={selectFromMap} />
+              <>
+                <NightsMapLazy nights={shownNights} place={place} selectedId={selectedId ?? hoverId} onSelect={selectFromMap} fitSignal={fitSignal} />
+
+                {/* Map buttons, top right */}
+                <Box sx={{ position: "absolute", top: 12, right: 12, zIndex: 1000, display: "flex", gap: 1 }}>
+                  <Button variant="outlined" size="small" onClick={() => setFitSignal((n) => n + 1)} startIcon={<ZoomOutMap />} sx={mapButton}>
+                    Show all
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={nearMe}
+                    disabled={locating}
+                    aria-pressed={place?.kind === "near"}
+                    startIcon={locating ? <CircularProgress size={16} aria-hidden="true" /> : <MyLocation />}
+                    sx={mapButton}
+                  >
+                    {locating ? "Finding you…" : "Near me"}
+                  </Button>
+                </Box>
+
+                {locateError ? (
+                  <Alert severity="info" onClose={() => setLocateError(null)} sx={{ position: "absolute", top: 64, left: 12, right: 12, zIndex: 1001 }}>
+                    {locateError}
+                  </Alert>
+                ) : null}
+
+                {/* Tapped night: card over the bottom of the map */}
+                {selectedView ? (
+                  <MapPreview
+                    view={selectedView}
+                    index={selectedIndex}
+                    total={views.length}
+                    onPrev={() => stepSelected(-1)}
+                    onNext={() => stepSelected(1)}
+                    onClose={() => setSelectedId(null)}
+                  />
+                ) : load.state === "ready" && views.length > 0 ? (
+                  <Box
+                    aria-hidden="true"
+                    sx={{ position: "absolute", left: "50%", bottom: 16, transform: "translateX(-50%)", zIndex: 1000, px: 2, py: 1, borderRadius: `${radius.full}px`, bgcolor: color.text.primary, color: color.surface.canvas, fontSize: "0.875rem", fontWeight: 500, whiteSpace: "nowrap", pointerEvents: "none" }}
+                  >
+                    Tap a price to see the night
+                  </Box>
+                ) : null}
+              </>
             ) : null}
           </Box>
 
-          {/* Map view on phones and tablets: the tapped night shows under the map. */}
+          {/* Phones and tablets: way back to the list, and the empty or error message. */}
           <Box sx={{ mt: 2, display: { lg: "none" } }}>
-            {selectedView ? (
-              <Box sx={{ maxWidth: 480 }}>
-                <NightCard night={selectedView.night} miles={selectedView.miles} selected headingLevel="h2" />
-              </Box>
-            ) : load.state === "ready" && views.length > 0 ? (
-              <Typography sx={{ color: color.text.secondary }}>Tap a price on the map to see that night.</Typography>
-            ) : load.state === "ready" || load.state === "error" ? (
-              results
-            ) : null}
+            {load.state === "error" || (load.state === "ready" && views.length === 0) ? results : null}
             <Button variant="text" onClick={() => setView("list")} sx={{ mt: 1, ml: -1.5 }}>
               Back to the list
             </Button>

@@ -6,6 +6,8 @@ import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
+import CheckCircle from "@mui/icons-material/CheckCircle";
+import { useNightActions } from "@/lib/nights/NightActions";
 import { distanceLabel, levelLabel, priceLabel, stylesLabel, whenLabel } from "@/lib/nights/format";
 import type { Night } from "@/lib/nights/types";
 import { color, radius } from "@/theme/tokens";
@@ -19,9 +21,11 @@ import { StatusBadge } from "./StatusBadge";
  */
 export const NightCard = forwardRef<
   HTMLElement,
-  { night: Night; miles: number | null; selected?: boolean; onFocusCard?: () => void; headingLevel?: "h2" | "h3" }
->(function NightCard({ night, miles, selected = false, onFocusCard, headingLevel = "h2" }, ref) {
+  { night: Night; miles: number | null; selected?: boolean; onFocusCard?: () => void; onLeaveCard?: () => void; headingLevel?: "h2" | "h3" }
+>(function NightCard({ night, miles, selected = false, onFocusCard, onLeaveCard, headingLevel = "h2" }, ref) {
   const cancelled = night.status === "cancelled";
+  const { isGoing } = useNightActions();
+  const going = isGoing(night.id);
   return (
     <Box
       component="article"
@@ -29,6 +33,7 @@ export const NightCard = forwardRef<
       aria-labelledby={`night-${night.id}-name`}
       onMouseEnter={onFocusCard}
       onFocusCapture={onFocusCard}
+      onMouseLeave={onLeaveCard}
       sx={{
         position: "relative",
         height: "100%",
@@ -56,6 +61,12 @@ export const NightCard = forwardRef<
       </Box>
 
       <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, px: 0.5, pb: 0.5, minWidth: 0, flex: 1 }}>
+        {going ? (
+          <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, alignSelf: "flex-start", px: 1, py: 0.25, borderRadius: `${radius.full}px`, bgcolor: "#E7F4EC", color: color.feedback.success, fontSize: "0.8125rem", fontWeight: 600 }}>
+            <CheckCircle aria-hidden="true" sx={{ fontSize: 16 }} />
+            You&rsquo;re going
+          </Box>
+        ) : null}
         <Typography variant="body2" sx={{ fontWeight: 600, color: cancelled ? color.feedback.error : color.text.secondary }}>
           {cancelled ? `Cancelled · was ${whenLabel(night).toLowerCase()}` : whenLabel(night)}
         </Typography>
