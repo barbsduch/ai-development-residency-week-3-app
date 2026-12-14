@@ -15,8 +15,10 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB" className={inter.variable}>
-      <body>
+    // suppressHydrationWarning: browser extensions (e.g. ColorZilla) add attributes to <html>/<body>
+    // before React loads; this stops that harmless change showing as an error. Only affects these two tags.
+    <html lang="en-GB" className={inter.variable} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <Providers>
           <PageShell>{children}</PageShell>
         </Providers>
