@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { HomeView } from "@/views/Home";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Home" };
-
+// Old address from slice 1. The signed-in home is now "My nights".
 export default function Page() {
-  return <HomeView />;
+  redirect("/my-nights");
 }

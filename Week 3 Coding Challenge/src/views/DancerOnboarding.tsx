@@ -37,7 +37,7 @@ function DancerSteps({ account }: { account: Account }) {
       if (done) {
         track("onboarding_completed", { type: "dancer" });
         await refresh();
-        router.replace("/home");
+        router.replace("/");
         return;
       }
       setStep(step + 1);
@@ -54,7 +54,7 @@ function DancerSteps({ account }: { account: Account }) {
       await backend.setOnboarding("skipped", account.profile.onboarding_step);
       track("onboarding_skipped", { type: "dancer", step });
       await refresh();
-      router.replace("/home");
+      router.replace("/");
     } catch {
       setSaveError(true);
       setSaving(false);
@@ -102,7 +102,7 @@ export function FinishedGuard({ account, children }: { account: Account; childre
   const finished = account.profile.onboarding_status === "done" || account.profile.onboarding_status === "skipped";
   const [checked] = useState(finished);
   useEffect(() => {
-    if (checked) router.replace("/home");
+    if (checked) router.replace("/");
   }, [checked, router]);
   return checked ? null : <>{children}</>;
 }

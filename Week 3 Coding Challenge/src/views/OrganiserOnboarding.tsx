@@ -64,7 +64,7 @@ function OrganiserSteps({ account }: { account: Account }) {
       if (done) {
         track("onboarding_completed", { type: "organiser" });
         await refresh();
-        router.replace("/home");
+        router.replace("/");
         return;
       }
       setStep(step + 1);

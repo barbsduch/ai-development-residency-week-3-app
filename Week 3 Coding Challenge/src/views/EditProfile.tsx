@@ -30,7 +30,7 @@ function Actions({ saving }: { saving: boolean }) {
       <Button type="submit" variant="contained" disabled={saving}>
         {saving ? "Saving…" : "Save changes"}
       </Button>
-      <Button variant="outlined" component={NextLink} href="/home" disabled={saving}>
+      <Button variant="outlined" component={NextLink} href="/my-nights" disabled={saving}>
         Cancel
       </Button>
     </Box>
@@ -55,7 +55,7 @@ function DancerEdit({ account }: { account: Account }) {
       await backend.saveDancerPreferences({ styles, level, city });
       await refresh();
       setFlash("Changes saved.");
-      router.push("/home");
+      router.push("/my-nights");
     } catch {
       setFailed(true);
       setSaving(false);
@@ -114,7 +114,7 @@ function OrganiserEdit({ account }: { account: Account }) {
       await backend.saveOrganiserProfile({ public_name: name.trim(), roles, city, public_link: link.trim() || null });
       await refresh();
       setFlash("Changes saved.");
-      router.push("/home");
+      router.push("/my-nights");
     } catch {
       setFailed(true);
       setSaving(false);

@@ -35,7 +35,7 @@ export function onboardingPath(account: Account): string | null {
 }
 
 export function landingPathFor(account: Account): string {
-  return onboardingPath(account) ?? "/home";
+  return onboardingPath(account) ?? "/";
 }
 
 /** Only allow same-site paths after log in. */

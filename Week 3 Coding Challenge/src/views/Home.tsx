@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -15,6 +16,11 @@ import type { Account } from "@/lib/auth/types";
 import { linkHref, linkLabel } from "@/lib/helpers";
 import { CITIES, DANCE_LEVELS, DANCE_STYLES, ORGANISER_ROLES, labelFor, labelsFor } from "@/lib/options";
 import { color } from "@/theme/tokens";
+import { CARD_GRID, FeedError, FeedSkeleton } from "@/components/feed/FeedStates";
+import { NightCard } from "@/components/feed/NightCard";
+import { useNightActions } from "@/lib/nights/NightActions";
+import { listNights } from "@/lib/nights/repository";
+import type { Night } from "@/lib/nights/types";
 
 const NOT_ADDED = "Not added";
 
@@ -58,17 +64,88 @@ function HomeGrid({ main, side }: { main: React.ReactNode; side: React.ReactNode
   );
 }
 
-// FR-10
+// Dancer "My nights": saved and going nights, plus dance preferences (FR-10).
+function NightGroup({ title, nights, empty }: { title: string; nights: Night[]; empty: string }) {
+  const id = `group-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  return (
+    <Box component="section" aria-labelledby={id} sx={{ mb: 4 }}>
+      <Typography variant="h2" id={id} sx={{ mb: 2 }}>
+        {title}
+      </Typography>
+      {nights.length === 0 ? (
+        <Typography sx={{ color: "text.secondary" }}>{empty}</Typography>
+      ) : (
+        <Box component="ul" sx={{ ...CARD_GRID, listStyle: "none", p: 0, m: 0 }}>
+          {nights.map((n) => (
+            <li key={n.id}>
+              <NightCard night={n} miles={null} headingLevel="h3" />
+            </li>
+          ))}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+function MyDancerNights() {
+  const { isSaved, isGoing } = useNightActions();
+  const [nights, setNights] = useState<Night[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(async () => {
+    setFailed(false);
+    setNights(null);
+    try {
+      setNights(await listNights());
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (failed) return <FeedError onRetry={load} />;
+  if (!nights) return <FeedSkeleton count={2} />;
+  const going = nights.filter((n) => isGoing(n.id));
+  const saved = nights.filter((n) => isSaved(n.id) && !isGoing(n.id));
+  if (going.length === 0 && saved.length === 0)
+    return (
+      <Box sx={{ textAlign: "center", py: 6, px: 3, borderRadius: "14px", bgcolor: color.surface.soft }}>
+        <Typography variant="h2" sx={{ mb: 1 }}>
+          No nights yet
+        </Typography>
+        <Typography sx={{ color: "text.secondary", mb: 3 }}>
+          Tap the heart on a night to save it, or say you&rsquo;re going. They&rsquo;ll show up here.
+        </Typography>
+        <Button variant="contained" component={NextLink} href="/">
+          Find nights
+        </Button>
+      </Box>
+    );
+  return (
+    <>
+      <NightGroup title="Going" nights={going} empty="You haven't said you're going to any nights yet." />
+      <NightGroup title="Saved" nights={saved} empty="No other saved nights." />
+    </>
+  );
+}
+
 function DancerHome({ account }: { account: Account }) {
   const p = account.dancer!;
   const nothing = p.styles.length === 0 && !p.level && !p.city;
   return (
     <ContentPage>
       <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 4 }}>
-        Welcome to Dance Tonight
+        My nights
       </Typography>
       <HomeGrid
         main={
+          <Box sx={{ minWidth: 0 }}>
+            <MyDancerNights />
+          </Box>
+        }
+        side={
           <Card component="section" aria-labelledby="prefs-title">
             <CardContent sx={{ p: 3, "&:last-child": { pb: 3 } }}>
               {nothing ? (
@@ -103,7 +180,6 @@ function DancerHome({ account }: { account: Account }) {
             </CardContent>
           </Card>
         }
-        side={<ComingSoon>Browsing nights is coming soon.</ComingSoon>}
       />
     </ContentPage>
   );
@@ -114,9 +190,10 @@ function OrganiserHome({ account }: { account: Account }) {
   const o = account.organiser!;
   return (
     <ContentPage>
-      <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 4, overflowWrap: "anywhere" }}>
-        Hi {o.public_name}
+      <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
+        My nights
       </Typography>
+      <Typography sx={{ color: "text.secondary", mb: 4, overflowWrap: "anywhere" }}>Hi {o.public_name}</Typography>
       <HomeGrid
         main={
           <Card component="section" aria-labelledby="profile-title">

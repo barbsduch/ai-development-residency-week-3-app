@@ -52,7 +52,7 @@ export function LoginView() {
       track("login_succeeded");
       await refresh();
       const onboarding = landingPathFor(account);
-      router.replace(onboarding !== "/home" ? onboarding : safeNext(params.get("next")) ?? "/home");
+      router.replace(onboarding !== "/" ? onboarding : safeNext(params.get("next")) ?? "/");
     } catch (err) {
       track("login_failed");
       const code = err instanceof AuthError ? err.code : "network";

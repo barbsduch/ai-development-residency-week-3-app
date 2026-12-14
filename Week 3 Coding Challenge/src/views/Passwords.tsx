@@ -111,7 +111,7 @@ export function ResetPasswordView() {
       await backend.updatePassword(password);
       const fresh = await refresh();
       setFlash("Password changed.");
-      router.replace(fresh ? landingPathFor(fresh) : "/home");
+      router.replace(fresh ? landingPathFor(fresh) : "/");
     } catch {
       setState("failed");
     }
