@@ -21,6 +21,7 @@ import Typography from "@mui/material/Typography";
 import AccountCircleOutlined from "@mui/icons-material/AccountCircleOutlined";
 import Close from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
+import Add from "@mui/icons-material/Add";
 import Favorite from "@mui/icons-material/Favorite";
 import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -35,6 +36,12 @@ type NavLink = { href: string; label: string };
 /** Main links. Visitors see the organiser page; signed-in people see their own nights. */
 function useNavLinks(): NavLink[] {
   const { account } = useAuth();
+  if (account?.profile.account_type === "organiser")
+    return [
+      { href: "/", label: "Nights" },
+      { href: "/my-nights", label: "Your nights" },
+      { href: "/my-nights/new", label: "Post a night" },
+    ];
   return account
     ? [
         { href: "/", label: "Nights" },
@@ -48,6 +55,7 @@ function useNavLinks(): NavLink[] {
 
 function isCurrent(pathname: string, href: string) {
   if (href === "/") return pathname === "/" || pathname.startsWith("/nights");
+  if (href === "/my-nights" && pathname === "/my-nights/new") return false;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -207,7 +215,36 @@ function Header() {
               </Box>
             ) : null}
           </Box>
-          {status !== "ready" ? null : account ? (
+          {status !== "ready" ? null : account?.profile.account_type === "organiser" ? (
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              {/* Organisers: their own nights, and one clear way to post a new one. */}
+              <Button
+                variant="text"
+                component={NextLink}
+                href="/my-nights"
+                aria-current={myNightsCurrent && pathname !== "/my-nights/new" ? "page" : undefined}
+                sx={{
+                  display: { xs: "none", md: "inline-flex" },
+                  fontWeight: myNightsCurrent ? 600 : 500,
+                  textDecoration: myNightsCurrent && pathname !== "/my-nights/new" ? "underline" : "none",
+                  textDecorationThickness: 2,
+                  textUnderlineOffset: 8,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Your nights
+              </Button>
+              {pathname !== "/my-nights/new" ? (
+                <Button variant="contained" component={NextLink} href="/my-nights/new" startIcon={<Add />} sx={{ display: { xs: "none", md: "inline-flex" }, whiteSpace: "nowrap", px: 2 }}>
+                  Post a night
+                </Button>
+              ) : null}
+              <Box sx={{ display: { xs: "none", md: "block" } }}>
+                <AccountMenu />
+              </Box>
+              <MobileMenu links={links} />
+            </Box>
+          ) : account ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
               <Button
                 variant="text"

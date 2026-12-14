@@ -1,0 +1,351 @@
+"use client";
+
+// Organiser home: their own nights (upcoming, drafts, past) with the daily "It's on tonight" tap,
+// change or cancel with a note, edit, view as dancers, and delete.
+import { useCallback, useEffect, useState } from "react";
+import NextLink from "next/link";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import IconButton from "@mui/material/IconButton";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import Skeleton from "@mui/material/Skeleton";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Add from "@mui/icons-material/Add";
+import CheckCircle from "@mui/icons-material/CheckCircle";
+import MoreVert from "@mui/icons-material/MoreVert";
+import MusicNote from "@mui/icons-material/MusicNoteOutlined";
+import PostAdd from "@mui/icons-material/PostAddOutlined";
+import { useToast } from "@/components/Toast";
+import { StatusBadge } from "@/components/feed/StatusBadge";
+import type { Account } from "@/lib/auth/types";
+import { priceLabel, statusInfo, whenLabel } from "@/lib/nights/format";
+import { confirmTonight, deleteNight, listMyNights, setNightStatus, type OwnNight } from "@/lib/nights/organiser";
+import type { Night } from "@/lib/nights/types";
+import { color, radius } from "@/theme/tokens";
+
+type TabKey = "upcoming" | "drafts" | "past";
+
+const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString();
+const ended = (n: OwnNight) => new Date(n.ends_at) < new Date();
+
+function Thumb({ n }: { n: OwnNight }) {
+  return (
+    <Box sx={{ width: { xs: 72, sm: 112 }, aspectRatio: "1 / 1", flexShrink: 0, borderRadius: "10px", overflow: "hidden", bgcolor: color.surface.strong, display: "flex", alignItems: "center", justifyContent: "center", color: color.text.muted }}>
+      {n.image_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={n.image_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      ) : (
+        <MusicNote aria-hidden="true" />
+      )}
+    </Box>
+  );
+}
+
+function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
+  const toast = useToast();
+  const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const [dialog, setDialog] = useState<null | "status" | "delete">(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [kind, setKind] = useState<"changed" | "cancelled">("changed");
+  const [note, setNote] = useState("");
+  const [noteError, setNoteError] = useState<string | null>(null);
+  const confirmedToday = n.status === "on" && n.confirmed_at && isToday(n.confirmed_at);
+  const canConfirm = n.published && !ended(n) && isToday(n.starts_at) && n.status !== "cancelled";
+
+  async function run(fn: () => Promise<void>, done: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      toast(done);
+      setDialog(null);
+      onChanged();
+    } catch {
+      setError("Couldn't save. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Box component="li" sx={{ listStyle: "none", p: 2, border: `1px solid ${color.border.hairline}`, borderRadius: `${radius.card}px`, bgcolor: color.surface.canvas }}>
+      <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
+        <Thumb n={n} />
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 0.75 }}>
+            {!n.published ? (
+              <Box component="span" sx={{ px: 1.25, py: 0.5, borderRadius: `${radius.full}px`, border: `1px dashed ${color.border.control}`, fontSize: "0.875rem", fontWeight: 600, color: color.text.secondary }}>
+                Draft · only you can see it
+              </Box>
+            ) : (
+              <StatusBadge night={n as unknown as Night} />
+            )}
+          </Box>
+          <Typography component="h3" sx={{ fontWeight: 600, fontSize: "1.0625rem", overflowWrap: "anywhere" }}>
+            {n.name}
+          </Typography>
+          <Typography variant="body2" sx={{ color: color.text.secondary }}>
+            {whenLabel(n as unknown as Night)}
+          </Typography>
+          <Typography variant="body2" sx={{ color: color.text.secondary }}>
+            {n.venue_name} · {priceLabel(n)}
+            {n.published ? ` · ${n.going_count} going` : ""}
+          </Typography>
+          {n.status !== "on" && n.status_note ? (
+            <Typography variant="body2" sx={{ mt: 0.5, fontWeight: 600 }}>
+              {statusInfo(n as unknown as Night).label}: {n.status_note}
+            </Typography>
+          ) : null}
+        </Box>
+        <IconButton aria-label={`More for ${n.name}`} aria-haspopup="menu" onClick={(e) => setMenu(e.currentTarget)} sx={{ width: 44, height: 44, mt: -0.5, mr: -1 }}>
+          <MoreVert />
+        </IconButton>
+        <Menu anchorEl={menu} open={!!menu} onClose={() => setMenu(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }}>
+          {n.published && !ended(n) && n.status !== "on" ? (
+            <MenuItem
+              sx={{ minHeight: 44 }}
+              onClick={() => {
+                setMenu(null);
+                run(() => setNightStatus(n.id, "on", null), "Back on. Dancers see it as on.");
+              }}
+            >
+              It&rsquo;s back on
+            </MenuItem>
+          ) : null}
+          {n.published && !ended(n) ? (
+            <MenuItem
+              sx={{ minHeight: 44 }}
+              onClick={() => {
+                setMenu(null);
+                setKind(n.status === "cancelled" ? "cancelled" : "changed");
+                setNote(n.status_note ?? "");
+                setNoteError(null);
+                setDialog("status");
+              }}
+            >
+              Something changed or cancelled…
+            </MenuItem>
+          ) : null}
+          <MenuItem
+            sx={{ minHeight: 44, color: color.feedback.error }}
+            onClick={() => {
+              setMenu(null);
+              setDialog("delete");
+            }}
+          >
+            Delete…
+          </MenuItem>
+        </Menu>
+      </Box>
+
+      {error ? (
+        <Alert severity="error" role="alert" sx={{ mt: 2 }}>
+          {error}
+        </Alert>
+      ) : null}
+
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 2, alignItems: "center" }}>
+        {canConfirm ? (
+          confirmedToday ? (
+            <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, color: color.feedback.success, fontWeight: 600, mr: 1 }}>
+              <CheckCircle aria-hidden="true" /> You confirmed it&rsquo;s on tonight
+            </Box>
+          ) : (
+            <Button variant="contained" startIcon={<CheckCircle />} disabled={busy} onClick={() => run(() => confirmTonight(n.id), "Confirmed. Dancers see “Confirmed today”.")}>
+              Yes, it&rsquo;s on tonight
+            </Button>
+          )
+        ) : null}
+        <Button variant="outlined" component={NextLink} href={`/my-nights/${n.id}/edit`}>
+          Edit
+        </Button>
+        {n.published ? (
+          <Button variant="text" component={NextLink} href={`/nights/${n.id}`}>
+            View as dancers see it
+          </Button>
+        ) : null}
+      </Box>
+
+      {/* Changed or cancelled, with a note dancers will read */}
+      <Dialog open={dialog === "status"} onClose={() => !busy && setDialog(null)} fullWidth maxWidth="xs" aria-labelledby={`st-${n.id}`}>
+        <DialogTitle id={`st-${n.id}`} component="h2" variant="h2">
+          What&rsquo;s happening?
+        </DialogTitle>
+        <DialogContent>
+          <RadioGroup value={kind} onChange={(e) => setKind(e.target.value as "changed" | "cancelled")} aria-label="What's happening">
+            <FormControlLabel value="changed" control={<Radio />} label="Something changed (time, venue, price…)" />
+            <FormControlLabel value="cancelled" control={<Radio />} label="It's cancelled" />
+          </RadioGroup>
+          <TextField
+            label={kind === "changed" ? "What changed? Dancers will see this" : "Reason (optional)"}
+            placeholder={kind === "changed" ? "Starts at 9pm instead of 8pm" : "Venue closed for repairs"}
+            value={note}
+            onChange={(e) => {
+              setNote(e.target.value);
+              setNoteError(null);
+            }}
+            slotProps={{ htmlInput: { maxLength: 200 } }}
+            error={!!noteError}
+            helperText={noteError ?? " "}
+            sx={{ mt: 2 }}
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+          <Button variant="outlined" onClick={() => setDialog(null)} disabled={busy}>
+            Back
+          </Button>
+          <Button
+            variant="contained"
+            disabled={busy}
+            onClick={() => {
+              if (kind === "changed" && !note.trim()) return setNoteError("Tell dancers what changed.");
+              run(() => setNightStatus(n.id, kind, note.trim() || null), kind === "changed" ? "Saved. Dancers see “Changed”." : "Saved. Dancers see “Cancelled”.");
+            }}
+          >
+            {busy ? "Saving…" : "Tell dancers"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete */}
+      <Dialog open={dialog === "delete"} onClose={() => !busy && setDialog(null)} fullWidth maxWidth="xs" aria-labelledby={`del-${n.id}`}>
+        <DialogTitle id={`del-${n.id}`} component="h2" variant="h2">
+          Delete this night?
+        </DialogTitle>
+        <DialogContent>
+          <Typography>
+            <strong>{n.name}</strong> will be removed for everyone. This can&rsquo;t be undone.
+            {n.published ? " If it's only cancelled, use “Something changed or cancelled” instead, so dancers know." : ""}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+          <Button variant="outlined" autoFocus onClick={() => setDialog(null)} disabled={busy}>
+            Keep it
+          </Button>
+          <Button variant="contained" color="error" disabled={busy} onClick={() => run(() => deleteNight(n.id), "Night deleted.")}>
+            {busy ? "Deleting…" : "Delete night"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}
+
+function Empty({ tab }: { tab: TabKey }) {
+  const text = {
+    upcoming: { title: "No nights posted yet", body: "Post your first night. Dancers can find it straight away." },
+    drafts: { title: "No drafts", body: "Nights you save without publishing show here. Only you can see them." },
+    past: { title: "No past nights", body: "Nights that have finished move here." },
+  }[tab];
+  return (
+    <Box sx={{ textAlign: "center", py: 6, px: 3, borderRadius: `${radius.card}px`, bgcolor: color.surface.soft }}>
+      <PostAdd aria-hidden="true" sx={{ fontSize: 40, color: color.text.muted }} />
+      <Typography variant="h2" sx={{ mt: 1, mb: 1 }}>
+        {text.title}
+      </Typography>
+      <Typography sx={{ color: color.text.secondary, mb: tab === "past" ? 0 : 3, maxWidth: 420, mx: "auto" }}>{text.body}</Typography>
+      {tab !== "past" ? (
+        <Button variant="contained" startIcon={<Add />} component={NextLink} href="/my-nights/new">
+          Post a night
+        </Button>
+      ) : null}
+    </Box>
+  );
+}
+
+export function OrganiserNights({ account }: { account: Account }) {
+  const [nights, setNights] = useState<OwnNight[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [tab, setTab] = useState<TabKey>("upcoming");
+
+  const load = useCallback(async () => {
+    setFailed(false);
+    try {
+      setNights(await listMyNights());
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const all = nights ?? [];
+  const groups: Record<TabKey, OwnNight[]> = {
+    upcoming: all.filter((n) => n.published && !ended(n)),
+    drafts: all.filter((n) => !n.published && !ended(n)),
+    past: all.filter((n) => ended(n)).reverse(),
+  };
+  const list = groups[tab];
+
+  return (
+    <>
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: 2, mb: 3 }}>
+        <Box>
+          <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
+            Your nights
+          </Typography>
+          <Typography sx={{ color: color.text.secondary, maxWidth: 560 }}>
+            Hi {account.organiser?.public_name ?? "there"}. Post your nights, and on the day tap &ldquo;Yes, it&rsquo;s on tonight&rdquo; so dancers know they can come.
+          </Typography>
+        </Box>
+        <Button variant="contained" startIcon={<Add />} component={NextLink} href="/my-nights/new" sx={{ flexShrink: 0 }}>
+          Post a night
+        </Button>
+      </Box>
+
+      <Tabs
+        value={tab}
+        onChange={(_, v: TabKey) => setTab(v)}
+        aria-label="Your nights"
+        variant="scrollable"
+        scrollButtons={false}
+        sx={{
+          mb: 3,
+          borderBottom: `1px solid ${color.border.hairline}`,
+          "& .MuiTab-root": { textTransform: "none", fontSize: "1rem", minHeight: 48, color: color.text.secondary },
+          "& .Mui-selected": { color: `${color.text.primary} !important`, fontWeight: 600 },
+          "& .MuiTabs-indicator": { bgcolor: color.text.primary, height: 3 },
+        }}
+      >
+        <Tab value="upcoming" id="otab-upcoming" aria-controls="opanel" label={nights ? `Upcoming (${groups.upcoming.length})` : "Upcoming"} />
+        <Tab value="drafts" id="otab-drafts" aria-controls="opanel" label={nights ? `Drafts (${groups.drafts.length})` : "Drafts"} />
+        <Tab value="past" id="otab-past" aria-controls="opanel" label={nights ? `Past (${groups.past.length})` : "Past"} />
+      </Tabs>
+
+      <Box role="tabpanel" id="opanel" aria-labelledby={`otab-${tab}`}>
+        {failed ? (
+          <Alert severity="error" role="alert" action={<Button color="inherit" onClick={load}>Try again</Button>}>
+            Couldn&rsquo;t load your nights. Check your connection and try again.
+          </Alert>
+        ) : !nights ? (
+          <Box sx={{ display: "grid", gap: 2 }}>
+            <Skeleton variant="rounded" height={160} />
+            <Skeleton variant="rounded" height={160} />
+          </Box>
+        ) : list.length === 0 ? (
+          <Empty tab={tab} />
+        ) : (
+          <Box component="ul" sx={{ p: 0, m: 0, display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" } }}>
+            {list.map((n) => (
+              <NightRow key={n.id} n={n} onChanged={load} />
+            ))}
+          </Box>
+        )}
+      </Box>
+    </>
+  );
+}

@@ -11,11 +11,11 @@ import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import EventAvailable from "@mui/icons-material/EventAvailableOutlined";
 import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
-import PostAdd from "@mui/icons-material/PostAddOutlined";
 import { SignedInOnly } from "@/components/Guards";
 import { ContentPage } from "@/components/ui";
 import { CARD_GRID, FeedError, FeedSkeleton } from "@/components/feed/FeedStates";
 import { NightCard } from "@/components/feed/NightCard";
+import { OrganiserNights } from "@/components/organiser/OrganiserNights";
 import type { Account } from "@/lib/auth/types";
 import { useNightActions } from "@/lib/nights/NightActions";
 import { listNights } from "@/lib/nights/repository";
@@ -126,34 +126,23 @@ function DancerNights() {
   );
 }
 
-function OrganiserNights() {
-  return (
-    <Box sx={{ textAlign: "center", py: 6, px: 3, borderRadius: `${radius.card}px`, bgcolor: color.surface.soft }}>
-      <PostAdd aria-hidden="true" sx={{ fontSize: 40, color: color.text.muted }} />
-      <Typography variant="h2" sx={{ mt: 1, mb: 1 }}>
-        Your nights will show here
-      </Typography>
-      <Typography sx={{ color: color.text.secondary, mb: 3, maxWidth: 460, mx: "auto" }}>
-        Posting nights is coming soon. You&rsquo;ll paste a link to a post you&rsquo;ve already made, then confirm with one tap on the day.
-      </Typography>
-      <Button variant="outlined" component={NextLink} href="/account">
-        View your profile
-      </Button>
-    </Box>
-  );
-}
-
 function MyNights({ account }: { account: Account }) {
   const dancer = account.profile.account_type === "dancer";
+  if (!dancer)
+    return (
+      <ContentPage>
+        <OrganiserNights account={account} />
+      </ContentPage>
+    );
   return (
     <ContentPage>
       <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
         My nights
       </Typography>
       <Typography sx={{ color: color.text.secondary, mb: 3 }}>
-        {dancer ? "Nights you're going to, and nights you saved for later." : `Hi ${account.organiser?.public_name ?? ""}`}
+        Nights you&rsquo;re going to, and nights you saved for later.
       </Typography>
-      {dancer ? <DancerNights /> : <OrganiserNights />}
+      <DancerNights />
     </ContentPage>
   );
 }
