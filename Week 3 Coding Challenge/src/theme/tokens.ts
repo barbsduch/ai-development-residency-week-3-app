@@ -2,9 +2,12 @@
 // Primitive → semantic → component (component tokens live in theme.ts overrides).
 
 export const primitive = {
-  coral100: "#FFD1DA",
-  coral600: "#E00B41",
-  coral700: "#C00936",
+  orange100: "#FFEDD5",
+  /** Logo tile only (bright; too light for white text). */
+  orange500: "#F76707",
+  /** Buttons, links, focus: white text on it is 4.7:1 (WCAG AA). */
+  orange600: "#C84B11",
+  orange700: "#9A3412",
   ink: "#222222",
   grey800: "#3F3F3F",
   grey600: "#6A6A6A",
@@ -19,10 +22,10 @@ export const primitive = {
 
 export const color = {
   action: {
-    primaryBg: primitive.coral600,
-    primaryBgHover: primitive.coral700,
+    primaryBg: primitive.orange600,
+    primaryBgHover: primitive.orange700,
     primaryText: primitive.white,
-    primaryDisabledBg: primitive.coral100,
+    primaryDisabledBg: primitive.orange100,
   },
   text: {
     primary: primitive.ink,
@@ -42,7 +45,8 @@ export const color = {
     error: primitive.red700,
     success: primitive.green700,
   },
-  focus: primitive.coral600,
+  focus: primitive.orange600,
+  brand: { logo: primitive.orange500 },
 } as const;
 
 export const radius = { control: 8, card: 14, full: 9999 } as const;

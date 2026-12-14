@@ -6,7 +6,7 @@ How Dance Tonight should look. Coding agents read this before building any scree
 
 ## Feel
 
-Warm, welcoming, calm. A clean white page with near-black text and **one** warm coral-red accent, used sparingly: the main button on each screen, focus rings and the logo word. Most of every screen is white and ink. Soft rounded corners. Medium-weight headings, never shouty. Trust comes from clear words and tidy layout, not decoration.
+Warm, welcoming, calm. A clean white page with near-black text and **one** clean orange accent, used sparingly: the main button on each screen, focus rings and the logo tile. Most of every screen is white and ink. Soft rounded corners. Medium-weight headings, never shouty. Trust comes from clear words and tidy layout, not decoration.
 
 ## Colour tokens
 
@@ -14,10 +14,11 @@ Three tiers: primitive (raw value) → semantic (purpose) → component. Screens
 
 | Semantic token | Value | Use | Contrast on white |
 |---|---|---|---|
-| `color.action.primary.bg` | `#E00B41` (coral 600) | Main button fill, links in accent, focus ring | 4.9:1 |
-| `color.action.primary.bgHover` | `#C00936` (coral 700) | Main button hover and pressed | 6.3:1 |
-| `color.action.primary.text` | `#FFFFFF` | Text on main button | 4.9:1 on coral |
-| `color.action.primary.disabledBg` | `#FFD1DA` (coral 100) | Disabled main button (text in `color.text.muted`) | n/a |
+| `color.action.primary.bg` | `#C84B11` (orange 600) | Main button fill, links in accent, focus ring | 4.7:1 |
+| `color.action.primary.bgHover` | `#9A3412` (orange 700) | Main button hover and pressed | 7.3:1 |
+| `color.action.primary.text` | `#FFFFFF` | Text on main button | 4.7:1 on orange 600 |
+| `color.action.primary.disabledBg` | `#FFEDD5` (orange 100) | Disabled main button (text in `color.text.muted`) | n/a |
+| `color.brand.logo` | `#F76707` (orange 500) | Logo tile, favicon, app icon only. Never behind text | 3.0:1 |
 | `color.text.primary` | `#222222` (ink) | Headings and body | 15.9:1 |
 | `color.text.secondary` | `#3F3F3F` | Long running text | 10.4:1 |
 | `color.text.muted` | `#6A6A6A` | Helper text, labels, "Not added" | 5.4:1 |
@@ -31,6 +32,10 @@ Three tiers: primitive (raw value) → semantic (purpose) → component. Screens
 | `color.scrim` | `#000000` at 50% | Dialog backdrop | |
 
 Rules: status is never shown by colour alone (always text, and an icon where it helps). No gradients. No dark mode in slice 1.
+
+## Logo
+
+A dancer mid-spin (arm up, skirt swirling) in white on an orange tile, next to "Dance Tonight" in ink. Files: `src/components/Logo.tsx`, `src/app/icon.svg` (favicon), `src/app/apple-icon.tsx` (phone home screen), `public/logo.svg`, `public/logo-full.svg`. Changed from coral to orange on 14 Dec 2026 (Barbara).
 
 ## Type
 

@@ -27,6 +27,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { setFlash, setLeavingSession } from "@/lib/helpers";
 import { useNightActions } from "@/lib/nights/NightActions";
 import { color, layout, radius } from "@/theme/tokens";
+import { Logo } from "./Logo";
 import { NavSearch } from "./NavSearch";
 
 type NavLink = { href: string; label: string };
@@ -65,15 +66,10 @@ function useLogOut() {
   };
 }
 
-function Logo() {
+function HomeLogo() {
   return (
-    <Link
-      component={NextLink}
-      href="/"
-      underline="none"
-      sx={{ fontWeight: 700, fontSize: "1.25rem", color: color.action.primaryBg, py: 1, flexShrink: 0, "&:hover": { color: color.action.primaryBgHover } }}
-    >
-      Dance Tonight
+    <Link component={NextLink} href="/" underline="none" aria-label="Dance Tonight, home" sx={{ py: 1, flexShrink: 0, borderRadius: 1 }}>
+      <Logo />
     </Link>
   );
 }
@@ -203,7 +199,7 @@ function Header() {
     <AppBar position="sticky">
       <Container sx={{ maxWidth: layout.contentMax + 48, px: { xs: 2, sm: 3 } }} maxWidth={false}>
         <Toolbar disableGutters sx={{ minHeight: { xs: 64, sm: 72 }, gap: 2 }}>
-          <Logo />
+          <HomeLogo />
           <Box sx={{ flex: 1, display: "flex", justifyContent: "center", minWidth: 0 }}>
             {showSearch ? (
               <Box sx={{ display: { xs: "none", md: "block" } }}>
@@ -284,7 +280,9 @@ function Footer() {
       <Container sx={{ maxWidth: layout.contentMax + 48, px: { xs: 2, sm: 3 }, py: { xs: 4, sm: 5 } }} maxWidth={false}>
         <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "space-between", gap: 3 }}>
           <Box sx={{ maxWidth: 360 }}>
-            <Typography sx={{ fontWeight: 700, color: color.action.primaryBg, mb: 0.5 }}>Dance Tonight</Typography>
+            <Box sx={{ mb: 1 }}>
+              <Logo size={28} />
+            </Box>
             <Typography variant="body2" sx={{ color: color.text.secondary }}>
               Afro-Latin dance nights that are really on.
             </Typography>

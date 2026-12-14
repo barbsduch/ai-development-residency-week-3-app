@@ -25,7 +25,7 @@ import { color, radius } from "@/theme/tokens";
 
 const pill = { borderRadius: `${radius.full}px`, px: 2, minHeight: 44, whiteSpace: "nowrap", flexShrink: 0 } as const;
 
-/** Selected toggle pills are ink, not coral: coral is kept for the one main action (DESIGN.md). */
+/** Selected toggle pills are ink, not orange: orange is kept for the one main action (DESIGN.md). */
 export const pillOn = {
   bgcolor: color.text.primary,
   color: color.surface.canvas,
