@@ -9,7 +9,7 @@ Next.js + TypeScript · MUI (Material UI) for all UI components · Vercel hostin
 Web app only (not a mobile app), but it must work at phone width. WCAG 2.2 AA accessibility.
 
 ## Folders
-- App code lives in `Week 3 Coding Challenge/`. Later weeks (5, 6, 7) keep using this repository; new week work goes in its own `Week N Coding Challenge/` folder.
+- App code lives in `week-3-app/`. Later weeks (5, 6, 7) keep using this repository; new week work goes in its own `week-N-app/` folder (no spaces: Vercel cannot deploy from a folder name with spaces).
 - Technical decisions: one ADR per decision in `docs/adr/`.
 
 ## Pull request flow
