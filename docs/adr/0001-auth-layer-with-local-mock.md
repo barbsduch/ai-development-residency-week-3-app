@@ -6,10 +6,10 @@ Date: 9 Dec 2026 · Status: proposed (Barbara to review in the slice 1 pull requ
 Slice 1 needs sign up, email confirmation, log in, password reset and delete account (PRD v1.1, sections 5, 6, 8). Barbara wants to click through the app on localhost today, but there is no Supabase project yet, so there are no keys and no database.
 
 ## Decision
-- All screens talk to one interface, `AuthBackend` (`Week 3 Coding Challenge/src/lib/auth/types.ts`). Field names match `docs/data` (schema-slice1.md) in the skills repo.
+- All screens talk to one interface, `AuthBackend` (`week-3-app/src/lib/auth/types.ts`). Field names match `docs/data` (schema-slice1.md) in the skills repo.
 - Two implementations:
   - `mock.ts`: runs when there are **no** Supabase keys. Saves accounts in the browser's local storage, sends "emails" to an on-screen test inbox, follows the same rules as the database (one row type per account, organisers can't skip, 1-hour links, 5 failed log-ins).
-  - `supabase.ts`: runs automatically when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are in `Week 3 Coding Challenge/.env.local`. Uses Supabase Auth and the slice 1 tables. Not tested yet.
+  - `supabase.ts`: runs automatically when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are in `week-3-app/.env.local`. Uses Supabase Auth and the slice 1 tables. Not tested yet.
 - A "Local test mode" box in the footer shows only with the mock. It can make the next save fail, so error states can be seen.
 
 ## Consequences

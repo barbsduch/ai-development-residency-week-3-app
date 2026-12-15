@@ -20,16 +20,16 @@ Week 3: nights feed with search and map, night details, join (Dancer or Organise
 | Coding agent | Claude Code |
 
 ## Folders
-- `Week 3 Coding Challenge/`: the app code and the week's `SUBMISSION.md`
+- `week-3-app/`: the app code (the week's `SUBMISSION.md` is at the repo root)
 - `docs/prd/`: the PRD, the source of truth
 - `docs/adr/`: architecture decision records
 
 ## How to run
 1. Install Node.js 20 or newer.
-2. `cd "Week 3 Coding Challenge"` then `npm install` then `npm run dev`.
+2. `cd week-3-app` then `npm install` then `npm run dev`.
 3. Open http://localhost:3000.
 
-**Keys needed.** The app uses the real Supabase project for accounts and nights. Copy `.env.example` to `Week 3 Coding Challenge/.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (never commit this file). Restart `npm run dev`. See `docs/adr/0003-real-supabase.md`.
+**Keys needed.** The app uses the real Supabase project for accounts and nights. Copy `.env.example` to `week-3-app/.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (never commit this file). Restart `npm run dev`. See `docs/adr/0003-real-supabase.md`.
 
 ## How we work
 Every change goes on a branch, then a pull request, then a merge into `main`. Each piece of work has a ticket on the Kanban board in Notion (06 · Execution), kept in the right status.
