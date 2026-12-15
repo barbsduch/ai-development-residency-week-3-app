@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1400" height="900" fill="#FFFFFF"/>
+  <text x="40" y="52" font-size="28" font-weight="700" fill="#222">Dance Tonight: database (Supabase)</text>
+  <text x="40" y="82" font-size="16" fill="#555">4 tables in the public schema, plus photo storage. Lines show which column points to which. PK = primary key, FK = foreign key (link to another table).</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#C84B11"/>
+    </marker>
+  </defs>
+
+  <!-- auth.users -->
+  <g>
+    <rect x="40" y="130" width="250" height="110" rx="10" fill="#F4F4F4" stroke="#888" stroke-dasharray="6 4"/>
+    <text x="60" y="162" font-size="18" font-weight="700" fill="#222">auth.users</text>
+    <text x="60" y="188" font-size="14" fill="#555">Built into Supabase Auth</text>
+    <text x="60" y="214" font-size="14" fill="#222">id · email · password</text>
+  </g>
+
+  <!-- profiles -->
+  <g>
+    <rect x="400" y="120" width="330" height="290" rx="10" fill="#FFF" stroke="#222" stroke-width="2"/>
+    <rect x="400" y="120" width="330" height="44" rx="10" fill="#C84B11"/>
+    <rect x="400" y="150" width="330" height="14" fill="#C84B11"/>
+    <text x="418" y="149" font-size="19" font-weight="700" fill="#FFF">profiles</text>
+    <text x="580" y="149" font-size="13" fill="#FFEDD5">one row per account</text>
+    <g font-size="14" fill="#222">
+      <text x="418" y="192"><tspan font-weight="700">id</tspan>  uuid  PK, FK → auth.users</text>
+      <text x="418" y="218">account_type  dancer | organiser</text>
+      <text x="418" y="244">confirmed_18_plus_at</text>
+      <text x="418" y="270">privacy_accepted_at</text>
+      <text x="418" y="296">privacy_version</text>
+      <text x="418" y="322">onboarding_status</text>
+      <text x="418" y="348">onboarding_step</text>
+      <text x="418" y="374">created_at · updated_at</text>
+    </g>
+  </g>
+
+  <!-- dancer_preferences -->
+  <g>
+    <rect x="860" y="120" width="320" height="216" rx="10" fill="#FFF" stroke="#222" stroke-width="2"/>
+    <rect x="860" y="120" width="320" height="44" rx="10" fill="#9A3412"/>
+    <rect x="860" y="150" width="320" height="14" fill="#9A3412"/>
+    <text x="878" y="149" font-size="19" font-weight="700" fill="#FFF">dancer_preferences</text>
+    <g font-size="14" fill="#222">
+      <text x="878" y="192"><tspan font-weight="700">user_id</tspan>  uuid  PK, FK → profiles.id</text>
+      <text x="878" y="218">account_type  (must be dancer)</text>
+      <text x="878" y="244">styles  list of dance styles</text>
+      <text x="878" y="270">level · city</text>
+      <text x="878" y="296">updated_at</text>
+    </g>
+  </g>
+
+  <!-- organiser_profiles -->
+  <g>
+    <rect x="860" y="400" width="320" height="216" rx="10" fill="#FFF" stroke="#222" stroke-width="2"/>
+    <rect x="860" y="400" width="320" height="44" rx="10" fill="#9A3412"/>
+    <rect x="860" y="430" width="320" height="14" fill="#9A3412"/>
+    <text x="878" y="429" font-size="19" font-weight="700" fill="#FFF">organiser_profiles</text>
+    <g font-size="14" fill="#222">
+      <text x="878" y="472"><tspan font-weight="700">user_id</tspan>  uuid  PK, FK → profiles.id</text>
+      <text x="878" y="498">account_type  (must be organiser)</text>
+      <text x="878" y="524">public_name · roles</text>
+      <text x="878" y="550">city · public_link</text>
+      <text x="878" y="576">updated_at</text>
+    </g>
+  </g>
+
+  <!-- nights -->
+  <g>
+    <rect x="400" y="470" width="360" height="400" rx="10" fill="#FFF" stroke="#222" stroke-width="2"/>
+    <rect x="400" y="470" width="360" height="44" rx="10" fill="#C84B11"/>
+    <rect x="400" y="500" width="360" height="14" fill="#C84B11"/>
+    <text x="418" y="499" font-size="19" font-weight="700" fill="#FFF">nights</text>
+    <text x="490" y="499" font-size="13" fill="#FFEDD5">one row per dance night</text>
+    <g font-size="14" fill="#222">
+      <text x="418" y="542"><tspan font-weight="700">id</tspan>  uuid  PK</text>
+      <text x="418" y="568"><tspan font-weight="700">organiser_id</tspan>  FK → organiser_profiles</text>
+      <text x="418" y="594">name · description</text>
+      <text x="418" y="620">starts_at · ends_at</text>
+      <text x="418" y="646">venue_name · address · city</text>
+      <text x="418" y="672">latitude · longitude</text>
+      <text x="418" y="698">price_pence · price_note</text>
+      <text x="418" y="724">styles · level · class_before</text>
+      <text x="418" y="750">image_url · source_url</text>
+      <text x="418" y="776">status · status_note · confirmed_at</text>
+      <text x="418" y="802">going_count · published · is_demo</text>
+      <text x="418" y="828">created_at · updated_at</text>
+    </g>
+  </g>
+
+  <!-- storage -->
+  <g>
+    <rect x="40" y="560" width="270" height="170" rx="10" fill="#FFEDD5" stroke="#C84B11" stroke-width="2"/>
+    <text x="58" y="592" font-size="18" font-weight="700" fill="#222">Storage: night-images</text>
+    <g font-size="14" fill="#222">
+      <text x="58" y="620">Photos organisers upload</text>
+      <text x="58" y="646">Anyone can view · max 5 MB</text>
+      <text x="58" y="672">jpeg, png, webp</text>
+      <text x="58" y="698">Each organiser writes only</text>
+      <text x="58" y="718">in their own folder</text>
+    </g>
+  </g>
+
+  <!-- links -->
+  <g fill="none" stroke="#C84B11" stroke-width="2.5">
+    <path d="M400 186 L290 186" marker-end="url(#arrow)"/>
+    <path d="M860 186 L730 186" marker-end="url(#arrow)"/>
+    <path d="M860 466 L800 466 L800 220 L730 220" marker-end="url(#arrow)"/>
+    <path d="M760 562 L830 562 L830 500 L860 500" marker-end="url(#arrow)"/>
+    <path d="M400 746 L310 690" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  </g>
+  <g font-size="13" fill="#9A3412">
+    <text x="300" y="176">1 to 1</text>
+    <text x="745" y="176">1 to 0 or 1</text>
+    <text x="808" y="350">1 to 0 or 1</text>
+    <text x="770" y="550">many to 1</text>
+    <text x="300" y="760">image_url points</text>
+    <text x="300" y="778">to a photo here</text>
+  </g>
+
+  <text x="1200" y="700" font-size="14" fill="#555">
+    <tspan x="1200" dy="0">Also:</tspan>
+    <tspan x="1200" dy="22">night_feed view =</tspan>
+    <tspan x="1200" dy="20">nights + organiser</tspan>
+    <tspan x="1200" dy="20">public name, for the</tspan>
+    <tspan x="1200" dy="20">public feed.</tspan>
+    <tspan x="1200" dy="26">Row level security:</tspan>
+    <tspan x="1200" dy="20">people only change</tspan>
+    <tspan x="1200" dy="20">their own rows.</tspan>
+  </text>
+</svg>
