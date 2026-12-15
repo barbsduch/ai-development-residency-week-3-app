@@ -3,7 +3,7 @@
 ## Links
 
 - GitHub: https://github.com/barbsduch/ai-development-residency-week-3-app
-- Live app (Vercel): _added after the first deploy_
+- Live app (Vercel): https://dance-tonight.vercel.app
 
 ## Documents
 
