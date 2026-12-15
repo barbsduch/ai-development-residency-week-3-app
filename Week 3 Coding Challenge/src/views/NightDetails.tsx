@@ -1,0 +1,240 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import NextLink from "next/link";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Container from "@mui/material/Container";
+import Divider from "@mui/material/Divider";
+import Link from "@mui/material/Link";
+import Skeleton from "@mui/material/Skeleton";
+import Typography from "@mui/material/Typography";
+import ArrowBack from "@mui/icons-material/ArrowBack";
+import CheckCircle from "@mui/icons-material/CheckCircle";
+import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
+import Favorite from "@mui/icons-material/Favorite";
+import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
+import { directionsUrl, levelLabel, priceLabel, stylesLabel, whenLabel } from "@/lib/nights/format";
+import { useNightActions } from "@/lib/nights/NightActions";
+import { getNight } from "@/lib/nights/repository";
+import type { Night } from "@/lib/nights/types";
+import { NightImage } from "@/components/feed/NightImage";
+import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
+import { StatusBadge } from "@/components/feed/StatusBadge";
+import { color, radius } from "@/theme/tokens";
+
+type Load = { state: "loading" } | { state: "error" } | { state: "missing" } | { state: "ready"; night: Night };
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "140px 1fr" }, gap: { xs: 0.25, sm: 2 }, py: 1.5 }}>
+      <Typography component="dt" sx={{ fontWeight: 600 }}>
+        {label}
+      </Typography>
+      <Typography component="dd" sx={{ m: 0, color: color.text.secondary }}>
+        {children}
+      </Typography>
+    </Box>
+  );
+}
+
+function BackLink() {
+  return (
+    <Button variant="text" component={NextLink} href="/" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 2 }}>
+      All nights
+    </Button>
+  );
+}
+
+export function NightDetailsView({ id }: { id: string }) {
+  const [load, setLoad] = useState<Load>({ state: "loading" });
+  const { isSaved, isGoing, toggleSave, toggleGoing } = useNightActions();
+
+  const fetchNight = useCallback(async () => {
+    setLoad({ state: "loading" });
+    try {
+      const night = await getNight(id);
+      setLoad(night ? { state: "ready", night } : { state: "missing" });
+    } catch {
+      setLoad({ state: "error" });
+    }
+  }, [id]);
+
+  useEffect(() => {
+    fetchNight();
+  }, [fetchNight]);
+
+  useEffect(() => {
+    if (load.state === "ready") document.title = `${load.night.name} · Dance Tonight`;
+  }, [load]);
+
+  const wrap = (children: React.ReactNode) => (
+    <Container maxWidth={false} sx={{ maxWidth: 1120 + 48, px: { xs: 2, sm: 3 }, py: { xs: 3, sm: 4 } }}>
+      <BackLink />
+      {children}
+    </Container>
+  );
+
+  if (load.state === "loading")
+    return wrap(
+      <Box aria-busy="true">
+        <span className="visually-hidden" role="status">
+          Loading night…
+        </span>
+        <Skeleton variant="rounded" sx={{ height: { xs: 200, sm: 280, md: 300 }, borderRadius: `${radius.card}px`, mb: 3 }} />
+        <Skeleton variant="text" width="60%" height={44} />
+        <Skeleton variant="text" width="40%" />
+      </Box>,
+    );
+  if (load.state === "error")
+    return wrap(
+      <Alert severity="error" role="alert" action={<Button color="inherit" onClick={fetchNight}>Try again</Button>}>
+        Couldn&rsquo;t load this night. Check your connection and try again.
+      </Alert>,
+    );
+  if (load.state === "missing")
+    return wrap(
+      <>
+        <Typography variant="h1" sx={{ mb: 2 }}>
+          We can&rsquo;t find this night
+        </Typography>
+        <Typography sx={{ color: color.text.secondary }}>It may have been removed by the organiser.</Typography>
+      </>,
+    );
+
+  const n = load.night;
+  const saved = isSaved(n.id);
+  const going = isGoing(n.id);
+  const cancelled = n.status === "cancelled";
+  const goingCount = n.going_count + (going ? 1 : 0);
+
+  return wrap(
+    <Box component="article" aria-labelledby="night-title">
+      <Box sx={{ opacity: cancelled ? 0.6 : 1, mb: 3 }}>
+        <NightImage night={n} ratio="16 / 9" maxHeight={{ xs: 240, sm: 280, md: 300 }} />
+      </Box>
+
+      <Box sx={{ display: "grid", gap: { xs: 3, md: 6 }, gridTemplateColumns: { xs: "1fr", md: "minmax(0, 7fr) minmax(0, 5fr)" }, alignItems: "start" }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ mb: 1.5 }}>
+            <StatusBadge night={n} />
+          </Box>
+          <Typography variant="h1" id="night-title" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1, overflowWrap: "anywhere" }}>
+            {n.name}
+          </Typography>
+          <Typography sx={{ fontWeight: 600, color: cancelled ? color.feedback.error : color.text.secondary, mb: 0.5 }}>
+            {whenLabel(n)}
+          </Typography>
+          <Typography sx={{ color: color.text.secondary }}>By {n.organiser_name}</Typography>
+
+          {n.status !== "on" && n.status_note ? (
+            <Alert severity={cancelled ? "error" : "warning"} sx={{ mt: 3 }}>
+              <strong>{cancelled ? "Cancelled: " : "Changed: "}</strong>
+              {n.status_note}
+            </Alert>
+          ) : null}
+
+          {/* Actions: in one row on wider screens. */}
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mt: 3 }}>
+            <Button
+              variant={going ? "outlined" : "contained"}
+              onClick={() => toggleGoing(n)}
+              disabled={cancelled}
+              aria-pressed={going}
+              startIcon={going ? <CheckCircle /> : undefined}
+              sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}
+            >
+              {going ? "You're going" : "I'm going"}
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => toggleSave(n)}
+              aria-pressed={saved}
+              startIcon={saved ? <Favorite sx={{ color: color.action.primaryBg }} /> : <FavoriteBorder />}
+              sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
+            >
+              {saved ? "Saved" : "Save"}
+            </Button>
+            <Button
+              variant="outlined"
+              component="a"
+              href={directionsUrl(n)}
+              target="_blank"
+              rel="noopener noreferrer"
+              startIcon={<DirectionsOutlined />}
+              sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
+            >
+              Directions
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </Button>
+          </Box>
+          {going ? (
+            <Alert
+              severity="success"
+              role="status"
+              sx={{ mt: 2 }}
+              action={
+                <Button color="inherit" component={NextLink} href="/my-nights" sx={{ minHeight: 40, whiteSpace: "nowrap" }}>
+                  See My nights
+                </Button>
+              }
+            >
+              <strong>You&rsquo;re going.</strong> It&rsquo;s saved in My nights, under Going.
+            </Alert>
+          ) : null}
+          {!cancelled ? (
+            <Typography variant="body2" sx={{ color: color.text.muted, mt: 1.5 }}>
+              {goingCount} {goingCount === 1 ? "dancer is" : "dancers are"} going
+            </Typography>
+          ) : null}
+
+          {n.description ? (
+            <>
+              <Typography variant="h2" sx={{ mt: 4, mb: 1 }}>
+                What it&rsquo;s like
+              </Typography>
+              <Typography sx={{ color: color.text.secondary }}>{n.description}</Typography>
+            </>
+          ) : null}
+
+          <Typography variant="h2" sx={{ mt: 4, mb: 0.5 }}>
+            The basics
+          </Typography>
+          <Box component="dl" sx={{ m: 0 }}>
+            <Row label="Dances">{stylesLabel(n)}</Row>
+            <Divider />
+            <Row label="Level">{levelLabel(n)}</Row>
+            <Divider />
+            <Row label="Class before">{n.class_before ?? "Not listed"}</Row>
+            <Divider />
+            <Row label="Price">
+              {priceLabel(n)}
+              {n.price_note ? ` · ${n.price_note}` : ""}
+            </Row>
+            <Divider />
+            <Row label="Where">
+              {n.venue_name}, {n.address}
+            </Row>
+          </Box>
+          {n.source_url ? (
+            <Typography sx={{ mt: 2 }}>
+              <Link href={n.source_url} target="_blank" rel="noopener noreferrer">
+                See the organiser&rsquo;s post
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </Link>
+            </Typography>
+          ) : null}
+        </Box>
+
+        <Box
+          component="section"
+          aria-label={`Map showing ${n.venue_name}`}
+          sx={{ height: { xs: 260, md: 360 }, borderRadius: `${radius.card}px`, overflow: "hidden", border: `1px solid ${color.border.hairline}`, position: { md: "sticky" }, top: { md: 96 }, zIndex: 0 }}
+        >
+          <NightsMapLazy nights={[n]} place={null} selectedId={n.id} onSelect={() => {}} interactive={false} />
+        </Box>
+      </Box>
+    </Box>,
+  );
+}

@@ -1,0 +1,89 @@
+"use client";
+
+import NextLink from "next/link";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import IconButton from "@mui/material/IconButton";
+import Link from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
+import Close from "@mui/icons-material/Close";
+import type { Night } from "@/lib/nights/types";
+
+export type JoinReason = "save" | "going";
+
+const COPY: Record<JoinReason, { title: string; body: string }> = {
+  save: {
+    title: "Join to save this night",
+    body: "Keep the nights you like in one place, and hear if one changes or is cancelled. It's free.",
+  },
+  going: {
+    title: "Join to say you're going",
+    body: "Let the organiser know you're coming, and hear if the night changes or is cancelled. It's free.",
+  },
+};
+
+/** The popup a visitor sees when they try to save or go to a night. */
+export function JoinDialog({
+  open,
+  reason,
+  night,
+  onClose,
+}: {
+  open: boolean;
+  reason: JoinReason;
+  night: Night | null;
+  onClose: () => void;
+}) {
+  const theme = useTheme();
+  const phone = useMediaQuery(theme.breakpoints.down("sm"));
+  const copy = COPY[reason];
+  const back = night ? `/nights/${night.id}` : "/";
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="xs"
+      aria-labelledby="join-title"
+      aria-describedby="join-body"
+      sx={phone ? { "& .MuiDialog-container": { alignItems: "flex-end" }, "& .MuiDialog-paper": { m: 0, width: "100%", maxWidth: "100%", borderBottomLeftRadius: 0, borderBottomRightRadius: 0 } } : undefined}
+    >
+      <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", pr: 1, pt: 1 }}>
+        <DialogTitle id="join-title" component="h2" variant="h2" sx={{ pr: 0, pt: 2 }}>
+          {copy.title}
+        </DialogTitle>
+        <IconButton aria-label="Close" onClick={onClose} sx={{ width: 48, height: 48 }}>
+          <Close />
+        </IconButton>
+      </Box>
+      <DialogContent sx={{ pt: 0, pb: 3 }}>
+        {night ? (
+          <Typography sx={{ fontWeight: 600, mb: 1 }}>{night.name}</Typography>
+        ) : null}
+        <Typography id="join-body" sx={{ color: "text.secondary", mb: 3 }}>
+          {copy.body}
+        </Typography>
+        <Box sx={{ display: "grid", gap: 1.5 }}>
+          <Button variant="contained" fullWidth component={NextLink} href="/signup/dancer" onClick={onClose}>
+            Join as a dancer
+          </Button>
+          <Button variant="outlined" fullWidth component={NextLink} href="/signup/organiser" onClick={onClose}>
+            Join as an organiser
+          </Button>
+        </Box>
+        <Typography sx={{ mt: 3, textAlign: "center" }}>
+          Already have an account?{" "}
+          <Link component={NextLink} href={`/login?next=${encodeURIComponent(back)}`} onClick={onClose}>
+            Log in
+          </Link>
+        </Typography>
+      </DialogContent>
+    </Dialog>
+  );
+}

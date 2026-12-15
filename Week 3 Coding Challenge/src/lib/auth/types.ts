@@ -1,0 +1,103 @@
+// The one interface every screen talks to. supabase.ts implements it (real Supabase Auth + database).
+// Field names match docs/data (schema-slice1.md) so swapping is a drop-in.
+
+export type AccountType = "dancer" | "organiser";
+export type OnboardingStatus = "not_started" | "in_progress" | "done" | "skipped";
+export type City = "edinburgh" | "glasgow" | "manchester" | "other";
+export type DanceStyle =
+  | "salsa"
+  | "bachata"
+  | "kizomba"
+  | "merengue"
+  | "cha_cha"
+  | "reggaeton"
+  | "afro_cuban_rumba"
+  | "other";
+export type DanceLevel = "new_to_it" | "beginner" | "improver" | "intermediate" | "advanced";
+export type OrganiserRole = "host" | "teacher" | "dj" | "promoter";
+
+export const PRIVACY_VERSION = "2026-12-v1";
+
+export interface Profile {
+  id: string;
+  account_type: AccountType;
+  onboarding_status: OnboardingStatus;
+  /** Last step finished: 0–3 (dancer) or 0–4 (organiser). */
+  onboarding_step: number;
+}
+
+export interface DancerPreferences {
+  styles: DanceStyle[];
+  level: DanceLevel | null;
+  city: City | null;
+}
+
+export interface OrganiserProfile {
+  public_name: string | null;
+  roles: OrganiserRole[];
+  city: City | null;
+  public_link: string | null;
+}
+
+export interface Account {
+  email: string;
+  profile: Profile;
+  dancer?: DancerPreferences;
+  organiser?: OrganiserProfile;
+}
+
+/** Errors the screens know how to explain. Anything else shows the generic network message. */
+export type AuthErrorCode =
+  | "email_taken"
+  /** Supabase won't send to this address (made-up, or outside the team on the free email sender). */
+  | "email_invalid"
+  | "invalid_credentials"
+  | "email_not_confirmed"
+  | "too_many_requests"
+  | "link_expired"
+  | "weak_password"
+  | "network"
+  | "not_signed_in";
+
+export class AuthError extends Error {
+  constructor(public code: AuthErrorCode, message?: string) {
+    super(message ?? code);
+    this.name = "AuthError";
+  }
+}
+
+export interface SignUpInput {
+  email: string;
+  password: string;
+  accountType: AccountType;
+  confirmed18Plus: true;
+  privacyVersion: string;
+}
+
+export interface AuthBackend {
+  readonly kind: "supabase";
+
+  /** Returns the signed-in account, or null when signed out. */
+  getAccount(): Promise<Account | null>;
+  /** Called whenever sign-in state changes. Returns an unsubscribe function. */
+  onChange(listener: () => void): () => void;
+
+  signUp(input: SignUpInput): Promise<void>;
+  resendConfirmation(email: string): Promise<void>;
+  /** Handles the link in the confirm or reset email. Throws link_expired. */
+  handleEmailLink(params: URLSearchParams): Promise<"signup" | "recovery">;
+
+  signIn(email: string, password: string): Promise<Account>;
+  /** Ends the session on this device only (FR-6). */
+  signOut(): Promise<void>;
+
+  requestPasswordReset(email: string): Promise<void>;
+  /** Needs the session from a valid reset link. */
+  updatePassword(newPassword: string): Promise<void>;
+
+  saveDancerPreferences(patch: Partial<DancerPreferences>): Promise<void>;
+  saveOrganiserProfile(patch: Partial<OrganiserProfile>): Promise<void>;
+  setOnboarding(status: OnboardingStatus, step: number): Promise<void>;
+
+  deleteAccount(): Promise<void>;
+}

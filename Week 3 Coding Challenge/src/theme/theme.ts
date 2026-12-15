@@ -1,0 +1,99 @@
+"use client";
+
+import { createTheme } from "@mui/material/styles";
+import { color, radius, shadow } from "./tokens";
+
+const fontFamily = "var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+
+const focusRing = {
+  outline: `2px solid ${color.focus}`,
+  outlineOffset: 2,
+};
+
+export const theme = createTheme({
+  palette: {
+    mode: "light",
+    primary: { main: color.action.primaryBg, dark: color.action.primaryBgHover, contrastText: color.action.primaryText },
+    error: { main: color.feedback.error, contrastText: "#FFFFFF" },
+    success: { main: color.feedback.success },
+    text: { primary: color.text.primary, secondary: color.text.muted },
+    background: { default: color.surface.canvas, paper: color.surface.canvas },
+    divider: color.border.hairline,
+  },
+  shape: { borderRadius: radius.control },
+  spacing: 8,
+  typography: {
+    fontFamily,
+    h1: { fontSize: "1.75rem", fontWeight: 600, lineHeight: 1.3, letterSpacing: 0 },
+    h2: { fontSize: "1.25rem", fontWeight: 600, lineHeight: 1.3 },
+    h3: { fontSize: "1rem", fontWeight: 600, lineHeight: 1.4 },
+    body1: { fontSize: "1rem", lineHeight: 1.5 },
+    body2: { fontSize: "0.875rem", lineHeight: 1.45 },
+    button: { fontSize: "1rem", fontWeight: 500, textTransform: "none" },
+  },
+  transitions: {
+    // Respect "reduce motion": keep everything short; globals.css removes motion entirely when reduced.
+    duration: { shortest: 100, shorter: 150, short: 150, standard: 200, complex: 200, enteringScreen: 200, leavingScreen: 150 },
+  },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: { color: color.text.primary, backgroundColor: color.surface.canvas },
+        "*:focus-visible": focusRing,
+      },
+    },
+    MuiButtonBase: { defaultProps: { disableRipple: true } },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: {
+        root: { minHeight: 48, paddingLeft: 24, paddingRight: 24, borderRadius: radius.control, "&.Mui-focusVisible": focusRing },
+        outlined: {
+          color: color.text.primary,
+          borderColor: color.border.control,
+          "&:hover": { borderColor: color.text.primary, backgroundColor: color.surface.strong },
+        },
+        text: {
+          color: color.text.primary,
+          paddingLeft: 12,
+          paddingRight: 12,
+          "&:hover": { backgroundColor: color.surface.strong, textDecoration: "underline" },
+        },
+        contained: {
+          "&.MuiButton-colorPrimary.Mui-disabled": { backgroundColor: color.action.primaryDisabledBg, color: color.text.secondary },
+        },
+      },
+    },
+    MuiLink: {
+      defaultProps: { underline: "always" },
+      styleOverrides: { root: { color: color.text.primary, textUnderlineOffset: 3, "&:hover": { color: color.action.primaryBgHover } } },
+    },
+    MuiTextField: { defaultProps: { fullWidth: true } },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: radius.control,
+          "& .MuiOutlinedInput-notchedOutline": { borderColor: color.border.control },
+          "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: color.text.primary },
+        },
+      },
+    },
+    MuiFormHelperText: { styleOverrides: { root: { marginLeft: 0, fontSize: "0.875rem" } } },
+    MuiFormLabel: { styleOverrides: { root: { color: color.text.primary } } },
+    MuiCheckbox: { styleOverrides: { root: { color: color.border.control, padding: 10 } } },
+    MuiRadio: { styleOverrides: { root: { color: color.border.control, padding: 10 } } },
+    MuiFormControlLabel: { styleOverrides: { root: { minHeight: 44, marginLeft: -10 } } },
+    MuiCard: {
+      defaultProps: { variant: "outlined" },
+      styleOverrides: { root: { borderRadius: radius.card, borderColor: color.border.hairline } },
+    },
+    MuiPaper: { styleOverrides: { rounded: { borderRadius: radius.card } } },
+    MuiMenu: { styleOverrides: { paper: { boxShadow: shadow.menu } } },
+    MuiDialog: { styleOverrides: { paper: { borderRadius: radius.card } } },
+    MuiAppBar: {
+      defaultProps: { elevation: 0, color: "inherit" },
+      styleOverrides: { root: { borderBottom: `1px solid ${color.border.hairline}`, backgroundColor: color.surface.canvas } },
+    },
+    MuiAlert: { styleOverrides: { root: { borderRadius: radius.control, alignItems: "flex-start" } } },
+    MuiLinearProgress: { styleOverrides: { root: { height: 6, borderRadius: 3, backgroundColor: color.surface.strong } } },
+  },
+});

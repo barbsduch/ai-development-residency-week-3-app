@@ -1,0 +1,198 @@
+// Real backend: Supabase Auth + the slice 1 tables (docs/data/schema-slice1.md).
+// Needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local (and in Vercel).
+// Row level security in the database is what keeps each person's data private;
+// this file only asks for the signed-in person's own rows.
+
+import { getSupabase } from "@/lib/supabase/client";
+import type { AuthError as SbAuthError, SupabaseClient } from "@supabase/supabase-js";
+import {
+  Account,
+  AuthBackend,
+  AuthError,
+  DancerPreferences,
+  OnboardingStatus,
+  OrganiserProfile,
+  SignUpInput,
+} from "./types";
+
+function siteUrl() {
+  return process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+}
+
+function mapError(error: SbAuthError | { message?: string; code?: string; status?: number } | null): AuthError {
+  if (!error) return new AuthError("network");
+  const code = "code" in error ? error.code : undefined;
+  const status = "status" in error ? error.status : undefined;
+  if (code === "email_not_confirmed") return new AuthError("email_not_confirmed");
+  if (code === "invalid_credentials") return new AuthError("invalid_credentials");
+  if (code === "weak_password") return new AuthError("weak_password");
+  if (code === "user_already_exists" || code === "email_exists") return new AuthError("email_taken");
+  if (code === "email_address_invalid" || code === "email_address_not_authorized") return new AuthError("email_invalid");
+  if (code === "otp_expired" || code === "flow_state_expired" || code === "flow_state_not_found") {
+    return new AuthError("link_expired");
+  }
+  if (status === 429 || code === "over_request_rate_limit" || code === "over_email_send_rate_limit") {
+    return new AuthError("too_many_requests");
+  }
+  return new AuthError("network", error.message);
+}
+
+export class SupabaseAuthBackend implements AuthBackend {
+  readonly kind = "supabase" as const;
+  private client: SupabaseClient;
+
+  constructor() {
+    this.client = getSupabase();
+  }
+
+  onChange(listener: () => void) {
+    const { data } = this.client.auth.onAuthStateChange(() => listener());
+    return () => data.subscription.unsubscribe();
+  }
+
+  async getAccount(): Promise<Account | null> {
+    const { data: userData } = await this.client.auth.getUser();
+    const user = userData.user;
+    if (!user) return null;
+    const { data: profile, error } = await this.client
+      .from("profiles")
+      .select("id, account_type, onboarding_status, onboarding_step")
+      .eq("id", user.id)
+      .single();
+    if (error || !profile) throw mapError(error);
+    const account: Account = { email: user.email ?? "", profile };
+    if (profile.account_type === "dancer") {
+      const { data } = await this.client
+        .from("dancer_preferences")
+        .select("styles, level, city")
+        .eq("user_id", user.id)
+        .single();
+      account.dancer = data ?? { styles: [], level: null, city: null };
+    } else {
+      const { data } = await this.client
+        .from("organiser_profiles")
+        .select("public_name, roles, city, public_link")
+        .eq("user_id", user.id)
+        .single();
+      account.organiser = data ?? { public_name: null, roles: [], city: null, public_link: null };
+    }
+    return account;
+  }
+
+  async signUp(input: SignUpInput) {
+    const { data, error } = await this.client.auth.signUp({
+      email: input.email.trim(),
+      password: input.password,
+      options: {
+        emailRedirectTo: `${siteUrl()}/auth/confirm`,
+        // The database trigger refuses the sign-up without these 3 facts.
+        data: {
+          account_type: input.accountType,
+          confirmed_18_plus: input.confirmed18Plus,
+          privacy_version: input.privacyVersion,
+        },
+      },
+    });
+    if (error) throw mapError(error);
+    // Supabase hides existing emails by answering with a user that has no identities (D10).
+    if (data.user && data.user.identities && data.user.identities.length === 0) throw new AuthError("email_taken");
+  }
+
+  async resendConfirmation(email: string) {
+    const { error } = await this.client.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${siteUrl()}/auth/confirm` },
+    });
+    if (error) throw mapError(error);
+  }
+
+  async handleEmailLink(params: URLSearchParams) {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const errorCode = params.get("error_code") || hash.get("error_code");
+    if (errorCode) throw mapError({ code: errorCode });
+    const type = params.get("type");
+    const tokenHash = params.get("token_hash");
+    const code = params.get("code");
+    if (tokenHash) {
+      const otpType = type === "recovery" ? "recovery" : "signup";
+      const { error } = await this.client.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
+      if (error) throw mapError(error);
+      return otpType;
+    }
+    if (code) {
+      const kind = params.get("next") === "/reset-password" ? "recovery" : "signup";
+      // The Supabase browser client may already have swapped the code for a session on page load.
+      // So: if a session exists, the link worked; only then try the swap ourselves.
+      const before = await this.client.auth.getSession();
+      if (before.data.session) return kind;
+      const { error } = await this.client.auth.exchangeCodeForSession(code);
+      if (error) {
+        const after = await this.client.auth.getSession();
+        if (after.data.session) return kind;
+        throw mapError(error);
+      }
+      return kind;
+    }
+    throw new AuthError("link_expired");
+  }
+
+  async signIn(email: string, password: string) {
+    const { error } = await this.client.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) throw mapError(error);
+    const account = await this.getAccount();
+    if (!account) throw new AuthError("network");
+    return account;
+  }
+
+  async signOut() {
+    // "local" = this device only. Supabase's default would log out every device (FR-6).
+    const { error } = await this.client.auth.signOut({ scope: "local" });
+    if (error) throw mapError(error);
+  }
+
+  async requestPasswordReset(email: string) {
+    const { error } = await this.client.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${siteUrl()}/auth/confirm?next=/reset-password`,
+    });
+    if (error) throw mapError(error);
+  }
+
+  async updatePassword(newPassword: string) {
+    const { error } = await this.client.auth.updateUser({ password: newPassword });
+    if (error) throw mapError(error);
+  }
+
+  private async userId() {
+    const { data } = await this.client.auth.getUser();
+    if (!data.user) throw new AuthError("not_signed_in");
+    return data.user.id;
+  }
+
+  async saveDancerPreferences(patch: Partial<DancerPreferences>) {
+    const id = await this.userId();
+    const { error } = await this.client.from("dancer_preferences").update(patch).eq("user_id", id);
+    if (error) throw mapError(error);
+  }
+
+  async saveOrganiserProfile(patch: Partial<OrganiserProfile>) {
+    const id = await this.userId();
+    const { error } = await this.client.from("organiser_profiles").update(patch).eq("user_id", id);
+    if (error) throw mapError(error);
+  }
+
+  async setOnboarding(status: OnboardingStatus, step: number) {
+    const id = await this.userId();
+    const { error } = await this.client
+      .from("profiles")
+      .update({ onboarding_status: status, onboarding_step: step })
+      .eq("id", id);
+    if (error) throw mapError(error);
+  }
+
+  async deleteAccount() {
+    const { error } = await this.client.rpc("delete_my_account");
+    if (error) throw mapError(error);
+    await this.client.auth.signOut({ scope: "local" });
+  }
+}

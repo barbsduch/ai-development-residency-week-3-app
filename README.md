@@ -6,7 +6,7 @@ Two account types: **Dancer** (find and save events) and **Organiser** (publish 
 Built for the Tech Fleet AI Development Residency (Fall/Winter 2026), Week 3 coding challenge, Premium track.
 
 ## Status
-Setup only. No app code yet. Coding starts when the PRD (Product Requirements Document) in `docs/prd/` is approved.
+Week 3: nights feed with search and map, night details, join (Dancer or Organiser), email confirmation, log in, onboarding, My nights, profile. Real Supabase database. Source of truth: `docs/prd/prd-v1-slice1.md`. Look and feel: `DESIGN.md`.
 
 ## Stack
 | Part | Tool |
@@ -24,11 +24,12 @@ Setup only. No app code yet. Coding starts when the PRD (Product Requirements Do
 - `docs/prd/`: the PRD, the source of truth
 - `docs/adr/`: architecture decision records
 
-## How to run (once the app is scaffolded)
+## How to run
 1. Install Node.js 20 or newer.
-2. Copy `.env.example` to `.env.local` and add the real keys (never commit them).
-3. `cd "Week 3 Coding Challenge"` then `npm install` then `npm run dev`.
-4. Open http://localhost:3000.
+2. `cd "Week 3 Coding Challenge"` then `npm install` then `npm run dev`.
+3. Open http://localhost:3000.
+
+**Keys needed.** The app uses the real Supabase project for accounts and nights. Copy `.env.example` to `Week 3 Coding Challenge/.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (never commit this file). Restart `npm run dev`. See `docs/adr/0003-real-supabase.md`.
 
 ## How we work
 Every change goes on a branch, then a pull request, then a merge into `main`. Each piece of work has a ticket on the Kanban board in Notion (06 · Execution), kept in the right status.
