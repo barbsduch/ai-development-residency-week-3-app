@@ -1,6 +1,6 @@
 # DESIGN.md: Dance Tonight visual style
 
-How Dance Tonight should look. Coding agents read this before building any screen. The code version of these rules is the MUI theme in `Week 3 Coding Challenge/src/theme/`.
+How Dance Tonight should look. Coding agents read this before building any screen. The code version of these rules is the MUI theme in `week-3-app/src/theme/`.
 
 **Source:** adapted from the "warm marketplace" style file in the open collection [awesome-design-md](https://github.com/VoltAgent/awesome-design-md), chosen by Barbara on 9 Dec 2026. Only the general style rules were kept. No brand name, logo, font or picture from the source is used. Colours were adjusted so every text and control passes WCAG 2.2 AA (Web Content Accessibility Guidelines).
 
