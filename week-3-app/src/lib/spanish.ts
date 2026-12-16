@@ -341,4 +341,11 @@ export const spanish: Record<string, string> = {
   " If it's only cancelled, use “Something changed or cancelled” instead, so dancers know.": " Si solo se ha cancelado, utiliza «Cambios o cancelación» para avisar a los bailarines.",
   "Delete night": "Eliminar evento",
   "Couldn’t load your nights. Check your connection and try again.": "No se pudieron cargar tus eventos. Comprueba la conexión e inténtalo de nuevo.",
+  "Open the link in this browser on this device.": "Abre el enlace en este navegador y en este dispositivo.",
+  "Open the link in the original browser": "Abre el enlace en el navegador original",
+  "Use the browser and device where you requested the email. If you already confirmed your account, you can log in.": "Utiliza el navegador y el dispositivo donde solicitaste el correo. Si ya confirmaste tu cuenta, puedes iniciar sesión.",
+  "We can’t deliver a link to this address right now. Check the email address or try again later.": "No podemos enviar un enlace a esta dirección ahora. Revisa el correo o inténtalo más tarde.",
+  "Too many requests. Wait a few minutes before trying again.": "Demasiadas solicitudes. Espera unos minutos antes de volver a intentarlo.",
+  "We sent you a link. Open it to finish signing up.": "Te enviamos un enlace. Ábrelo para completar el registro.",
+  "The email you signed up with.": "El correo con el que te registraste.",
 };

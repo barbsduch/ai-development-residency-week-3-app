@@ -12,7 +12,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { FormAlert, FormPage, PageTitle, PasswordField } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { AuthError } from "@/lib/auth/types";
+import { AuthError, emailFailure } from "@/lib/auth/types";
 import { emailError, landingPathFor, rememberNight, safeNext, track } from "@/lib/helpers";
 
 type LoginProblem = "invalid" | "too_many" | "unconfirmed" | "network";
@@ -37,6 +37,7 @@ export function LoginView() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [problem, setProblem] = useState<LoginProblem | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sendError, setSendError] = useState("");
   const [resend, setResend] = useState<"idle" | "sending" | "sent">("idle");
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -52,6 +53,7 @@ export function LoginView() {
     setBusy(true);
     setProblem(null);
     setResend("idle");
+    setSendError("");
     try {
       const account = await backend.signIn(email, password);
       track("login_succeeded");
@@ -79,13 +81,14 @@ export function LoginView() {
   }
 
   async function sendNewLink() {
+    setSendError("");
     setResend("sending");
     try {
       await backend.resendConfirmation(email);
       setResend("sent");
-    } catch {
+    } catch (err) {
       setResend("idle");
-      setProblem("network");
+      setSendError(emailFailure(err));
     }
   }
 
@@ -115,6 +118,7 @@ export function LoginView() {
           }
         >
           {t("Confirm your email first. Check your inbox or send a new link.")}
+          {sendError && <Typography role="alert">{t(sendError)}</Typography>}
           {resend === "sent" && (
             <Box component="span" role="status" sx={{ display: "block", fontWeight: 600, mt: 1 }}>
               {t("Link sent.")}

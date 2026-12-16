@@ -16,7 +16,8 @@ import {
 } from "./types";
 
 function siteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  return configured ? new URL(configured).origin : window.location.origin;
 }
 
 function mapError(error: SbAuthError | { message?: string; code?: string; status?: number } | null): AuthError {
@@ -29,6 +30,7 @@ function mapError(error: SbAuthError | { message?: string; code?: string; status
   if (code === "user_already_exists" || code === "email_exists") return new AuthError("email_taken");
   if (code === "email_address_not_authorized" || /email address not authorized/i.test(error.message ?? "")) return new AuthError("email_delivery");
   if (code === "email_address_invalid") return new AuthError("email_invalid");
+  if (code === "pkce_code_verifier_not_found" || code === "bad_code_verifier") return new AuthError("wrong_browser");
   if (code === "otp_expired" || code === "flow_state_expired" || code === "flow_state_not_found") {
     return new AuthError("link_expired");
   }
@@ -47,7 +49,10 @@ export class SupabaseAuthBackend implements AuthBackend {
   }
 
   onChange(listener: () => void) {
-    const { data } = this.client.auth.onAuthStateChange(() => listener());
+    const { data } = this.client.auth.onAuthStateChange((event) => {
+      // Let Supabase release the auth lock before getAccount calls getUser.
+      if (event !== "INITIAL_SESSION") setTimeout(listener, 0);
+    });
     return () => data.subscription.unsubscribe();
   }
 
@@ -117,23 +122,18 @@ export class SupabaseAuthBackend implements AuthBackend {
     const code = params.get("code");
     if (tokenHash) {
       const otpType = type === "recovery" ? "recovery" : "signup";
-      const { error } = await this.client.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
+      const { data, error } = await this.client.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
       if (error) throw mapError(error);
+      if (!data.session) throw new AuthError("link_expired");
       return otpType;
     }
     if (code) {
-      const kind = params.get("next") === "/reset-password" ? "recovery" : "signup";
-      // The Supabase browser client may already have swapped the code for a session on page load.
-      // So: if a session exists, the link worked; only then try the swap ourselves.
-      const before = await this.client.auth.getSession();
-      if (before.data.session) return kind;
-      const { error } = await this.client.auth.exchangeCodeForSession(code);
-      if (error) {
-        const after = await this.client.auth.getSession();
-        if (after.data.session) return kind;
-        throw mapError(error);
-      }
-      return kind;
+      // A pre-existing session can belong to another person on this device.
+      // Only the response to this particular exchange proves the link worked.
+      const { data, error } = await this.client.auth.exchangeCodeForSession(code);
+      if (error) throw mapError(error);
+      if (!data.session) throw new AuthError("link_expired");
+      return params.get("next") === "/reset-password" ? "recovery" : "signup";
     }
     throw new AuthError("link_expired");
   }

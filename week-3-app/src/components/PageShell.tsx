@@ -261,7 +261,7 @@ function Header() {
                 component={NextLink}
                 href="/my-nights"
                 aria-current={myNightsCurrent ? "page" : undefined}
-                aria-label={count ? `My nights, ${count} saved` : t("My nights")}
+                aria-label={count ? `${t("My nights")} (${count})` : t("My nights")}
                 startIcon={count ? <Favorite sx={{ color: color.action.primaryBg }} /> : <FavoriteBorder />}
                 sx={{
                   display: { xs: "none", md: "inline-flex" },

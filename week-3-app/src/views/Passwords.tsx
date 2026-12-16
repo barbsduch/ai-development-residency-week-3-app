@@ -1,5 +1,6 @@
 "use client";
 
+import { emailFailure } from "@/lib/auth/types";
 import { useLanguage } from "@/components/Language";
 
 import { useRef, useState } from "react";
@@ -18,6 +19,7 @@ import { emailError, landingPathFor, passwordError, setFlash, track } from "@/li
 export function ForgotPasswordView() {
   const { t } = useLanguage();
   const { backend } = useAuth();
+  const [failure, setFailure] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -33,7 +35,8 @@ export function ForgotPasswordView() {
       await backend.requestPasswordReset(email);
       track("password_reset_requested");
       setState("sent");
-    } catch {
+    } catch (err) {
+      setFailure(emailFailure(err));
       setState("failed");
     }
   }
@@ -52,7 +55,7 @@ export function ForgotPasswordView() {
         <Typography role="status" sx={{ mb: 1 }}>
           {t("If there’s an account for")} <strong>{email.trim()}</strong>{t(", we’ve sent a reset link.")}
         </Typography>
-        <Typography sx={{ color: "text.secondary" }}>{t("The link works for 1 hour.")}</Typography>
+        <Typography sx={{ color: "text.secondary" }}>{t("Open the link in this browser on this device.")}</Typography>
       </FormPage>
     );
 
@@ -61,7 +64,7 @@ export function ForgotPasswordView() {
       {back}
       <PageTitle>{t("Forgot your password?")}</PageTitle>
       <Typography sx={{ mb: 3 }}>{t("Enter your email and we’ll send you a link to set a new password.")}</Typography>
-      {state === "failed" && <FormAlert>{t("Couldn’t send the link. Check your connection and try again.")}</FormAlert>}
+      {state === "failed" && <FormAlert>{t(failure)}</FormAlert>}
       <Box component="form" noValidate onSubmit={onSubmit} sx={{ display: "grid", gap: 2.5 }}>
         <TextField
           label={t("Email")}

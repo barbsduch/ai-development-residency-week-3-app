@@ -13,7 +13,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { FormAlert, FormPage, PageTitle } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { AuthError } from "@/lib/auth/types";
+import { AuthError, emailFailure } from "@/lib/auth/types";
 import { emailError, getPendingEmail, landingPathFor, track } from "@/lib/helpers";
 
 const RESEND_WAIT_S = 60;
@@ -23,6 +23,7 @@ function ResendButton({ email, label }: { email: string; label: string }) {
   const { t } = useLanguage();
   const { backend } = useAuth();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [failure, setFailure] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
@@ -37,7 +38,8 @@ function ResendButton({ email, label }: { email: string; label: string }) {
       await backend.resendConfirmation(email);
       setState("sent");
       setSecondsLeft(RESEND_WAIT_S);
-    } catch {
+    } catch (err) {
+      setFailure(emailFailure(err));
       setState("error");
     }
   }
@@ -49,7 +51,7 @@ function ResendButton({ email, label }: { email: string; label: string }) {
         {state === "sent" && <Typography sx={{ fontWeight: 600 }}>{t("Link sent.")}</Typography>}
       </Box>
       {state === "error" && (
-        <FormAlert>{t("Couldn’t send the link. Check your connection and try again.")}</FormAlert>
+        <FormAlert>{t(failure)}</FormAlert>
       )}
       <Button variant="outlined" onClick={send} disabled={state === "sending" || waiting} aria-describedby={waiting ? "resend-wait" : undefined}>
         {state === "sending" ? t("Sending…") : label}
@@ -79,9 +81,10 @@ export function CheckEmailView() {
             {t("We sent a link to")} <strong>{email}</strong>{t(". Open it to finish signing up.")}
           </>
         ) : (
-          "We sent you a link. Open it to finish signing up."
+          t("We sent you a link. Open it to finish signing up.")
         )}
       </Typography>
+      <Typography sx={{ mb: 3 }}>{t("Open the link in this browser on this device.")}</Typography>
       {email && <ResendButton email={email} label={t("Send it again")} />}
     </FormPage>
   );
@@ -92,6 +95,7 @@ function ExpiredConfirm() {
   const { t } = useLanguage();
   const { backend } = useAuth();
   const [email, setEmail] = useState(getPendingEmail());
+  const [failure, setFailure] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -108,7 +112,8 @@ function ExpiredConfirm() {
     try {
       await backend.resendConfirmation(email);
       setState("sent");
-    } catch {
+    } catch (err) {
+      setFailure(emailFailure(err));
       setState("failed");
     }
   }
@@ -127,7 +132,7 @@ function ExpiredConfirm() {
     <FormPage>
       <PageTitle>{t("This link has expired")}</PageTitle>
       <Typography sx={{ mb: 3 }}>{t("Send a new one.")}</Typography>
-      {state === "failed" && <FormAlert>{t("Couldn’t send the link. Check your connection and try again.")}</FormAlert>}
+      {state === "failed" && <FormAlert>{t(failure)}</FormAlert>}
       <Box component="form" noValidate onSubmit={onSubmit} sx={{ display: "grid", gap: 2.5 }}>
         <TextField
           label={t("Email")}
@@ -137,7 +142,7 @@ function ExpiredConfirm() {
           inputRef={inputRef}
           onChange={(e) => setEmail(e.target.value)}
           error={!!error}
-          helperText={error ?? "The email you signed up with."}
+          helperText={t(error ?? "The email you signed up with.")}
         />
         <Button type="submit" variant="contained" fullWidth disabled={state === "sending"}>
           {state === "sending" ? t("Sending…") : t("Send a new link")}
@@ -165,7 +170,7 @@ export function ConfirmLinkView() {
   const { t } = useLanguage();
   const { backend, refresh } = useAuth();
   const params = useSearchParams();
-  const [state, setState] = useState<"working" | "expired" | "error">("working");
+  const [state, setState] = useState<"working" | "expired" | "wrong_browser" | "error">("working");
   const ran = useRef(false);
   const isRecovery = params.get("type") === "recovery" || params.get("next") === "/reset-password";
 
@@ -189,11 +194,21 @@ export function ConfirmLinkView() {
           window.location.replace("/login");
         }
       } catch (err) {
-        setState(err instanceof AuthError && err.code === "link_expired" ? "expired" : "error");
+        setState(err instanceof AuthError && err.code === "wrong_browser" ? "wrong_browser" :
+          err instanceof AuthError && err.code === "link_expired" ? "expired" : "error");
       }
     })();
   }, [backend, params, refresh]);
 
+  if (state === "wrong_browser") return (
+    <FormPage>
+      <PageTitle>{t("Open the link in the original browser")}</PageTitle>
+      <Typography sx={{ mb: 3 }}>{t("Use the browser and device where you requested the email. If you already confirmed your account, you can log in.")}</Typography>
+      <Button variant="contained" fullWidth component={NextLink} href={isRecovery ? "/forgot-password" : "/login"}>
+        {isRecovery ? t("Get a new reset link") : t("Log in")}
+      </Button>
+    </FormPage>
+  );
   if (state === "expired") return isRecovery ? <ExpiredReset /> : <ExpiredConfirm />;
   if (state === "error")
     return (

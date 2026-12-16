@@ -55,6 +55,7 @@ export type AuthErrorCode =
   | "invalid_credentials"
   | "email_not_confirmed"
   | "too_many_requests"
+  | "wrong_browser"
   | "link_expired"
   | "weak_password"
   | "network"
@@ -101,4 +102,12 @@ export interface AuthBackend {
   setOnboarding(status: OnboardingStatus, step: number): Promise<void>;
 
   deleteAccount(): Promise<void>;
+}
+
+export function emailFailure(error: unknown): string {
+  if (error instanceof AuthError) {
+    if (error.code === "too_many_requests") return "Too many requests. Wait a few minutes before trying again.";
+    if (error.code === "email_delivery" || error.code === "email_invalid") return "We can’t deliver a link to this address right now. Check the email address or try again later.";
+  }
+  return "Couldn’t send the link. Check your connection and try again.";
 }
