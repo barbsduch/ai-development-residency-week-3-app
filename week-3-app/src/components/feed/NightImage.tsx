@@ -1,17 +1,23 @@
+"use client";
+
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import MusicNote from "@mui/icons-material/MusicNoteOutlined";
+import { useState } from "react";
 import { stylesLabel } from "@/lib/nights/format";
 import type { Night } from "@/lib/nights/types";
+import { artwork } from "@/lib/nights/artwork";
 import { color } from "@/theme/tokens";
 
-/**
- * The night's photo. No photos yet (image_url is always null), so it shows a calm
- * placeholder with the dance styles. Decorative: the same words are in the card text.
- */
+const palettes = [
+  ["#301367", "#e0ff78", "#7541ed"],
+  ["#531431", "#ffefc0", "#cc3260"],
+  ["#053932", "#fff0af", "#00886f"],
+  ["#171841", "#ffc5ea", "#4549dc"],
+];
+
 export function NightImage({
   night,
-  ratio = "16 / 10",
+  ratio = "3 / 2",
   rounded = true,
   maxHeight,
 }: {
@@ -20,6 +26,9 @@ export function NightImage({
   rounded?: boolean;
   maxHeight?: number | Record<string, number>;
 }) {
+  const [failed, setFailed] = useState<string>();
+  const image = artwork(night);
+  const [base, ink, accent] = palettes[night.name.length % palettes.length];
   return (
     <Box
       aria-hidden="true"
@@ -39,16 +48,18 @@ export function NightImage({
         color: color.text.muted,
       }}
     >
-      {night.image_url ? (
+      {image && image !== failed ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={night.image_url} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        <img src={image} onError={() => setFailed(image)} decoding="async" loading="lazy" alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
       ) : (
-        <>
-          <MusicNote sx={{ fontSize: 40 }} />
-          <Typography variant="body2" sx={{ color: color.text.muted, px: 2, textAlign: "center" }}>
-            {stylesLabel(night)}
+        <Box sx={{ position: "absolute", inset: 0, containerType: "inline-size", bgcolor: base, color: ink, display: "grid", alignContent: "center", p: "7%", isolation: "isolate" }}>
+          <Box aria-hidden sx={{ position: "absolute", inset: "-50% -65% -50% 24%", borderRadius: "50%", background: `repeating-radial-gradient(circle, transparent 0 4%, ${accent} 4% 5%)`, zIndex: -1 }} />
+          <Typography sx={{ fontWeight: 800, letterSpacing: ".16em", fontSize: "3.2cqw", textTransform: "uppercase" }}>{night.city}</Typography>
+          <Typography sx={{ my: "4%", fontWeight: 900, fontSize: night.name.length > 38 ? "6cqw" : "9cqw", letterSpacing: "-.055em", lineHeight: 1, textTransform: "uppercase", textWrap: "balance", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+            {night.name}
           </Typography>
-        </>
+          <Typography noWrap sx={{ fontSize: "3.5cqw", fontWeight: 600 }}>{stylesLabel(night)}</Typography>
+        </Box>
       )}
     </Box>
   );

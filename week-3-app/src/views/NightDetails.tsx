@@ -19,6 +19,7 @@ import { directionsUrl, levelLabel, priceLabel, stylesLabel, whenLabel } from "@
 import { useNightActions } from "@/lib/nights/NightActions";
 import { getNight } from "@/lib/nights/repository";
 import type { Night } from "@/lib/nights/types";
+import { PlanNight } from "@/components/feed/PlanNight";
 import { NightImage } from "@/components/feed/NightImage";
 import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
 import { StatusBadge } from "@/components/feed/StatusBadge";
@@ -107,20 +108,21 @@ export function NightDetailsView({ id }: { id: string }) {
   const saved = isSaved(n.id);
   const going = isGoing(n.id);
   const cancelled = n.status === "cancelled";
+  const ended = Date.parse(n.ends_at) <= Date.now();
   const goingCount = n.going_count + (going ? 1 : 0);
 
   return wrap(
     <Box component="article" aria-labelledby="night-title">
-      <Box sx={{ opacity: cancelled ? 0.6 : 1, mb: 3 }}>
-        <NightImage night={n} ratio="16 / 9" maxHeight={{ xs: 240, sm: 280, md: 300 }} />
-      </Box>
-
-      <Box sx={{ display: "grid", gap: { xs: 3, md: 6 }, gridTemplateColumns: { xs: "1fr", md: "minmax(0, 7fr) minmax(0, 5fr)" }, alignItems: "start" }}>
-        <Box sx={{ minWidth: 0 }}>
+      <Box sx={{ display: "grid", gap: { xs: 2, md: 4 }, gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1fr) minmax(0, 1fr)" }, alignItems: "start" }}>
+        <Box sx={{ opacity: cancelled ? 0.65 : 1, position: { md: "sticky" }, top: 96 }}>
+          <NightImage night={n} />
+        </Box>
+        <Box sx={{ minWidth: 0, p: { xs: 2, sm: 4 }, borderRadius: "24px", bgcolor: "background.paper", border: 1, borderColor: "divider" }}>
+          {ended && <Alert severity="info" sx={{ mb: 2 }}>This night has ended.</Alert>}
           <Box sx={{ mb: 1.5 }}>
             <StatusBadge night={n} />
           </Box>
-          <Typography variant="h1" id="night-title" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1, overflowWrap: "anywhere" }}>
+          <Typography variant="h1" id="night-title" sx={{ fontSize: "clamp(2rem, 3.6vw, 3rem)", mb: 2, overflowWrap: "anywhere" }}>
             {n.name}
           </Typography>
           <Typography sx={{ fontWeight: 600, color: cancelled ? color.feedback.error : color.text.secondary, mb: 0.5 }}>
@@ -140,7 +142,7 @@ export function NightDetailsView({ id }: { id: string }) {
             <Button
               variant={going ? "outlined" : "contained"}
               onClick={() => toggleGoing(n)}
-              disabled={cancelled}
+              disabled={!going && (cancelled || ended)}
               aria-pressed={going}
               startIcon={going ? <CheckCircle /> : undefined}
               sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}
@@ -150,6 +152,7 @@ export function NightDetailsView({ id }: { id: string }) {
             <Button
               variant="outlined"
               onClick={() => toggleSave(n)}
+              disabled={ended && !saved}
               aria-pressed={saved}
               startIcon={saved ? <Favorite sx={{ color: color.action.primaryBg }} /> : <FavoriteBorder />}
               sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
@@ -168,8 +171,9 @@ export function NightDetailsView({ id }: { id: string }) {
               Directions
               <span className="visually-hidden"> (opens in a new tab)</span>
             </Button>
+            <PlanNight night={n} available={!cancelled && !ended} />
           </Box>
-          {going ? (
+          {going && !cancelled && !ended ? (
             <Alert
               severity="success"
               role="status"
@@ -183,7 +187,7 @@ export function NightDetailsView({ id }: { id: string }) {
               <strong>You&rsquo;re going.</strong> It&rsquo;s saved in My nights, under Going.
             </Alert>
           ) : null}
-          {!cancelled ? (
+          {!cancelled && !ended ? (
             <Typography variant="body2" sx={{ color: color.text.muted, mt: 1.5 }}>
               {goingCount} {goingCount === 1 ? "dancer is" : "dancers are"} going
             </Typography>
@@ -225,14 +229,13 @@ export function NightDetailsView({ id }: { id: string }) {
               </Link>
             </Typography>
           ) : null}
-        </Box>
-
         <Box
           component="section"
           aria-label={`Map showing ${n.venue_name}`}
-          sx={{ height: { xs: 260, md: 360 }, borderRadius: `${radius.card}px`, overflow: "hidden", border: `1px solid ${color.border.hairline}`, position: { md: "sticky" }, top: { md: 96 }, zIndex: 0 }}
+          sx={{ height: { xs: 260, md: 360 }, borderRadius: `${radius.card}px`, overflow: "hidden", border: `1px solid ${color.border.hairline}`, mt: 3, position: "relative", zIndex: 0 }}
         >
           <NightsMapLazy nights={[n]} place={null} selectedId={n.id} onSelect={() => {}} interactive={false} />
+        </Box>
         </Box>
       </Box>
     </Box>,

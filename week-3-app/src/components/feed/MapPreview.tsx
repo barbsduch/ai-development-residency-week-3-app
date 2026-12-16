@@ -81,8 +81,8 @@ export function MapPreview({
 
       {/* Row 2: picture + the facts */}
       <Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-start" }}>
-        <Box sx={{ width: 72, flexShrink: 0 }}>
-          <NightImage night={n} ratio="1 / 1" />
+        <Box sx={{ width: 90, flexShrink: 0 }}>
+          <NightImage night={n} />
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography component="h2" sx={{ fontWeight: 600, fontSize: "1rem", lineHeight: 1.3, overflowWrap: "anywhere" }}>

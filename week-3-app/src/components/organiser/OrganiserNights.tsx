@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import NextLink from "next/link";
 import Alert from "@mui/material/Alert";
+import { artwork } from "@/lib/nights/artwork";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
@@ -42,10 +43,10 @@ const ended = (n: OwnNight) => new Date(n.ends_at) < new Date();
 
 function Thumb({ n }: { n: OwnNight }) {
   return (
-    <Box sx={{ width: { xs: 72, sm: 112 }, aspectRatio: "1 / 1", flexShrink: 0, borderRadius: "10px", overflow: "hidden", bgcolor: color.surface.strong, display: "flex", alignItems: "center", justifyContent: "center", color: color.text.muted }}>
-      {n.image_url ? (
+    <Box sx={{ width: { xs: 72, sm: 112 }, aspectRatio: "3 / 2", flexShrink: 0, borderRadius: "10px", overflow: "hidden", bgcolor: color.surface.strong, display: "flex", alignItems: "center", justifyContent: "center", color: color.text.muted }}>
+      {artwork(n) ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={n.image_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <img src={artwork(n) ?? undefined} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       ) : (
         <MusicNote aria-hidden="true" />
       )}

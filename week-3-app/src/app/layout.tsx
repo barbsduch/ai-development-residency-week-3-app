@@ -1,3 +1,4 @@
+import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Providers } from "@/components/Providers";
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // before React loads; this stops that harmless change showing as an error. Only affects these two tags.
     <html lang="en-GB" className={inter.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
+        <InitColorSchemeScript attribute="class" />
         <Providers>
           <PageShell>{children}</PageShell>
         </Providers>

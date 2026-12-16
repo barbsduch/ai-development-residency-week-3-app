@@ -25,7 +25,7 @@ export interface Night {
   level: DanceLevel | null;
   class_before: string | null;
   description: string | null;
-  /** Always null for now: the app shows a placeholder. */
+  /** Optional organiser upload. Demo posters are resolved separately. */
   image_url: string | null;
   status: NightStatus;
   /** What changed, when status is "changed". */

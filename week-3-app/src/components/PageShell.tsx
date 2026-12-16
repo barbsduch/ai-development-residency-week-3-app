@@ -28,6 +28,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { setFlash, setLeavingSession } from "@/lib/helpers";
 import { useNightActions } from "@/lib/nights/NightActions";
 import { color, layout, radius } from "@/theme/tokens";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { Logo } from "./Logo";
 import { NavSearch } from "./NavSearch";
 
@@ -206,7 +207,7 @@ function Header() {
   return (
     <AppBar position="sticky">
       <Container sx={{ maxWidth: layout.contentMax + 48, px: { xs: 2, sm: 3 } }} maxWidth={false}>
-        <Toolbar disableGutters sx={{ minHeight: { xs: 64, sm: 72 }, gap: 2 }}>
+        <Toolbar disableGutters sx={{ minHeight: { xs: 64, sm: 76 }, gap: { xs: 0.25, sm: 1 } }}>
           <HomeLogo />
           <Box sx={{ flex: 1, display: "flex", justifyContent: "center", minWidth: 0 }}>
             {showSearch ? (
@@ -215,6 +216,7 @@ function Header() {
               </Box>
             ) : null}
           </Box>
+          <ThemeSwitch />
           {status !== "ready" ? null : account?.profile.account_type === "organiser" ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
               {/* Organisers: their own nights, and one clear way to post a new one. */}

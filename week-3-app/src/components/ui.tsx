@@ -17,8 +17,11 @@ import { layout } from "@/theme/tokens";
 /** Centred narrow column for forms (sign up, log in, passwords). */
 export function FormPage({ children, width = layout.formMax }: { children: React.ReactNode; width?: number }) {
   return (
-    <Container maxWidth={false} sx={{ maxWidth: width + 32, px: 2, py: { xs: 4, sm: 8 } }}>
-      {children}
+    <Container maxWidth={false} sx={{ maxWidth: width + 560, px: 2, py: { xs: 2, sm: 5 } }}>
+      <Box className="entry-layout">
+        <Box className="entry-art" aria-hidden="true" />
+        <Box sx={{ minWidth: 0, alignSelf: "center", p: { xs: 2.5, sm: 5, lg: 6 } }}>{children}</Box>
+      </Box>
     </Container>
   );
 }
@@ -34,7 +37,7 @@ export function ContentPage({ children, width = layout.contentMax }: { children:
 
 export function PageTitle({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
-    <Typography variant="h1" id={id} sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 3 }}>
+    <Typography variant="h1" id={id} sx={{ mb: 3 }}>
       {children}
     </Typography>
   );

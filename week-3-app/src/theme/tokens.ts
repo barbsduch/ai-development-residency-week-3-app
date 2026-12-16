@@ -1,60 +1,39 @@
-// Design tokens from DESIGN.md (repo root). Screens use the semantic tokens only.
-// Primitive → semantic → component (component tokens live in theme.ts overrides).
-
-export const primitive = {
-  orange100: "#FFEDD5",
-  /** Logo tile only (bright; too light for white text). */
-  orange500: "#F76707",
-  /** Buttons, links, focus: white text on it is 4.7:1 (WCAG AA). */
-  orange600: "#C84B11",
-  orange700: "#9A3412",
-  ink: "#222222",
-  grey800: "#3F3F3F",
-  grey600: "#6A6A6A",
-  grey500: "#8C8C8C",
-  grey300: "#DDDDDD",
-  grey100: "#F2F2F2",
-  grey50: "#F7F7F7",
-  white: "#FFFFFF",
-  red700: "#C13515",
-  green700: "#0B7A3E",
-} as const;
-
+// Shared semantic colours follow the active Material UI colour scheme.
 export const color = {
   action: {
-    primaryBg: primitive.orange600,
-    primaryBgHover: primitive.orange700,
-    primaryText: primitive.white,
-    primaryDisabledBg: primitive.orange100,
+    primaryBg: "var(--mui-palette-primary-main)",
+    primaryBgHover: "var(--mui-palette-primary-dark)",
+    primaryText: "var(--mui-palette-primary-contrastText)",
+    primaryDisabledBg: "var(--mui-palette-action-disabledBackground)",
   },
   text: {
-    primary: primitive.ink,
-    secondary: primitive.grey800,
-    muted: primitive.grey600,
+    primary: "var(--mui-palette-text-primary)",
+    secondary: "var(--mui-palette-text-secondary)",
+    muted: "var(--mui-palette-text-secondary)",
   },
   surface: {
-    canvas: primitive.white,
-    soft: primitive.grey50,
-    strong: primitive.grey100,
+    canvas: "var(--mui-palette-background-paper)",
+    soft: "var(--mui-palette-background-default)",
+    strong: "var(--mui-palette-action-hover)",
   },
   border: {
-    hairline: primitive.grey300,
-    control: primitive.grey500,
+    hairline: "var(--mui-palette-divider)",
+    control: "var(--dt-control)",
   },
   feedback: {
-    error: primitive.red700,
-    success: primitive.green700,
+    error: "var(--mui-palette-error-main)",
+    success: "var(--mui-palette-success-main)",
   },
-  focus: primitive.orange600,
-  brand: { logo: primitive.orange500 },
+  focus: "var(--mui-palette-primary-main)",
+  brand: { logo: "#7034EA" },
 } as const;
 
-export const radius = { control: 8, card: 14, full: 9999 } as const;
+export const radius = { control: 12, card: 20, full: 9999 } as const;
 
 // 4 px base, 8 px rhythm. MUI spacing(1) = 8 px.
 export const space = { xs: 4, sm: 8, md: 12, base: 16, lg: 24, xl: 32, xxl: 48, section: 64 } as const;
 
-export const layout = { contentMax: 1120, formMax: 440, stepMax: 560 } as const;
+export const layout = { contentMax: 1240, formMax: 440, stepMax: 560 } as const;
 
 export const shadow = {
   menu: "rgba(0,0,0,0.02) 0 0 0 1px, rgba(0,0,0,0.04) 0 2px 6px 0, rgba(0,0,0,0.1) 0 4px 8px 0",

@@ -19,11 +19,11 @@ export type JoinReason = "save" | "going";
 const COPY: Record<JoinReason, { title: string; body: string }> = {
   save: {
     title: "Join to save this night",
-    body: "Keep the nights you like in one place, and hear if one changes or is cancelled. It's free.",
+    body: "Keep your favourites together in My nights. Joining is free.",
   },
   going: {
     title: "Join to say you're going",
-    body: "Let the organiser know you're coming, and hear if the night changes or is cancelled. It's free.",
+    body: "Add this event to your plans in My nights. This doesn’t reserve a ticket.",
   },
 };
 

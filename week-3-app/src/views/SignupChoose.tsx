@@ -6,13 +6,15 @@ import Card from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import Headphones from "@mui/icons-material/Headphones";
+import MusicNote from "@mui/icons-material/MusicNote";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import { FormPage, PageTitle } from "@/components/ui";
 import { color } from "@/theme/tokens";
 
 const OPTIONS = [
-  { href: "/signup/dancer", title: "Join as a dancer", helper: "Find nights that suit you" },
-  { href: "/signup/organiser", title: "Join as an organiser", helper: "Host, teacher, DJ or promoter" },
+  { icon: MusicNote, href: "/signup/dancer", title: "Join as a dancer", helper: "Discover events and save your plans." },
+  { icon: Headphones, href: "/signup/organiser", title: "Join as an organiser", helper: "Publish events and manage your listings." },
 ];
 
 // FR-2
@@ -26,20 +28,23 @@ export function SignupChooseView() {
       <Box component="ul" aria-labelledby="choose-type" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gap: 2 }}>
         {OPTIONS.map((o) => (
           <li key={o.href}>
-            <Card sx={{ "&:hover": { borderColor: color.text.primary } }}>
+            <Card sx={{ "&:hover": { borderColor: color.action.primaryBg } }}>
               <CardActionArea
                 component={NextLink}
                 href={o.href}
-                sx={{ p: 3, display: "flex", justifyContent: "space-between", gap: 2, "&.Mui-focusVisible": { outline: `2px solid ${color.focus}`, outlineOffset: -2 } }}
+                sx={{ p: { xs: 1.5, sm: 2 }, display: "flex", justifyContent: "space-between", gap: 2, "&.Mui-focusVisible": { outline: `2px solid ${color.focus}`, outlineOffset: -2 } }}
               >
-                <span>
+                <Box component="span" sx={{ bgcolor: "background.default", color: "primary.main", borderRadius: "50%", width: 42, height: 42, display: { xs: "none", sm: "grid" }, placeItems: "center", flexShrink: 0 }}>
+                  <o.icon />
+                </Box>
+                <Box component="span" sx={{ flex: 1 }}>
                   <Typography component="span" sx={{ display: "block", fontWeight: 600, fontSize: "1.125rem" }}>
                     {o.title}
                   </Typography>
                   <Typography component="span" sx={{ display: "block", color: "text.secondary" }}>
                     {o.helper}
                   </Typography>
-                </span>
+                </Box>
                 <ChevronRight aria-hidden="true" />
               </CardActionArea>
             </Card>

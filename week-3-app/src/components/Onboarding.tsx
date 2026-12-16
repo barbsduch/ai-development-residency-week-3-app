@@ -69,7 +69,7 @@ export function StepLayout({
         id={questionId}
         ref={headingRef}
         tabIndex={-1}
-        sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1, outline: "none" }}
+        sx={{ fontSize: "clamp(1.75rem, 3vw, 2.375rem)", mb: 1, outline: "none" }}
       >
         <span className="visually-hidden">
           Step {step} of {total}:{" "}
@@ -152,7 +152,17 @@ export function CheckboxChoices<T extends string>({
         role="group"
         aria-labelledby={labelledBy}
         aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(" ")}
-        sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, columnGap: 2 }}
+        sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.25,
+          "& .MuiFormControlLabel-root": {
+            m: 0, pr: 1, minHeight: 54, border: "1px solid", borderColor: "divider", borderRadius: "14px",
+            transition: "border-color 150ms, background-color 150ms",
+            "&:hover, &:focus-within": { borderColor: "primary.main" },
+            "&:has(input:checked)": {
+              borderColor: "primary.main",
+              backgroundColor: "color-mix(in srgb, var(--mui-palette-primary-main) 10%, transparent)",
+              "& .MuiTypography-root": { fontWeight: 700 },
+            },
+          } }}
       >
         {options.map((o, i) => (
           <FormControlLabel
@@ -212,7 +222,17 @@ export function RadioChoices<T extends string>({
         onChange={(e) => onChange(e.target.value as T)}
         aria-labelledby={labelledBy}
         aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(" ")}
-        sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, columnGap: 2 }}
+        sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.25,
+          "& .MuiFormControlLabel-root": {
+            m: 0, pr: 1, minHeight: 54, border: "1px solid", borderColor: "divider", borderRadius: "14px",
+            transition: "border-color 150ms, background-color 150ms",
+            "&:hover, &:focus-within": { borderColor: "primary.main" },
+            "&:has(input:checked)": {
+              borderColor: "primary.main",
+              backgroundColor: "color-mix(in srgb, var(--mui-palette-primary-main) 10%, transparent)",
+              "& .MuiTypography-root": { fontWeight: 700 },
+            },
+          } }}
       >
         {options.map((o, i) => (
           <FormControlLabel

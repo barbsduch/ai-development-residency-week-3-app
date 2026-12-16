@@ -74,14 +74,17 @@ export function LoginView() {
     setResend("sending");
     try {
       await backend.resendConfirmation(email);
-    } finally {
       setResend("sent");
+    } catch {
+      setResend("idle");
+      setProblem("network");
     }
   }
 
   return (
     <FormPage>
-      <PageTitle>Log in</PageTitle>
+      <PageTitle>Welcome back</PageTitle>
+      <Typography color="text.secondary" sx={{ mt: -1, mb: 4 }}>Log in to manage your nights and find your next dance.</Typography>
 
       {problem === "invalid" && (
         <FormAlert ref={alertRef}>Email or password is wrong. Try again or {resetLink}.</FormAlert>

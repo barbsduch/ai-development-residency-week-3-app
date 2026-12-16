@@ -6,7 +6,6 @@ import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
-import IconButton from "@mui/material/IconButton";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
@@ -17,7 +16,6 @@ import MapOutlined from "@mui/icons-material/MapOutlined";
 import MyLocation from "@mui/icons-material/MyLocation";
 import ZoomOutMap from "@mui/icons-material/ZoomOutMap";
 import ViewList from "@mui/icons-material/ViewAgendaOutlined";
-import { useAuth } from "@/lib/auth/AuthContext";
 import { applyFilters, cityLabel, extraFilterCount } from "@/lib/nights/format";
 import { listNights } from "@/lib/nights/repository";
 import { EMPTY_FILTERS, type Night, type Place } from "@/lib/nights/types";
@@ -27,10 +25,8 @@ import { FiltersButton, WhenChips } from "@/components/feed/FeedFilters";
 import { NightCard } from "@/components/feed/NightCard";
 import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
 import { MapPreview } from "@/components/feed/MapPreview";
-import { PlaceChooser } from "@/components/feed/PlaceChooser";
 import { color, layout, radius } from "@/theme/tokens";
 
-const PROMPT_KEY = "dt-place-prompt-dismissed";
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; nights: Night[] };
 
@@ -45,7 +41,7 @@ const mapButton = {
 } as const;
 
 function headingFor(place: Place | null) {
-  if (!place) return "Dance nights";
+  if (!place) return "Find your next dance";
   return place.kind === "near" ? "Dance nights near you" : `Dance nights in ${cityLabel(place.city)}`;
 }
 
@@ -53,11 +49,9 @@ function headingFor(place: Place | null) {
 export function FeedView() {
   const theme = useTheme();
   const wide = useMediaQuery(theme.breakpoints.up("lg"));
-  const { account, status: authStatus } = useAuth();
 
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const { place, placeReady, setPlace, filters, setFilters } = useSearch();
-  const [promptDismissed, setPromptDismissed] = useState(true);
   const [view, setView] = useState<"list" | "map">("list");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** Card under the mouse or keyboard focus: its pin is highlighted, no card opens. */
@@ -80,20 +74,10 @@ export function FeedView() {
     fetchNights();
   }, [fetchNights]);
 
-  useEffect(() => {
-    setPromptDismissed(sessionStorage.getItem(PROMPT_KEY) === "1");
-  }, []);
-
-  // A new place or filter clears the highlighted night.
   useEffect(() => setSelectedId(null), [place, filters]);
 
   function choosePlace(p: Place | null) {
     setPlace(p);
-  }
-
-  function dismissPrompt() {
-    sessionStorage.setItem(PROMPT_KEY, "1");
-    setPromptDismissed(true);
   }
 
   const views = useMemo(
@@ -138,7 +122,6 @@ export function FeedView() {
     );
   }
 
-  const showPrompt = placeReady && !place && !promptDismissed;
   const selectedView = views.find((v) => v.night.id === selectedId) ?? null;
   const selectedIndex = views.findIndex((v) => v.night.id === selectedId);
 
@@ -164,7 +147,7 @@ export function FeedView() {
     );
   else
     results = (
-      <Box component="ul" sx={{ ...CARD_GRID, listStyle: "none", p: 0, m: 0 }} aria-label="Nights">
+      <Box component="ul" sx={{ ...CARD_GRID, gridTemplateColumns: { ...CARD_GRID.gridTemplateColumns, md: wide && view === "map" ? "repeat(2,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))" }, listStyle: "none", p: 0, m: 0 }} aria-label="Nights">
         {views.map(({ night, miles }) => (
           <li key={night.id}>
             <NightCard
@@ -185,47 +168,24 @@ export function FeedView() {
 
   return (
     <Container maxWidth={false} sx={{ maxWidth: layout.contentMax + 48, px: { xs: 2, sm: 3 }, pt: { xs: 3, sm: 4 }, pb: 2 }}>
-      {/* Title + where */}
-      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 1 }}>
-        {/* Hidden until the saved city is read, so the title doesn't flash "Dance nights". */}
-        <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, visibility: placeReady ? "visible" : "hidden", overflowWrap: "anywhere" }}>
+      <Box component="section" sx={{ mb: 3, bgcolor: "#241142", color: "white", borderRadius: "24px", isolation: "isolate", overflow: "clip", position: "relative", p: { xs: 2.5, sm: 4, lg: 5 } }}>
+        <Box aria-hidden sx={{ position: "absolute", right: "-5%", top: "-60%", width: "45%", height: "220%", zIndex: -1, transform: "rotate(-24deg)", opacity: { xs: .24, md: .85 }, background: "repeating-radial-gradient(ellipse at center,transparent 0 4%,#a873ff 4.3% 5%,transparent 5.3% 7%)" }} />
+        <Typography sx={{ fontSize: ".75rem", color: "#dbff79", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".16em", mb: 1 }}>Afro-Latin nights</Typography>
+        <Typography variant="h1" sx={{ maxWidth: { md: "68%" }, fontSize: "clamp(2.1rem,5vw,4.5rem)", visibility: placeReady ? "visible" : "hidden", overflowWrap: "anywhere" }}>
           {typed ? `Nights matching “${typed}”` : headingFor(place)}
         </Typography>
-        {typed ? (
-          <Button variant="outlined" startIcon={<Close />} onClick={() => setFilters((f) => ({ ...f, query: "" }))} sx={{ borderRadius: `${radius.full}px`, minHeight: 44 }}>
-            Clear search
-          </Button>
-        ) : null}
-      </Box>
-      {authStatus === "ready" && !account ? (
-        <Typography sx={{ color: color.text.secondary, mb: 3, maxWidth: 640 }}>
-          Afro-Latin dance nights that are really on, and that suit your style and level. No account needed to look.
-        </Typography>
-      ) : (
-        <Box sx={{ mb: 3 }} />
-      )}
-
-      {/* First visit: ask where, with the reason first (browser asks only after a tap). */}
-      {showPrompt ? (
-        <Box
-          component="section"
-          aria-labelledby="where-title"
-          sx={{ position: "relative", p: { xs: 2, sm: 3 }, mb: 3, borderRadius: `${radius.card}px`, bgcolor: color.surface.soft }}
-        >
-          <IconButton aria-label="Close, show all cities" onClick={dismissPrompt} sx={{ position: "absolute", top: 4, right: 4, width: 48, height: 48 }}>
-            <Close />
-          </IconButton>
-          <Typography variant="h2" id="where-title" sx={{ mb: 0.5, pr: 6 }}>
-            Where are you dancing?
-          </Typography>
-          <Typography sx={{ color: color.text.secondary, mb: 2, pr: { xs: 0, sm: 6 } }}>
-            We&rsquo;ll show the nights closest to you first.
-          </Typography>
-          <Box sx={{ maxWidth: 420 }}>
-            <PlaceChooser value={place} onChoose={choosePlace} />
-          </Box>
+        <Box sx={{ mt: 3, display: "flex", flexWrap: "wrap", gap: 1 }}>
+          {typed ? (
+            <Button startIcon={<Close />} onClick={() => setFilters((f) => ({ ...f, query: "" }))} sx={{ color: "#fff", bgcolor: "#ffffff19" }}>Clear search</Button>
+          ) : ([null, "edinburgh", "glasgow", "manchester"] as const).map(city => {
+            const active = city ? place?.kind === "city" && place.city === city : !place;
+            return <Button key={city ?? "all"} aria-pressed={active} onClick={() => choosePlace(city ? { kind: "city", city } : null)}
+              sx={{ px: 2, minHeight: 44, fontSize: ".9rem", bgcolor: active ? "#dbff79" : "#362258", color: active ? "#241142" : "#fff", border: "1px solid #ffffff50", "&:hover": { bgcolor: active ? "#ebffa8" : "#51367c" } }}>
+              {city ? cityLabel(city) : "All cities"}
+            </Button>;
+          })}
         </Box>
-      ) : null}
+      </Box>
 
       {/* Filters */}
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2, minWidth: 0 }}>
@@ -245,10 +205,10 @@ export function FeedView() {
           exclusive
           size="small"
           value={view}
-          onChange={(_, v) => v && setView(v)}
+          onChange={(_, v) => { if (v) { setView(v); setSelectedId(null); setHoverId(null); } }}
           aria-label="Show nights as"
           sx={{
-            display: { xs: "inline-flex", lg: "none" },
+            display: "inline-flex",
             "& .MuiToggleButton-root": { minHeight: 44, px: 2, gap: 0.75, textTransform: "none", fontSize: "1rem", color: color.text.primary, borderColor: color.border.control },
             "& .Mui-selected": { bgcolor: `${color.text.primary} !important`, color: `${color.surface.canvas} !important` },
           }}
@@ -263,10 +223,10 @@ export function FeedView() {
       </Box>
 
       {/* Layout by CSS breakpoints, so nothing jumps on load: desktop = list + map side by side. */}
-      <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 7fr) minmax(0, 5fr)" }, alignItems: "start" }}>
+      <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", lg: view === "map" ? "minmax(0, 7fr) minmax(0, 5fr)" : "1fr" }, alignItems: "start" }}>
         <Box sx={{ minWidth: 0, display: { xs: view === "list" ? "block" : "none", lg: "block" } }}>{results}</Box>
 
-        <Box sx={{ minWidth: 0, display: { xs: view === "map" ? "block" : "none", lg: "block" } }}>
+        <Box sx={{ minWidth: 0, display: view === "map" ? "block" : "none" }}>
           <Box
             component="section"
             aria-label="Map of nights. The list shows the same nights."
@@ -285,7 +245,7 @@ export function FeedView() {
               <Box sx={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", bgcolor: color.surface.soft, p: 3 }}>
                 <Typography sx={{ color: color.text.secondary, textAlign: "center" }}>The map shows once nights load.</Typography>
               </Box>
-            ) : wide || view === "map" ? (
+            ) : view === "map" ? (
               <>
                 <NightsMapLazy nights={shownNights} place={place} selectedId={selectedId ?? hoverId} onSelect={selectFromMap} fitSignal={fitSignal} />
 

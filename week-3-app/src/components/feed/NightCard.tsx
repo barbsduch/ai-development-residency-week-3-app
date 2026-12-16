@@ -40,29 +40,29 @@ export const NightCard = forwardRef<
         display: "flex",
         flexDirection: "column",
         gap: 1.5,
-        p: 1.5,
+        p: 1,
         borderRadius: `${radius.card}px`,
         border: `1px solid ${selected ? color.text.primary : color.border.hairline}`,
         boxShadow: selected ? `0 0 0 1px ${color.text.primary}` : "none",
         bgcolor: color.surface.canvas,
-        transition: "border-color 150ms",
-        "&:hover": { borderColor: color.text.primary },
+        transition: "border-color 150ms, box-shadow 180ms",
+        "&:hover": { borderColor: color.action.primaryBg, boxShadow: "0 12px 28px #32146e18" },
         "&:focus-within": { borderColor: color.text.primary },
       }}
     >
       <Box sx={{ position: "relative", opacity: cancelled ? 0.6 : 1 }}>
         <NightImage night={night} />
-        <Box sx={{ position: "absolute", top: 8, left: 8, right: 64 }}>
-          <StatusBadge night={night} />
+      </Box>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 0.5, px: 1 }}>
+        <StatusBadge night={night} />
+        <Box sx={{ position: "relative", zIndex: 2 }}>
+          <SaveButton night={night} />
         </Box>
       </Box>
-      <Box sx={{ position: "absolute", top: 20, right: 20, zIndex: 2 }}>
-        <SaveButton night={night} />
-      </Box>
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, px: 0.5, pb: 0.5, minWidth: 0, flex: 1 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, px: 1, pb: 1.5, minWidth: 0, flex: 1 }}>
         {going ? (
-          <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, alignSelf: "flex-start", px: 1, py: 0.25, borderRadius: `${radius.full}px`, bgcolor: "#E7F4EC", color: color.feedback.success, fontSize: "0.8125rem", fontWeight: 600 }}>
+          <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, alignSelf: "flex-start", px: 1, py: 0.25, borderRadius: `${radius.full}px`, bgcolor: color.surface.soft, color: color.feedback.success, fontSize: "0.8125rem", fontWeight: 600 }}>
             <CheckCircle aria-hidden="true" sx={{ fontSize: 16 }} />
             You&rsquo;re going
           </Box>
@@ -70,7 +70,7 @@ export const NightCard = forwardRef<
         <Typography variant="body2" sx={{ fontWeight: 600, color: cancelled ? color.feedback.error : color.text.secondary }}>
           {cancelled ? `Cancelled · was ${whenLabel(night).toLowerCase()}` : whenLabel(night)}
         </Typography>
-        <Typography variant="h3" component={headingLevel} id={`night-${night.id}-name`} sx={{ fontSize: "1.0625rem", overflowWrap: "anywhere" }}>
+        <Typography variant="h3" component={headingLevel} id={`night-${night.id}-name`} sx={{ fontSize: "1.3rem", fontWeight: 750, letterSpacing: "-0.035em", overflowWrap: "anywhere" }}>
           <Link
             component={NextLink}
             href={`/nights/${night.id}`}
