@@ -13,6 +13,8 @@
   - [0002 Feed dummy data and map](docs/adr/0002-feed-dummy-data-and-map.md)
   - [0003 Real Supabase](docs/adr/0003-real-supabase.md)
 - Database diagram: [docs/database-diagram.png](docs/database-diagram.png)
+- Supabase schema (from the Schema Visualizer): [docs/supabase-schema.svg](docs/supabase-schema.svg)
+- Database setup, demo data and security tests (SQL): [supabase/](supabase/)
 - Week 2 Notion page: https://app.notion.com/p/4312851d58728163a533c78c25ec42b4
 
 ## What I did
