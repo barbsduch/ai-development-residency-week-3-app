@@ -23,6 +23,7 @@ Week 3: nights feed with search and map, night details, join (Dancer or Organise
 - `week-3-app/`: the app code (the week's `SUBMISSION.md` is at the repo root)
 - `docs/prd/`: the PRD, the source of truth
 - `docs/adr/`: architecture decision records
+- `supabase/`: database setup (migrations), demo data and security rule tests
 
 ## How to run
 1. Install Node.js 20 or newer.
