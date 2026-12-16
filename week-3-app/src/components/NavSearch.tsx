@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 // Search in the nav: Where · When · Style. One panel to change all three, then "Show nights".
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -47,6 +49,7 @@ function SearchPanel({
   focus: Section;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down("sm"));
   const router = useRouter();
@@ -87,9 +90,9 @@ function SearchPanel({
     >
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pr: 1, pt: 1, borderBottom: `1px solid ${color.border.hairline}` }}>
         <DialogTitle id="search-title" component="h2" variant="h2">
-          Find nights
+          {t("Find nights")}
         </DialogTitle>
-        <IconButton aria-label="Close" onClick={onClose} sx={{ width: 48, height: 48 }}>
+        <IconButton aria-label={t("Close")} onClick={onClose} sx={{ width: 48, height: 48 }}>
           <Close />
         </IconButton>
       </Box>
@@ -97,8 +100,8 @@ function SearchPanel({
         <Box component="form" role="search" onSubmit={(e) => { e.preventDefault(); apply(); }} sx={{ pt: 2.5, pb: 1 }}>
           <TextField
             id="search-what"
-            label="Search"
-            placeholder="Night, venue, organiser or area"
+            label={t("Search")}
+            placeholder={t("Night, venue, organiser or area")}
             value={draft.query}
             onChange={(e) => setDraft((d) => ({ ...d, query: e.target.value }))}
             autoFocus={focus === "what"}
@@ -115,14 +118,14 @@ function SearchPanel({
             }}
           />
           <Typography variant="body2" sx={{ color: color.text.muted, mt: 1 }}>
-            Typing searches every city.
+            {t("Typing searches every city.")}
           </Typography>
         </Box>
-        {section("where", "Where", <PlaceChooser value={draftPlace} onChoose={setDraftPlace} />)}
-        {section("when", "When", <WhenChips wrap value={draft.when} onChange={(when) => setDraft((d) => ({ ...d, when }))} />)}
+        {section("where", t("Where"), <PlaceChooser value={draftPlace} onChoose={setDraftPlace} />)}
+        {section("when", t("When"), <WhenChips wrap value={draft.when} onChange={(when) => setDraft((d) => ({ ...d, when }))} />)}
         {section(
           "style",
-          "Dance style",
+          t("Dance style"),
           <Box role="group" aria-labelledby="search-style" sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {DANCE_STYLES.filter((s) => s.value !== "other").map((s) => {
               const on = draft.styles.includes(s.value);
@@ -136,7 +139,7 @@ function SearchPanel({
                   }
                   sx={{ borderRadius: `${radius.full}px`, px: 2, minHeight: 44, ...(on ? pillOn : null) }}
                 >
-                  {s.label}
+                  {t(s.label)}
                 </Button>
               );
             })}
@@ -151,10 +154,10 @@ function SearchPanel({
             setDraft((d) => ({ ...d, query: "", when: "any", styles: [] }));
           }}
         >
-          Clear all
+          {t("Clear all")}
         </Button>
         <Button variant="contained" startIcon={<Search />} onClick={apply}>
-          Show nights
+          {t("Show nights")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -163,13 +166,14 @@ function SearchPanel({
 
 /** Desktop: three-part pill. Phone: one full-width bar. Both open the same panel. */
 export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
+  const { t } = useLanguage();
   const { place, placeReady, filters, setFilters } = useSearch();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState<Section | null>(null);
-  const where = placeReady ? placeLabel(place) : " ";
-  const when = whenText(filters);
-  const style = styleText(filters);
+  const where = placeReady ? t(placeLabel(place)) : " ";
+  const when = t(whenText(filters));
+  const style = t(styleText(filters));
 
   const panel = open ? <SearchPanel open focus={open} onClose={() => setOpen(null)} /> : null;
 
@@ -178,7 +182,7 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
       <>
         <ButtonBase
           onClick={() => setOpen("what")}
-          aria-label={`Search nights. ${filters.query ? `“${filters.query}”, ` : ""}${where}, ${when}, ${style}`}
+          aria-label={`${t("Find nights")}. ${filters.query ? `“${filters.query}”, ` : ""}${where}, ${when}, ${style}`}
           sx={{
             width: "100%",
             minHeight: 48,
@@ -194,7 +198,7 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
           <Search aria-hidden="true" />
           <Box sx={{ textAlign: "left", minWidth: 0 }}>
             <Typography sx={{ fontWeight: 600, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {filters.query ? `“${filters.query}”` : "Search nights, venues…"}
+              {filters.query ? `“${filters.query}”` : t("Search nights, venues…")}
             </Typography>
             <Typography variant="body2" sx={{ color: color.text.secondary, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {[where.trim(), when, style].filter(Boolean).join(" · ")}
@@ -208,7 +212,7 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
   const seg = (id: Section, label: string, value: string, last = false) => (
     <ButtonBase
       onClick={() => setOpen(id)}
-      aria-label={`${label}: ${value}. Change`}
+      aria-label={`${label}: ${value}. ${t("Change")}`}
       sx={{
         flexDirection: "column",
         alignItems: "flex-start",
@@ -234,7 +238,7 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
     <>
       <Box
         role="search"
-        aria-label="Find nights"
+        aria-label={t("Find nights")}
         sx={{
           display: "inline-flex",
           alignItems: "center",
@@ -255,20 +259,20 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
           <InputBase
             value={filters.query}
             onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
-            placeholder="Search nights, venues…"
-            inputProps={{ "aria-label": "Search nights, venues, organisers or areas", enterKeyHint: "search" }}
+            placeholder={t("Search nights, venues…")}
+            inputProps={{ "aria-label": t("Search nights, venues, organisers or areas"), enterKeyHint: "search" }}
             sx={{ width: { md: 170, lg: 210 }, fontSize: "0.9375rem" }}
           />
           {filters.query ? (
-            <IconButton aria-label="Clear search" size="small" onClick={() => setFilters((f) => ({ ...f, query: "" }))} sx={{ width: 32, height: 32 }}>
+            <IconButton aria-label={t("Clear search")} size="small" onClick={() => setFilters((f) => ({ ...f, query: "" }))} sx={{ width: 32, height: 32 }}>
               <Close fontSize="small" />
             </IconButton>
           ) : null}
         </Box>
-        {seg("where", "Where", where)}
-        <Box sx={{ display: { md: "none", lg: "flex" } }}>{seg("when", "When", when, true)}</Box>
+        {seg("where", t("Where"), where)}
+        <Box sx={{ display: { md: "none", lg: "flex" } }}>{seg("when", t("When"), when, true)}</Box>
         <IconButton
-          aria-label="Search"
+          aria-label={t("Search")}
           onClick={() => (pathname !== "/" ? router.push("/") : setOpen("where"))}
           sx={{ width: 40, height: 40, mx: 0.75, bgcolor: color.text.primary, color: color.surface.canvas, "&:hover": { bgcolor: "#000" } }}
         >

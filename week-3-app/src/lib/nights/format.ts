@@ -48,7 +48,14 @@ export function timeRange(n: Pick<Night, "starts_at" | "ends_at">): string {
   return `${clock(n.starts_at)} to ${clock(n.ends_at)}`;
 }
 
-export function whenLabel(n: Night, now = new Date()): string {
+export function whenLabel(n: Night, now = new Date(), locale = "en"): string {
+  if (locale === "es") {
+    const days = daysFromToday(n.starts_at, now);
+    const day = days === 0 ? "Hoy" : days === 1 ? "Mañana" :
+      new Date(n.starts_at).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" });
+    const time = (iso: string) => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    return `${day} · ${time(n.starts_at)} – ${time(n.ends_at)}`;
+  }
   return `${dayLabel(n.starts_at, now)} · ${timeRange(n)}`;
 }
 

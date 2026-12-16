@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useRef, useState } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,6 +25,7 @@ const TICK = "Tick this box to continue.";
 
 // FR-3
 export function SignupFormView({ type }: { type: AccountType }) {
+  const { t } = useLanguage();
   const { backend } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -41,7 +44,7 @@ export function SignupFormView({ type }: { type: AccountType }) {
   const alertRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
-  const title = type === "dancer" ? "Join as a dancer" : "Join as an organiser";
+  const title = type === "dancer" ? t("Join as a dancer") : t("Join as an organiser");
 
   function markStarted() {
     if (!started.current) {
@@ -95,30 +98,30 @@ export function SignupFormView({ type }: { type: AccountType }) {
   return (
     <FormPage>
       <Button component={NextLink} href="/signup" variant="text" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 2 }}>
-        Back
+        {t("Back")}
       </Button>
       <PageTitle>{title}</PageTitle>
 
       {formError === "email_taken" && (
         <FormAlert ref={alertRef}>
-          This email already has an account.{" "}
+          {t("This email already has an account.")}{" "}
           <Link component={NextLink} href="/login" sx={{ color: "inherit" }}>
-            Log in
+            {t("Log in")}
           </Link>{" "}
-          or{" "}
+          {t("or")}{" "}
           <Link component={NextLink} href="/forgot-password" sx={{ color: "inherit" }}>
-            reset your password
+            {t("reset your password")}
           </Link>
           .
         </FormAlert>
       )}
       {formError === "network" && (
-        <FormAlert ref={alertRef}>Couldn&rsquo;t create your account. Check your connection and try again.</FormAlert>
+        <FormAlert ref={alertRef}>{t("Couldn’t create your account. Check your connection and try again.")}</FormAlert>
       )}
 
       <Box component="form" noValidate onSubmit={onSubmit} onChange={markStarted} sx={{ display: "grid", gap: 2.5 }}>
         <TextField
-          label="Email"
+          label={t("Email")}
           type="email"
           autoComplete="email"
           value={email}
@@ -126,18 +129,18 @@ export function SignupFormView({ type }: { type: AccountType }) {
           onChange={(e) => setEmail(e.target.value)}
           onBlur={() => email && setErrors((x) => ({ ...x, email: emailError(email) ?? undefined }))}
           error={!!errors.email}
-          helperText={errors.email}
+          helperText={errors.email && t(errors.email)}
           required
         />
         <PasswordField
-          label="Password"
+          label={t("Password")}
           autoComplete="new-password"
           value={password}
           inputRef={refs.password}
           onChange={(e) => setPassword(e.target.value)}
           onBlur={() => password && setErrors((x) => ({ ...x, password: passwordError(password) ?? undefined }))}
           error={!!errors.password}
-          helperText={errors.password ?? "At least 8 characters."}
+          helperText={t(errors.password ?? "At least 8 characters.")}
           required
         />
 
@@ -153,9 +156,9 @@ export function SignupFormView({ type }: { type: AccountType }) {
                 slotProps={{ input: { ref: refs.adult, "aria-describedby": errors.adult ? "adult-error" : undefined, "aria-invalid": !!errors.adult } as React.InputHTMLAttributes<HTMLInputElement> & { ref: React.Ref<HTMLInputElement> } }}
               />
             }
-            label="I'm 18 or over"
+            label={t("I'm 18 or over")}
           />
-          {errors.adult && <FormHelperText id="adult-error">{errors.adult}</FormHelperText>}
+          {errors.adult && <FormHelperText id="adult-error">{t(errors.adult)}</FormHelperText>}
         </FormControl>
 
         <FormControl error={!!errors.privacy} sx={{ mt: -1.5 }}>
@@ -172,25 +175,25 @@ export function SignupFormView({ type }: { type: AccountType }) {
             }
             label={
               <span>
-                I&rsquo;ve read the{" "}
+                {t("I’ve read the")}{" "}
                 <Link href="/privacy" target="_blank" rel="noopener">
-                  privacy notice<span className="visually-hidden"> (opens in a new tab)</span>
+                  {t("privacy notice")}<span className="visually-hidden"> {t("(opens in a new tab)")}</span>
                 </Link>
               </span>
             }
           />
-          {errors.privacy && <FormHelperText id="privacy-error">{errors.privacy}</FormHelperText>}
+          {errors.privacy && <FormHelperText id="privacy-error">{t(errors.privacy)}</FormHelperText>}
         </FormControl>
 
         <Button type="submit" variant="contained" fullWidth disabled={busy} aria-disabled={busy}>
-          {busy ? "Creating account…" : "Create account"}
+          {busy ? t("Creating account…") : t("Create account")}
         </Button>
       </Box>
 
       <Typography sx={{ mt: 4 }}>
-        Already have an account?{" "}
+        {t("Already have an account?")}{" "}
         <Link component={NextLink} href="/login">
-          Log in
+          {t("Log in")}
         </Link>
       </Typography>
     </FormPage>

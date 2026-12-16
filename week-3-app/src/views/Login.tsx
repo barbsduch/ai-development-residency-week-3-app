@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useRef, useState } from "react";
 import NextLink from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,14 +17,18 @@ import { emailError, landingPathFor, safeNext, track } from "@/lib/helpers";
 
 type LoginProblem = "invalid" | "too_many" | "unconfirmed" | "network";
 
-const resetLink = (
+function ResetLink() {
+  const { t } = useLanguage();
+  return (
   <Link component={NextLink} href="/forgot-password" sx={{ color: "inherit" }}>
-    reset your password
+    {t("reset your password")}
   </Link>
 );
+}
 
 // FR-5
 export function LoginView() {
+  const { t } = useLanguage();
   const { backend, refresh } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
@@ -39,7 +45,7 @@ export function LoginView() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
-    const next = { email: emailError(email) ?? undefined, password: password ? undefined : "Enter your password." };
+    const next = { email: emailError(email) ?? undefined, password: password ? undefined : t("Enter your password.") };
     setErrors(next);
     if (next.email) return emailRef.current?.focus();
     if (next.password) return passwordRef.current?.focus();
@@ -83,17 +89,17 @@ export function LoginView() {
 
   return (
     <FormPage>
-      <PageTitle>Welcome back</PageTitle>
-      <Typography color="text.secondary" sx={{ mt: -1, mb: 4 }}>Log in to manage your nights and find your next dance.</Typography>
+      <PageTitle>{t("Welcome back")}</PageTitle>
+      <Typography color="text.secondary" sx={{ mt: -1, mb: 4 }}>{t("Log in to manage your nights and find your next dance.")}</Typography>
 
       {problem === "invalid" && (
-        <FormAlert ref={alertRef}>Email or password is wrong. Try again or {resetLink}.</FormAlert>
+        <FormAlert ref={alertRef}>{t("Email or password is wrong. Try again or")} <ResetLink />.</FormAlert>
       )}
       {problem === "too_many" && (
-        <FormAlert ref={alertRef}>Too many tries. Wait a few minutes or {resetLink}.</FormAlert>
+        <FormAlert ref={alertRef}>{t("Too many tries. Wait a few minutes or")} <ResetLink />.</FormAlert>
       )}
       {problem === "network" && (
-        <FormAlert ref={alertRef}>Couldn&rsquo;t log you in. Check your connection and try again.</FormAlert>
+        <FormAlert ref={alertRef}>{t("Couldn’t log you in. Check your connection and try again.")}</FormAlert>
       )}
       {problem === "unconfirmed" && (
         <FormAlert
@@ -101,15 +107,15 @@ export function LoginView() {
           action={
             resend === "sent" ? undefined : (
               <Button color="inherit" onClick={sendNewLink} disabled={resend === "sending"} sx={{ minHeight: 40, whiteSpace: "nowrap" }}>
-                {resend === "sending" ? "Sending…" : "Send a new link"}
+                {resend === "sending" ? t("Sending…") : t("Send a new link")}
               </Button>
             )
           }
         >
-          Confirm your email first. Check your inbox or send a new link.
+          {t("Confirm your email first. Check your inbox or send a new link.")}
           {resend === "sent" && (
             <Box component="span" role="status" sx={{ display: "block", fontWeight: 600, mt: 1 }}>
-              Link sent.
+              {t("Link sent.")}
             </Box>
           )}
         </FormAlert>
@@ -117,38 +123,38 @@ export function LoginView() {
 
       <Box component="form" noValidate onSubmit={onSubmit} sx={{ display: "grid", gap: 2.5, mt: problem === "unconfirmed" && resend === "sent" ? 3 : 0 }}>
         <TextField
-          label="Email"
+          label={t("Email")}
           type="email"
           autoComplete="email"
           value={email}
           inputRef={emailRef}
           onChange={(e) => setEmail(e.target.value)}
           error={!!errors.email}
-          helperText={errors.email}
+          helperText={errors.email && t(errors.email)}
         />
         <Box>
           <PasswordField
-            label="Password"
+            label={t("Password")}
             autoComplete="current-password"
             value={password}
             inputRef={passwordRef}
             onChange={(e) => setPassword(e.target.value)}
             error={!!errors.password}
-            helperText={errors.password}
+            helperText={errors.password && t(errors.password)}
           />
           <Link component={NextLink} href="/forgot-password" sx={{ display: "inline-block", mt: 1, py: 1 }}>
-            Forgot password?
+            {t("Forgot password?")}
           </Link>
         </Box>
         <Button type="submit" variant="contained" fullWidth disabled={busy}>
-          {busy ? "Logging in…" : "Log in"}
+          {busy ? t("Logging in…") : t("Log in")}
         </Button>
       </Box>
 
       <Typography sx={{ mt: 4 }}>
-        New here?{" "}
+        {t("New here?")}{" "}
         <Link component={NextLink} href="/signup">
-          Join Dance Tonight
+          {t("Join Dance Tonight")}
         </Link>
       </Typography>
     </FormPage>

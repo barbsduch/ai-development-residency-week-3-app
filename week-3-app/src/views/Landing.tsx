@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useEffect } from "react";
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
@@ -12,6 +14,7 @@ import { setLeavingSession } from "@/lib/helpers";
 
 // FR-1
 export function LandingView() {
+  const { t } = useLanguage();
   const redirecting = useRedirectIfSignedIn();
   useEffect(() => setLeavingSession(false), []);
 
@@ -32,7 +35,7 @@ export function LandingView() {
             Sign up
           </Button>
           <Link component={NextLink} href="/login" sx={{ fontSize: "1rem", py: 1.5 }}>
-            Log in
+            {t("Log in")}
           </Link>
         </Box>
       </Box>

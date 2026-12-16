@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -19,11 +21,12 @@ const OPTIONS = [
 
 // FR-2
 export function SignupChooseView() {
+  const { t } = useLanguage();
   return (
     <FormPage width={520}>
-      <PageTitle>Join Dance Tonight</PageTitle>
+      <PageTitle>{t("Join Dance Tonight")}</PageTitle>
       <Typography variant="h2" id="choose-type" sx={{ mb: 2, fontWeight: 500 }}>
-        How will you use Dance Tonight?
+        {t("How will you use Dance Tonight?")}
       </Typography>
       <Box component="ul" aria-labelledby="choose-type" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gap: 2 }}>
         {OPTIONS.map((o) => (
@@ -39,10 +42,10 @@ export function SignupChooseView() {
                 </Box>
                 <Box component="span" sx={{ flex: 1 }}>
                   <Typography component="span" sx={{ display: "block", fontWeight: 600, fontSize: "1.125rem" }}>
-                    {o.title}
+                    {t(o.title)}
                   </Typography>
                   <Typography component="span" sx={{ display: "block", color: "text.secondary" }}>
-                    {o.helper}
+                    {t(o.helper)}
                   </Typography>
                 </Box>
                 <ChevronRight aria-hidden="true" />
@@ -52,9 +55,9 @@ export function SignupChooseView() {
         ))}
       </Box>
       <Typography sx={{ mt: 4 }}>
-        Already have an account?{" "}
+        {t("Already have an account?")}{" "}
         <Link component={NextLink} href="/login">
-          Log in
+          {t("Log in")}
         </Link>
       </Typography>
     </FormPage>

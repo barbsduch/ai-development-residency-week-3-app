@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { forwardRef } from "react";
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
@@ -23,6 +25,7 @@ export const NightCard = forwardRef<
   HTMLElement,
   { night: Night; miles: number | null; selected?: boolean; onFocusCard?: () => void; onLeaveCard?: () => void; headingLevel?: "h2" | "h3" }
 >(function NightCard({ night, miles, selected = false, onFocusCard, onLeaveCard, headingLevel = "h2" }, ref) {
+  const { t, locale } = useLanguage();
   const cancelled = night.status === "cancelled";
   const { isGoing } = useNightActions();
   const going = isGoing(night.id);
@@ -64,11 +67,11 @@ export const NightCard = forwardRef<
         {going ? (
           <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, alignSelf: "flex-start", px: 1, py: 0.25, borderRadius: `${radius.full}px`, bgcolor: color.surface.soft, color: color.feedback.success, fontSize: "0.8125rem", fontWeight: 600 }}>
             <CheckCircle aria-hidden="true" sx={{ fontSize: 16 }} />
-            You&rsquo;re going
+            {t("You’re going")}
           </Box>
         ) : null}
         <Typography variant="body2" sx={{ fontWeight: 600, color: cancelled ? color.feedback.error : color.text.secondary }}>
-          {cancelled ? `Cancelled · was ${whenLabel(night).toLowerCase()}` : whenLabel(night)}
+          {cancelled ? `Cancelled · was ${whenLabel(night, new Date(), locale).toLowerCase()}` : whenLabel(night, new Date(), locale)}
         </Typography>
         <Typography variant="h3" component={headingLevel} id={`night-${night.id}-name`} sx={{ fontSize: "1.3rem", fontWeight: 750, letterSpacing: "-0.035em", overflowWrap: "anywhere" }}>
           <Link
@@ -98,12 +101,12 @@ export const NightCard = forwardRef<
           </span>
         </Typography>
         <Typography variant="body2" sx={{ color: color.text.secondary }}>
-          {stylesLabel(night)} · Level: {levelLabel(night)}
+          {stylesLabel(night)} {t("· Level:")} {t(levelLabel(night))}
         </Typography>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 1, mt: "auto", pt: 0.5, flexWrap: "wrap" }}>
-          <Typography sx={{ fontWeight: 600 }}>{priceLabel(night)}</Typography>
+          <Typography sx={{ fontWeight: 600 }}>{t(priceLabel(night))}</Typography>
           <Typography variant="body2" sx={{ color: color.text.muted }}>
-            By {night.organiser_name}
+            {t("By")} {night.organiser_name}
           </Typography>
         </Box>
       </Box>

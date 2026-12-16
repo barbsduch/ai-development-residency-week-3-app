@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useEffect, useRef } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -39,6 +41,7 @@ export function StepLayout({
   onNext: () => void;
   saving: boolean;
 }) {
+  const { t } = useLanguage();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
 
@@ -55,7 +58,7 @@ export function StepLayout({
   return (
     <FormPage width={layout.stepMax}>
       <Typography sx={{ color: "text.secondary", fontWeight: 500, mb: 1 }} aria-hidden="true">
-        Step {step} of {total}
+        {t("Step")} {step} {t("of")} {total}
       </Typography>
       <LinearProgress
         variant="determinate"
@@ -63,7 +66,7 @@ export function StepLayout({
         aria-label={`Step ${step} of ${total}`}
         sx={{ mb: 4 }}
       />
-      {saveError && <FormAlert>Couldn&rsquo;t save. Try again.</FormAlert>}
+      {saveError && <FormAlert>{t("Couldn’t save. Try again.")}</FormAlert>}
       <Typography
         variant="h1"
         id={questionId}
@@ -72,9 +75,9 @@ export function StepLayout({
         sx={{ fontSize: "clamp(1.75rem, 3vw, 2.375rem)", mb: 1, outline: "none" }}
       >
         <span className="visually-hidden">
-          Step {step} of {total}:{" "}
+          {t("Step")} {step} {t("of")} {total}:{" "}
         </span>
-        {question}
+        {t(question)}
       </Typography>
       <Box
         component="form"
@@ -98,18 +101,18 @@ export function StepLayout({
           <Box sx={{ display: "flex", gap: 1.5 }}>
             {onBack && (
               <Button variant="outlined" onClick={onBack} disabled={saving}>
-                Back
+                {t("Back")}
               </Button>
             )}
           </Box>
           <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", justifyContent: "flex-end", ml: "auto" }}>
             {onSkip && (
               <Button variant="text" onClick={onSkip} disabled={saving}>
-                Skip for now
+                {t("Skip for now")}
               </Button>
             )}
             <Button type="submit" variant="contained" disabled={saving} sx={{ minWidth: 120 }}>
-              {saving ? "Saving…" : step === total ? "Finish" : "Next"}
+              {saving ? t("Saving…") : step === total ? t("Finish") : t("Next")}
             </Button>
           </Box>
         </Box>
@@ -137,6 +140,7 @@ export function CheckboxChoices<T extends string>({
   errorId: string;
   firstRef?: React.Ref<HTMLInputElement>;
 }) {
+  const { t } = useLanguage();
   const hintId = `${labelledBy}-hint`;
   return (
     <FormControl error={!!error} sx={{ width: "100%" }}>
@@ -167,7 +171,7 @@ export function CheckboxChoices<T extends string>({
         {options.map((o, i) => (
           <FormControlLabel
             key={o.value}
-            label={o.label}
+            label={t(o.label)}
             control={
               <Checkbox
                 checked={value.includes(o.value)}
@@ -205,6 +209,7 @@ export function RadioChoices<T extends string>({
   errorId: string;
   firstRef?: React.Ref<HTMLInputElement>;
 }) {
+  const { t } = useLanguage();
   const hintId = `${labelledBy}-hint`;
   return (
     <FormControl error={!!error} sx={{ width: "100%" }}>
@@ -238,7 +243,7 @@ export function RadioChoices<T extends string>({
           <FormControlLabel
             key={o.value}
             value={o.value}
-            label={o.label}
+            label={t(o.label)}
             control={<Radio slotProps={{ input: { ref: i === 0 ? firstRef : undefined } }} />}
           />
         ))}

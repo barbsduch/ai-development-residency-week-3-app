@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useRef, useState } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +16,7 @@ import { emailError, landingPathFor, passwordError, setFlash, track } from "@/li
 
 // FR-7.1
 export function ForgotPasswordView() {
+  const { t } = useLanguage();
   const { backend } = useAuth();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +40,7 @@ export function ForgotPasswordView() {
 
   const back = (
     <Button component={NextLink} href="/login" variant="text" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 2 }}>
-      Back to log in
+      {t("Back to log in")}
     </Button>
   );
 
@@ -45,23 +48,23 @@ export function ForgotPasswordView() {
     return (
       <FormPage>
         {back}
-        <PageTitle>Check your email</PageTitle>
+        <PageTitle>{t("Check your email")}</PageTitle>
         <Typography role="status" sx={{ mb: 1 }}>
-          If there&rsquo;s an account for <strong>{email.trim()}</strong>, we&rsquo;ve sent a reset link.
+          {t("If there’s an account for")} <strong>{email.trim()}</strong>{t(", we’ve sent a reset link.")}
         </Typography>
-        <Typography sx={{ color: "text.secondary" }}>The link works for 1 hour.</Typography>
+        <Typography sx={{ color: "text.secondary" }}>{t("The link works for 1 hour.")}</Typography>
       </FormPage>
     );
 
   return (
     <FormPage>
       {back}
-      <PageTitle>Forgot your password?</PageTitle>
-      <Typography sx={{ mb: 3 }}>Enter your email and we&rsquo;ll send you a link to set a new password.</Typography>
-      {state === "failed" && <FormAlert>Couldn&rsquo;t send the link. Check your connection and try again.</FormAlert>}
+      <PageTitle>{t("Forgot your password?")}</PageTitle>
+      <Typography sx={{ mb: 3 }}>{t("Enter your email and we’ll send you a link to set a new password.")}</Typography>
+      {state === "failed" && <FormAlert>{t("Couldn’t send the link. Check your connection and try again.")}</FormAlert>}
       <Box component="form" noValidate onSubmit={onSubmit} sx={{ display: "grid", gap: 2.5 }}>
         <TextField
-          label="Email"
+          label={t("Email")}
           type="email"
           autoComplete="email"
           value={email}
@@ -71,7 +74,7 @@ export function ForgotPasswordView() {
           helperText={error}
         />
         <Button type="submit" variant="contained" fullWidth disabled={state === "sending"}>
-          {state === "sending" ? "Sending…" : "Send reset link"}
+          {state === "sending" ? t("Sending…") : "Send reset link"}
         </Button>
       </Box>
     </FormPage>
@@ -80,6 +83,7 @@ export function ForgotPasswordView() {
 
 // FR-7.2 (opened from the email link, which signs the person in)
 export function ResetPasswordView() {
+  const { t } = useLanguage();
   const { backend, status, account, refresh } = useAuth();
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -91,10 +95,10 @@ export function ResetPasswordView() {
   if (!account)
     return (
       <FormPage>
-        <PageTitle>This link has expired</PageTitle>
-        <Typography sx={{ mb: 3 }}>Ask for a new one.</Typography>
+        <PageTitle>{t("This link has expired")}</PageTitle>
+        <Typography sx={{ mb: 3 }}>{t("Ask for a new one.")}</Typography>
         <Button variant="contained" fullWidth component={NextLink} href="/forgot-password">
-          Get a new reset link
+          {t("Get a new reset link")}
         </Button>
       </FormPage>
     );
@@ -117,13 +121,13 @@ export function ResetPasswordView() {
 
   return (
     <FormPage>
-      <PageTitle>Set a new password</PageTitle>
-      {state === "failed" && <FormAlert>Couldn&rsquo;t save your password. Check your connection and try again.</FormAlert>}
+      <PageTitle>{t("Set a new password")}</PageTitle>
+      {state === "failed" && <FormAlert>{t("Couldn’t save your password. Check your connection and try again.")}</FormAlert>}
       <Box component="form" noValidate onSubmit={onSubmit} sx={{ display: "grid", gap: 2.5 }}>
         {/* Hidden username helps password managers save the new password to the right account. */}
         <input type="email" name="username" autoComplete="username" value={account.email} readOnly hidden />
         <PasswordField
-          label="New password"
+          label={t("New password")}
           autoComplete="new-password"
           value={password}
           inputRef={inputRef}
@@ -133,7 +137,7 @@ export function ResetPasswordView() {
           helperText={error ?? "At least 8 characters."}
         />
         <Button type="submit" variant="contained" fullWidth disabled={state === "saving"}>
-          {state === "saving" ? "Saving…" : "Save new password"}
+          {state === "saving" ? t("Saving…") : "Save new password"}
         </Button>
       </Box>
     </FormPage>

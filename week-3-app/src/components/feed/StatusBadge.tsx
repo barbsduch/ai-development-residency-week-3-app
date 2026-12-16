@@ -1,3 +1,4 @@
+import { useLanguage } from "@/components/Language";
 import Box from "@mui/material/Box";
 import CheckCircle from "@mui/icons-material/CheckCircle";
 import Schedule from "@mui/icons-material/Schedule";
@@ -16,6 +17,7 @@ const TONE = {
 
 /** "Confirmed today", "Not confirmed yet", "Changed", "Cancelled": always words plus an icon. */
 export function StatusBadge({ night }: { night: Night }) {
+  const { t } = useLanguage();
   const s = statusInfo(night);
   const { icon: Icon, fg } = TONE[s.tone];
   return (
@@ -38,7 +40,7 @@ export function StatusBadge({ night }: { night: Night }) {
       }}
     >
       <Icon aria-hidden="true" sx={{ fontSize: 18, color: fg }} />
-      {s.label}
+      {t(s.label)}
     </Box>
   );
 }

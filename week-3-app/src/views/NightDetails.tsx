@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useCallback, useEffect, useState } from "react";
 import NextLink from "next/link";
 import Alert from "@mui/material/Alert";
@@ -41,14 +43,16 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 function BackLink() {
+  const { t } = useLanguage();
   return (
     <Button variant="text" component={NextLink} href="/" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 2 }}>
-      All nights
+      {t("All nights")}
     </Button>
   );
 }
 
 export function NightDetailsView({ id }: { id: string }) {
+  const { t, locale } = useLanguage();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const { isSaved, isGoing, toggleSave, toggleGoing } = useNightActions();
 
@@ -81,7 +85,7 @@ export function NightDetailsView({ id }: { id: string }) {
     return wrap(
       <Box aria-busy="true">
         <span className="visually-hidden" role="status">
-          Loading night…
+          {t("Loading night…")}
         </span>
         <Skeleton variant="rounded" sx={{ height: { xs: 200, sm: 280, md: 300 }, borderRadius: `${radius.card}px`, mb: 3 }} />
         <Skeleton variant="text" width="60%" height={44} />
@@ -90,17 +94,17 @@ export function NightDetailsView({ id }: { id: string }) {
     );
   if (load.state === "error")
     return wrap(
-      <Alert severity="error" role="alert" action={<Button color="inherit" onClick={fetchNight}>Try again</Button>}>
-        Couldn&rsquo;t load this night. Check your connection and try again.
+      <Alert severity="error" role="alert" action={<Button color="inherit" onClick={fetchNight}>{t("Try again")}</Button>}>
+        {t("Couldn’t load this night. Check your connection and try again.")}
       </Alert>,
     );
   if (load.state === "missing")
     return wrap(
       <>
         <Typography variant="h1" sx={{ mb: 2 }}>
-          We can&rsquo;t find this night
+          {t("We can’t find this night")}
         </Typography>
-        <Typography sx={{ color: color.text.secondary }}>It may have been removed by the organiser.</Typography>
+        <Typography sx={{ color: color.text.secondary }}>{t("It may have been removed by the organiser.")}</Typography>
       </>,
     );
 
@@ -118,7 +122,7 @@ export function NightDetailsView({ id }: { id: string }) {
           <NightImage night={n} />
         </Box>
         <Box sx={{ minWidth: 0, p: { xs: 2, sm: 4 }, borderRadius: "24px", bgcolor: "background.paper", border: 1, borderColor: "divider" }}>
-          {ended && <Alert severity="info" sx={{ mb: 2 }}>This night has ended.</Alert>}
+          {ended && <Alert severity="info" sx={{ mb: 2 }}>{t("This night has ended.")}</Alert>}
           <Box sx={{ mb: 1.5 }}>
             <StatusBadge night={n} />
           </Box>
@@ -126,9 +130,9 @@ export function NightDetailsView({ id }: { id: string }) {
             {n.name}
           </Typography>
           <Typography sx={{ fontWeight: 600, color: cancelled ? color.feedback.error : color.text.secondary, mb: 0.5 }}>
-            {whenLabel(n)}
+            {whenLabel(n, new Date(), locale)}
           </Typography>
-          <Typography sx={{ color: color.text.secondary }}>By {n.organiser_name}</Typography>
+          <Typography sx={{ color: color.text.secondary }}>{t("By")} {n.organiser_name}</Typography>
 
           {n.status !== "on" && n.status_note ? (
             <Alert severity={cancelled ? "error" : "warning"} sx={{ mt: 3 }}>
@@ -147,7 +151,7 @@ export function NightDetailsView({ id }: { id: string }) {
               startIcon={going ? <CheckCircle /> : undefined}
               sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}
             >
-              {going ? "You're going" : "I'm going"}
+              {going ? t("You're going") : t("I'm going")}
             </Button>
             <Button
               variant="outlined"
@@ -157,7 +161,7 @@ export function NightDetailsView({ id }: { id: string }) {
               startIcon={saved ? <Favorite sx={{ color: color.action.primaryBg }} /> : <FavoriteBorder />}
               sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
             >
-              {saved ? "Saved" : "Save"}
+              {saved ? t("Saved") : t("Save")}
             </Button>
             <Button
               variant="outlined"
@@ -168,8 +172,8 @@ export function NightDetailsView({ id }: { id: string }) {
               startIcon={<DirectionsOutlined />}
               sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
             >
-              Directions
-              <span className="visually-hidden"> (opens in a new tab)</span>
+              {t("Directions")}
+              <span className="visually-hidden"> {t("(opens in a new tab)")}</span>
             </Button>
             <PlanNight night={n} available={!cancelled && !ended} />
           </Box>
@@ -180,52 +184,52 @@ export function NightDetailsView({ id }: { id: string }) {
               sx={{ mt: 2 }}
               action={
                 <Button color="inherit" component={NextLink} href="/my-nights" sx={{ minHeight: 40, whiteSpace: "nowrap" }}>
-                  See My nights
+                  {t("See My nights")}
                 </Button>
               }
             >
-              <strong>You&rsquo;re going.</strong> It&rsquo;s saved in My nights, under Going.
+              <strong>{t("You’re going.")}</strong> {t("It’s saved in My nights, under Going.")}
             </Alert>
           ) : null}
           {!cancelled && !ended ? (
             <Typography variant="body2" sx={{ color: color.text.muted, mt: 1.5 }}>
-              {goingCount} {goingCount === 1 ? "dancer is" : "dancers are"} going
+              {locale === "es" ? `${goingCount} ${goingCount === 1 ? "persona asistirá" : "personas asistirán"}` : `${goingCount} ${goingCount === 1 ? "dancer is" : "dancers are"} going`}
             </Typography>
           ) : null}
 
           {n.description ? (
             <>
               <Typography variant="h2" sx={{ mt: 4, mb: 1 }}>
-                What it&rsquo;s like
+                {t("What it’s like")}
               </Typography>
               <Typography sx={{ color: color.text.secondary }}>{n.description}</Typography>
             </>
           ) : null}
 
           <Typography variant="h2" sx={{ mt: 4, mb: 0.5 }}>
-            The basics
+            {t("The basics")}
           </Typography>
           <Box component="dl" sx={{ m: 0 }}>
-            <Row label="Dances">{stylesLabel(n)}</Row>
+            <Row label={t("Dances")}>{stylesLabel(n)}</Row>
             <Divider />
-            <Row label="Level">{levelLabel(n)}</Row>
+            <Row label={t("Level")}>{t(levelLabel(n))}</Row>
             <Divider />
-            <Row label="Class before">{n.class_before ?? "Not listed"}</Row>
+            <Row label={t("Class before")}>{n.class_before ?? "Not listed"}</Row>
             <Divider />
-            <Row label="Price">
-              {priceLabel(n)}
+            <Row label={t("Price")}>
+              {t(priceLabel(n))}
               {n.price_note ? ` · ${n.price_note}` : ""}
             </Row>
             <Divider />
-            <Row label="Where">
+            <Row label={t("Where")}>
               {n.venue_name}, {n.address}
             </Row>
           </Box>
           {n.source_url ? (
             <Typography sx={{ mt: 2 }}>
               <Link href={n.source_url} target="_blank" rel="noopener noreferrer">
-                See the organiser&rsquo;s post
-                <span className="visually-hidden"> (opens in a new tab)</span>
+                {t("See the organiser’s post")}
+                <span className="visually-hidden"> {t("(opens in a new tab)")}</span>
               </Link>
             </Typography>
           ) : null}

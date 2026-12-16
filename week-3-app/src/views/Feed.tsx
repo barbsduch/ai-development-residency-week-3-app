@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -47,6 +49,7 @@ function headingFor(place: Place | null) {
 
 /** The home feed. Anyone can browse; saving or going asks visitors to join. */
 export function FeedView() {
+  const { t, locale } = useLanguage();
   const theme = useTheme();
   const wide = useMediaQuery(theme.breakpoints.up("lg"));
 
@@ -131,23 +134,23 @@ export function FeedView() {
   else if (views.length === 0)
     results = filtersOn ? (
       <FeedEmpty
-        title="No nights match"
+        title={t("No nights match")}
         body={typed ? "Check the spelling, or try a venue, organiser, dance or city." : "Try another day, or fewer filters."}
         actions={[
           { label: "Clear filters", onClick: () => setFilters(EMPTY_FILTERS) },
-          ...(place ? [{ label: "Show all cities", onClick: () => choosePlace(null) }] : []),
+          ...(place ? [{ label: t("Show all cities"), onClick: () => choosePlace(null) }] : []),
         ]}
       />
     ) : (
       <FeedEmpty
         title={place?.kind === "near" ? "No nights near you yet" : "No nights here yet"}
         body="Dance Tonight is starting in Edinburgh, Glasgow and Manchester. More cities soon."
-        actions={[{ label: "Show all cities", onClick: () => choosePlace(null) }]}
+        actions={[{ label: t("Show all cities"), onClick: () => choosePlace(null) }]}
       />
     );
   else
     results = (
-      <Box component="ul" sx={{ ...CARD_GRID, gridTemplateColumns: { ...CARD_GRID.gridTemplateColumns, md: wide && view === "map" ? "repeat(2,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))" }, listStyle: "none", p: 0, m: 0 }} aria-label="Nights">
+      <Box component="ul" sx={{ ...CARD_GRID, gridTemplateColumns: { ...CARD_GRID.gridTemplateColumns, md: wide && view === "map" ? "repeat(2,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))" }, listStyle: "none", p: 0, m: 0 }} aria-label={t("Nights")}>
         {views.map(({ night, miles }) => (
           <li key={night.id}>
             <NightCard
@@ -170,18 +173,19 @@ export function FeedView() {
     <Container maxWidth={false} sx={{ maxWidth: layout.contentMax + 48, px: { xs: 2, sm: 3 }, pt: { xs: 3, sm: 4 }, pb: 2 }}>
       <Box component="section" sx={{ mb: 3, bgcolor: "#241142", color: "white", borderRadius: "24px", isolation: "isolate", overflow: "clip", position: "relative", p: { xs: 2.5, sm: 4, lg: 5 } }}>
         <Box aria-hidden sx={{ position: "absolute", right: "-5%", top: "-60%", width: "45%", height: "220%", zIndex: -1, transform: "rotate(-24deg)", opacity: { xs: .24, md: .85 }, background: "repeating-radial-gradient(ellipse at center,transparent 0 4%,#a873ff 4.3% 5%,transparent 5.3% 7%)" }} />
-        <Typography sx={{ fontSize: ".75rem", color: "#dbff79", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".16em", mb: 1 }}>Afro-Latin nights</Typography>
+        <Typography sx={{ fontSize: ".75rem", color: "#dbff79", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".16em", mb: 1 }}>{t("Afro-Latin nights")}</Typography>
         <Typography variant="h1" sx={{ maxWidth: { md: "68%" }, fontSize: "clamp(2.1rem,5vw,4.5rem)", visibility: placeReady ? "visible" : "hidden", overflowWrap: "anywhere" }}>
-          {typed ? `Nights matching “${typed}”` : headingFor(place)}
+          {typed ? `${locale === "es" ? "Resultados para" : "Nights matching"} “${typed}”` :
+            locale === "es" && place?.kind === "city" ? `Eventos en ${cityLabel(place.city)}` : t(headingFor(place))}
         </Typography>
         <Box sx={{ mt: 3, display: "flex", flexWrap: "wrap", gap: 1 }}>
           {typed ? (
-            <Button startIcon={<Close />} onClick={() => setFilters((f) => ({ ...f, query: "" }))} sx={{ color: "#fff", bgcolor: "#ffffff19" }}>Clear search</Button>
+            <Button startIcon={<Close />} onClick={() => setFilters((f) => ({ ...f, query: "" }))} sx={{ color: "#fff", bgcolor: "#ffffff19" }}>{t("Clear search")}</Button>
           ) : ([null, "edinburgh", "glasgow", "manchester"] as const).map(city => {
             const active = city ? place?.kind === "city" && place.city === city : !place;
             return <Button key={city ?? "all"} aria-pressed={active} onClick={() => choosePlace(city ? { kind: "city", city } : null)}
               sx={{ px: 2, minHeight: 44, fontSize: ".9rem", bgcolor: active ? "#dbff79" : "#362258", color: active ? "#241142" : "#fff", border: "1px solid #ffffff50", "&:hover": { bgcolor: active ? "#ebffa8" : "#51367c" } }}>
-              {city ? cityLabel(city) : "All cities"}
+              {city ? cityLabel(city) : t("All cities")}
             </Button>;
           })}
         </Box>
@@ -199,25 +203,25 @@ export function FeedView() {
       {/* Count + list/map switch (the switch is only shown below desktop width) */}
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 2, minHeight: 48 }}>
         <Typography role="status" aria-live="polite" sx={{ fontWeight: 600 }}>
-          {load.state === "ready" ? `${views.length} ${views.length === 1 ? "night" : "nights"}` : ""}
+          {load.state === "ready" ? `${views.length} ${locale === "es" ? (views.length === 1 ? "evento" : "eventos") : (views.length === 1 ? "night" : "nights")}` : ""}
         </Typography>
         <ToggleButtonGroup
           exclusive
           size="small"
           value={view}
           onChange={(_, v) => { if (v) { setView(v); setSelectedId(null); setHoverId(null); } }}
-          aria-label="Show nights as"
+          aria-label={t("Show nights as")}
           sx={{
             display: "inline-flex",
             "& .MuiToggleButton-root": { minHeight: 44, px: 2, gap: 0.75, textTransform: "none", fontSize: "1rem", color: color.text.primary, borderColor: color.border.control },
             "& .Mui-selected": { bgcolor: `${color.text.primary} !important`, color: `${color.surface.canvas} !important` },
           }}
         >
-          <ToggleButton value="list" aria-label="List">
-            <ViewList fontSize="small" aria-hidden="true" /> List
+          <ToggleButton value="list" aria-label={t("List")}>
+            <ViewList fontSize="small" aria-hidden="true" /> {t("List")}
           </ToggleButton>
-          <ToggleButton value="map" aria-label="Map">
-            <MapOutlined fontSize="small" aria-hidden="true" /> Map
+          <ToggleButton value="map" aria-label={t("Map")}>
+            <MapOutlined fontSize="small" aria-hidden="true" /> {t("Map")}
           </ToggleButton>
         </ToggleButtonGroup>
       </Box>
@@ -229,7 +233,7 @@ export function FeedView() {
         <Box sx={{ minWidth: 0, display: view === "map" ? "block" : "none" }}>
           <Box
             component="section"
-            aria-label="Map of nights. The list shows the same nights."
+            aria-label={t("Map of nights. The list shows the same nights.")}
             sx={{
               position: { xs: "relative", lg: "sticky" },
               top: { lg: 96 },
@@ -243,7 +247,7 @@ export function FeedView() {
           >
             {load.state === "error" ? (
               <Box sx={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", bgcolor: color.surface.soft, p: 3 }}>
-                <Typography sx={{ color: color.text.secondary, textAlign: "center" }}>The map shows once nights load.</Typography>
+                <Typography sx={{ color: color.text.secondary, textAlign: "center" }}>{t("The map shows once nights load.")}</Typography>
               </Box>
             ) : view === "map" ? (
               <>
@@ -252,7 +256,7 @@ export function FeedView() {
                 {/* Map buttons, top right */}
                 <Box sx={{ position: "absolute", top: 12, right: 12, zIndex: 1000, display: "flex", gap: 1 }}>
                   <Button variant="outlined" size="small" onClick={() => setFitSignal((n) => n + 1)} startIcon={<ZoomOutMap />} sx={mapButton}>
-                    Show all
+                    {t("Show all")}
                   </Button>
                   <Button
                     variant="outlined"
@@ -263,7 +267,7 @@ export function FeedView() {
                     startIcon={locating ? <CircularProgress size={16} aria-hidden="true" /> : <MyLocation />}
                     sx={mapButton}
                   >
-                    {locating ? "Finding you…" : "Near me"}
+                    {locating ? t("Finding you…") : t("Near me")}
                   </Button>
                 </Box>
 
@@ -288,7 +292,7 @@ export function FeedView() {
                     aria-hidden="true"
                     sx={{ position: "absolute", left: "50%", bottom: 16, transform: "translateX(-50%)", zIndex: 1000, px: 2, py: 1, borderRadius: `${radius.full}px`, bgcolor: color.text.primary, color: color.surface.canvas, fontSize: "0.875rem", fontWeight: 500, whiteSpace: "nowrap", pointerEvents: "none" }}
                   >
-                    Tap a price to see the night
+                    {t("Tap a price to see the night")}
                   </Box>
                 ) : null}
               </>
@@ -299,7 +303,7 @@ export function FeedView() {
           <Box sx={{ mt: 2, display: { lg: "none" } }}>
             {load.state === "error" || (load.state === "ready" && views.length === 0) ? results : null}
             <Button variant="text" onClick={() => setView("list")} sx={{ mt: 1, ml: -1.5 }}>
-              Back to the list
+              {t("Back to the list")}
             </Button>
           </Box>
         </Box>

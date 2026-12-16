@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
 import IconButton from "@mui/material/IconButton";
 import Favorite from "@mui/icons-material/Favorite";
 import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
@@ -10,10 +11,11 @@ import { color } from "@/theme/tokens";
 /** Round heart button that sits on a night's photo. 48 px tap target. */
 export function SaveButton({ night }: { night: Night }) {
   const { isSaved, toggleSave } = useNightActions();
+  const { t } = useLanguage();
   const saved = isSaved(night.id);
   return (
     <IconButton
-      aria-label={`Save ${night.name}`}
+      aria-label={`${t("Save")} ${night.name}`}
       aria-pressed={saved}
       onClick={() => toggleSave(night)}
       sx={{

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -24,6 +26,7 @@ type Locating = "idle" | "finding" | "denied" | "failed";
 
 /** "Use my location" + the three cities. Used on first visit and in the change dialog. */
 export function PlaceChooser({ value, onChoose }: { value: Place | null; onChoose: (p: Place) => void }) {
+  const { t } = useLanguage();
   const [locating, setLocating] = useState<Locating>("idle");
 
   function useMyLocation() {
@@ -53,7 +56,7 @@ export function PlaceChooser({ value, onChoose }: { value: Place | null; onChoos
         {locating === "finding" ? "Finding where you are…" : "Use my location"}
       </Button>
       <Typography variant="body2" sx={{ color: color.text.muted, mt: 1 }}>
-        Only used on this device to sort nights by distance. We never save it.
+        {t("Only used on this device to sort nights by distance. We never save it.")}
       </Typography>
       {locating === "denied" || locating === "failed" ? (
         <Alert severity="info" role="alert" sx={{ mt: 2 }}>
@@ -64,7 +67,7 @@ export function PlaceChooser({ value, onChoose }: { value: Place | null; onChoos
       ) : null}
 
       <Typography component="h3" sx={{ fontWeight: 600, mt: 3, mb: 1.5 }} id="city-choice">
-        Or pick a city
+        {t("Or pick a city")}
       </Typography>
       <Box role="group" aria-labelledby="city-choice" sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
         {CITY_CHOICES.map((c) => {
@@ -93,6 +96,7 @@ export function placeLabel(place: Place | null): string {
 
 /** The "Edinburgh ▾" button at the top of the feed, with its dialog. */
 export function PlaceButton({ value, onChoose }: { value: Place | null; onChoose: (p: Place | null) => void }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -108,9 +112,9 @@ export function PlaceButton({ value, onChoose }: { value: Place | null; onChoose
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs" aria-labelledby="place-title">
         <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", pr: 1, pt: 1 }}>
           <DialogTitle id="place-title" component="h2" variant="h2" sx={{ pt: 2 }}>
-            Where are you dancing?
+            {t("Where are you dancing?")}
           </DialogTitle>
-          <IconButton aria-label="Close" onClick={() => setOpen(false)} sx={{ width: 48, height: 48 }}>
+          <IconButton aria-label={t("Close")} onClick={() => setOpen(false)} sx={{ width: 48, height: 48 }}>
             <Close />
           </IconButton>
         </Box>
@@ -131,7 +135,7 @@ export function PlaceButton({ value, onChoose }: { value: Place | null; onChoose
               }}
               sx={{ mt: 2, ml: -1.5 }}
             >
-              Show all cities
+              {t("Show all cities")}
             </Button>
           ) : null}
         </DialogContent>

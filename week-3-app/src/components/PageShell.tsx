@@ -1,5 +1,7 @@
 "use client";
 
+import { LanguageSwitch, useLanguage } from "@/components/Language";
+
 import { useEffect, useState } from "react";
 import NextLink from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -76,20 +78,22 @@ function useLogOut() {
 }
 
 function HomeLogo() {
+  const { t } = useLanguage();
   return (
-    <Link component={NextLink} href="/" underline="none" aria-label="Dance Tonight, home" sx={{ py: 1, flexShrink: 0, borderRadius: 1 }}>
+    <Link component={NextLink} href="/" underline="none" aria-label={t("Dance Tonight, home")} sx={{ py: 1, flexShrink: 0, borderRadius: 1 }}>
       <Logo />
     </Link>
   );
 }
 
 function AccountMenu() {
+  const { t } = useLanguage();
   const logOut = useLogOut();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   return (
     <>
       <IconButton
-        aria-label="Profile menu"
+        aria-label={t("Profile menu")}
         aria-haspopup="menu"
         aria-expanded={anchor ? "true" : undefined}
         aria-controls={anchor ? "account-menu" : undefined}
@@ -107,7 +111,7 @@ function AccountMenu() {
         transformOrigin={{ vertical: "top", horizontal: "right" }}
       >
         <MenuItem component={NextLink} href="/account" onClick={() => setAnchor(null)} sx={{ minHeight: 44, minWidth: 160 }}>
-          Profile
+          {t("Profile")}
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -116,7 +120,7 @@ function AccountMenu() {
           }}
           sx={{ minHeight: 44 }}
         >
-          Log out
+          {t("Log out")}
         </MenuItem>
       </Menu>
     </>
@@ -125,6 +129,7 @@ function AccountMenu() {
 
 /** Phone and small tablet: ☰ opens a panel from the right with every link. */
 function MobileMenu({ links, joinHref = "/signup" }: { links: NavLink[]; joinHref?: string }) {
+  const { t } = useLanguage();
   const { account } = useAuth();
   const pathname = usePathname();
   const logOut = useLogOut();
@@ -147,24 +152,25 @@ function MobileMenu({ links, joinHref = "/signup" }: { links: NavLink[]; joinHre
 
   return (
     <Box sx={{ display: { xs: "block", md: "none" } }}>
-      <IconButton aria-label="Menu" aria-expanded={open} aria-controls={open ? "main-menu" : undefined} onClick={() => setOpen(true)} sx={{ width: 48, height: 48, color: "text.primary" }}>
+      <IconButton aria-label={t("Menu")} aria-expanded={open} aria-controls={open ? "main-menu" : undefined} onClick={() => setOpen(true)} sx={{ width: 48, height: 48, color: "text.primary" }}>
         <MenuIcon />
       </IconButton>
       <Drawer anchor="right" open={open} onClose={() => setOpen(false)} slotProps={{ paper: { sx: { width: "min(320px, 88vw)" } } }}>
         <Box id="main-menu" sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pl: 3, pr: 1, minHeight: 64, borderBottom: `1px solid ${color.border.hairline}` }}>
-            <Typography sx={{ fontWeight: 600 }}>Menu</Typography>
-            <IconButton aria-label="Close menu" onClick={() => setOpen(false)} sx={{ width: 48, height: 48 }}>
+            <Typography sx={{ fontWeight: 600 }}>{t("Menu")}</Typography>
+            <IconButton aria-label={t("Close menu")} onClick={() => setOpen(false)} sx={{ width: 48, height: 48 }}>
               <Close />
             </IconButton>
           </Box>
-          <Box component="nav" aria-label="Main">
-            <List>{links.map((l) => item(l.href, l.label))}</List>
+          <Box component="nav" aria-label={t("Main")}>
+            <List>{links.map((l) => item(l.href, t(l.label)))}</List>
+            <Box sx={{ px: 1.5 }}><LanguageSwitch /></Box>
           </Box>
           <Divider />
           {account ? (
             <List>
-              {item("/account", "Profile")}
+              {item("/account", t("Profile"))}
               <ListItemButton
                 onClick={() => {
                   setOpen(false);
@@ -172,16 +178,16 @@ function MobileMenu({ links, joinHref = "/signup" }: { links: NavLink[]; joinHre
                 }}
                 sx={{ minHeight: 52, px: 3 }}
               >
-                <ListItemText primary="Log out" slotProps={{ primary: { sx: { fontSize: "1.0625rem" } } }} />
+                <ListItemText primary={t("Log out")} slotProps={{ primary: { sx: { fontSize: "1.0625rem" } } }} />
               </ListItemButton>
             </List>
           ) : (
             <Box sx={{ p: 3, display: "grid", gap: 1.5 }}>
               <Button variant="contained" component={NextLink} href={joinHref} onClick={() => setOpen(false)}>
-                Join
+                {t("Join")}
               </Button>
               <Button variant="outlined" component={NextLink} href="/login" onClick={() => setOpen(false)}>
-                Log in
+                {t("Log in")}
               </Button>
             </Box>
           )}
@@ -195,6 +201,7 @@ function MobileMenu({ links, joinHref = "/signup" }: { links: NavLink[]; joinHre
 const NO_SEARCH = ["/signup", "/login", "/welcome", "/forgot-password", "/reset-password", "/check-email", "/auth"];
 
 function Header() {
+  const { t } = useLanguage();
   const { account, status } = useAuth();
   const { count } = useNightActions();
   const pathname = usePathname();
@@ -216,6 +223,7 @@ function Header() {
               </Box>
             ) : null}
           </Box>
+          <Box sx={{ display: { xs: "none", lg: "block" } }}><LanguageSwitch /></Box>
           <ThemeSwitch />
           {status !== "ready" ? null : account?.profile.account_type === "organiser" ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
@@ -234,11 +242,11 @@ function Header() {
                   whiteSpace: "nowrap",
                 }}
               >
-                Your nights
+                {t("Your nights")}
               </Button>
               {pathname !== "/my-nights/new" ? (
                 <Button variant="contained" component={NextLink} href="/my-nights/new" startIcon={<Add />} sx={{ display: { xs: "none", md: "inline-flex" }, whiteSpace: "nowrap", px: 2 }}>
-                  Post a night
+                  {t("Post a night")}
                 </Button>
               ) : null}
               <Box sx={{ display: { xs: "none", md: "block" } }}>
@@ -253,7 +261,7 @@ function Header() {
                 component={NextLink}
                 href="/my-nights"
                 aria-current={myNightsCurrent ? "page" : undefined}
-                aria-label={count ? `My nights, ${count} saved` : "My nights"}
+                aria-label={count ? `My nights, ${count} saved` : t("My nights")}
                 startIcon={count ? <Favorite sx={{ color: color.action.primaryBg }} /> : <FavoriteBorder />}
                 sx={{
                   display: { xs: "none", md: "inline-flex" },
@@ -264,7 +272,7 @@ function Header() {
                   whiteSpace: "nowrap",
                 }}
               >
-                My nights
+                {t("My nights")}
                 {count ? (
                   <Box component="span" aria-hidden="true" sx={{ ml: 1, px: 0.75, minWidth: 22, borderRadius: `${radius.full}px`, bgcolor: color.text.primary, color: color.surface.canvas, fontSize: "0.75rem", fontWeight: 600, lineHeight: "20px", textAlign: "center" }}>
                     {count}
@@ -285,13 +293,13 @@ function Header() {
                 aria-current={isCurrent(pathname, "/organisers") ? "page" : undefined}
                 sx={{ display: { xs: "none", lg: "inline-flex" }, whiteSpace: "nowrap", fontWeight: isCurrent(pathname, "/organisers") ? 600 : 500, textDecoration: isCurrent(pathname, "/organisers") ? "underline" : "none", textDecorationThickness: 2, textUnderlineOffset: 8 }}
               >
-                For organisers
+                {t("For organisers")}
               </Button>
               <Button variant="text" component={NextLink} href="/login" sx={{ display: { xs: "none", md: "inline-flex" }, whiteSpace: "nowrap" }}>
-                Log in
+                {t("Log in")}
               </Button>
               <Button variant="contained" component={NextLink} href={joinHref} sx={{ px: { xs: 2, sm: 3 } }}>
-                Join
+                {t("Join")}
               </Button>
               <MobileMenu links={links} joinHref={joinHref} />
             </Box>
@@ -309,9 +317,10 @@ function Header() {
 }
 
 function Footer() {
+  const { t } = useLanguage();
   const links = [
-    { href: "/", label: "Nights" },
-    { href: "/organisers", label: "For organisers" },
+    { href: "/", label: t("Nights") },
+    { href: "/organisers", label: t("For organisers") },
     { href: "/privacy", label: "Privacy notice" },
   ];
   return (
@@ -323,10 +332,10 @@ function Footer() {
               <Logo size={28} />
             </Box>
             <Typography variant="body2" sx={{ color: color.text.secondary }}>
-              Afro-Latin dance nights that are really on.
+              {t("Afro-Latin dance nights that are really on.")}
             </Typography>
           </Box>
-          <Box component="nav" aria-label="Footer">
+          <Box component="nav" aria-label={t("Footer")}>
             <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: { xs: 0, sm: 3 } }}>
               {links.map((l) => (
                 <li key={l.href}>
@@ -339,7 +348,7 @@ function Footer() {
           </Box>
         </Box>
         <Typography variant="body2" sx={{ color: color.text.muted, mt: 3 }}>
-          © 2026 Dance Tonight
+          © 2026 Dance Tonight <LanguageSwitch />
         </Typography>
       </Container>
     </Box>
@@ -347,10 +356,11 @@ function Footer() {
 }
 
 export function PageShell({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <a className="skip-link" href="#main">
-        Skip to main content
+        {t("Skip to main content")}
       </a>
       <Header />
       <Box component="main" id="main" tabIndex={-1} sx={{ flex: 1, outline: "none" }}>

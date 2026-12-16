@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 // Post a night / Edit a night (organisers only). Sections: photo, link, basics, where, dancing, price.
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -173,6 +175,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 function Form({ existing }: { existing: OwnNight | null }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const toast = useToast();
   const [d, setD] = useState<Draft>(existing ? fromNight(existing) : EMPTY);
@@ -254,10 +257,10 @@ function Form({ existing }: { existing: OwnNight | null }) {
   return (
     <ContentPage width={760}>
       <Button variant="text" component={NextLink} href="/my-nights" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 1 }}>
-        Your nights
+        {t("Your nights")}
       </Button>
       <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
-        {existing ? "Edit night" : "Post a night"}
+        {existing ? "Edit night" : t("Post a night")}
       </Typography>
       <Typography sx={{ color: color.text.secondary }}>
         {existing
@@ -274,7 +277,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
       ) : null}
 
       <Box component="form" noValidate onSubmit={(e) => e.preventDefault()}>
-        <Section title="Photo" hint="A photo of the night or the venue. Dancers judge the vibe from it.">
+        <Section title={t("Photo")} hint="A photo of the night or the venue. Dancers judge the vibe from it.">
           <Box
             sx={{
               position: "relative",
@@ -308,7 +311,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
             </Button>
             {d.image_url ? (
               <Button variant="text" startIcon={<DeleteOutline />} onClick={() => set("image_url", null)}>
-                Remove photo
+                {t("Remove photo")}
               </Button>
             ) : null}
           </Box>
@@ -322,10 +325,10 @@ function Form({ existing }: { existing: OwnNight | null }) {
           ) : null}
         </Section>
 
-        <Section title="Your post" hint="Link to where you already posted this night, for example on Instagram or Facebook.">
+        <Section title={t("Your post")} hint="Link to where you already posted this night, for example on Instagram or Facebook.">
           <TextField
             id="f-source_url"
-            label="Link to your post (optional)"
+            label={t("Link to your post (optional)")}
             placeholder="https://instagram.com/p/…"
             value={d.source_url}
             onChange={(e) => set("source_url", e.target.value)}
@@ -337,14 +340,14 @@ function Form({ existing }: { existing: OwnNight | null }) {
           </Alert>
         </Section>
 
-        <Section title="The basics">
-          <TextField id="f-name" label="Name of the night" required value={d.name} onChange={(e) => set("name", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} {...err("name")} />
+        <Section title={t("The basics")}>
+          <TextField id="f-name" label={t("Name of the night")} required value={d.name} onChange={(e) => set("name", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} {...err("name")} />
           <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "2fr 1fr 1fr" } }}>
-            <TextField id="f-date" label="Date" type="date" required value={d.date} onChange={(e) => set("date", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...err("date")} />
-            <TextField id="f-start" label="Starts" type="time" required value={d.start} onChange={(e) => set("start", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...err("start")} />
+            <TextField id="f-date" label={t("Date")} type="date" required value={d.date} onChange={(e) => set("date", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...err("date")} />
+            <TextField id="f-start" label={t("Starts")} type="time" required value={d.start} onChange={(e) => set("start", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...err("start")} />
             <TextField
               id="f-end"
-              label="Ends"
+              label={t("Ends")}
               type="time"
               required
               value={d.end}
@@ -356,10 +359,10 @@ function Form({ existing }: { existing: OwnNight | null }) {
           </Box>
         </Section>
 
-        <Section title="Where">
-          <TextField id="f-venue_name" label="Venue name" required value={d.venue_name} onChange={(e) => set("venue_name", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} {...err("venue_name")} />
-          <TextField id="f-address" label="Address" required value={d.address} onChange={(e) => set("address", e.target.value)} slotProps={{ htmlInput: { maxLength: 200 } }} {...err("address")} />
-          <TextField id="f-city" select label="City" required value={d.city} onChange={(e) => set("city", e.target.value as City)} {...err("city")}>
+        <Section title={t("Where")}>
+          <TextField id="f-venue_name" label={t("Venue name")} required value={d.venue_name} onChange={(e) => set("venue_name", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} {...err("venue_name")} />
+          <TextField id="f-address" label={t("Address")} required value={d.address} onChange={(e) => set("address", e.target.value)} slotProps={{ htmlInput: { maxLength: 200 } }} {...err("address")} />
+          <TextField id="f-city" select label={t("City")} required value={d.city} onChange={(e) => set("city", e.target.value as City)} {...err("city")}>
             {CITIES.map((c) => (
               <MenuItem key={c.value} value={c.value}>
                 {c.label}
@@ -399,10 +402,10 @@ function Form({ existing }: { existing: OwnNight | null }) {
           ) : null}
         </Section>
 
-        <Section title="The dancing">
+        <Section title={t("The dancing")}>
           <Box component="fieldset" sx={{ border: 0, p: 0, m: 0 }}>
             <Typography component="legend" id="f-styles" tabIndex={-1} sx={{ fontWeight: 600, mb: 1 }}>
-              Dances *
+              {t("Dances *")}
             </Typography>
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
               {DANCE_STYLES.map((s) => {
@@ -426,17 +429,17 @@ function Form({ existing }: { existing: OwnNight | null }) {
               </Typography>
             ) : null}
           </Box>
-          <TextField select label="Level" value={d.level ?? ""} onChange={(e) => set("level", (e.target.value || null) as NightInput["level"])}>
-            <MenuItem value="">Not listed (all levels)</MenuItem>
+          <TextField select label={t("Level")} value={d.level ?? ""} onChange={(e) => set("level", (e.target.value || null) as NightInput["level"])}>
+            <MenuItem value="">{t("Not listed (all levels)")}</MenuItem>
             {DANCE_LEVELS.map((l) => (
               <MenuItem key={l.value} value={l.value}>
                 {l.label}
               </MenuItem>
             ))}
           </TextField>
-          <TextField label="Class before (optional)" placeholder="Beginner class 8pm" value={d.class_before} onChange={(e) => set("class_before", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+          <TextField label={t("Class before (optional)")} placeholder="Beginner class 8pm" value={d.class_before} onChange={(e) => set("class_before", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
           <TextField
-            label="What it's like (optional)"
+            label={t("What it's like (optional)")}
             placeholder="Friendly social, mostly Cuban salsa, new dancers welcome, no partner needed."
             multiline
             minRows={3}
@@ -447,12 +450,12 @@ function Form({ existing }: { existing: OwnNight | null }) {
           />
         </Section>
 
-        <Section title="Price">
-          <FormControlLabel control={<Checkbox checked={d.free} onChange={(e) => set("free", e.target.checked)} />} label="Free entry" />
+        <Section title={t("Price")}>
+          <FormControlLabel control={<Checkbox checked={d.free} onChange={(e) => set("free", e.target.checked)} />} label={t("Free entry")} />
           {!d.free ? (
             <TextField
               id="f-price"
-              label="Price (£)"
+              label={t("Price (£)")}
               inputMode="decimal"
               value={d.price}
               onChange={(e) => set("price", e.target.value.replace(/[^0-9.]/g, ""))}
@@ -460,21 +463,21 @@ function Form({ existing }: { existing: OwnNight | null }) {
               {...err("price")}
             />
           ) : null}
-          <TextField label="Price note (optional)" placeholder="£4 before 9:30pm" value={d.price_note} onChange={(e) => set("price_note", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+          <TextField label={t("Price note (optional)")} placeholder="£4 before 9:30pm" value={d.price_note} onChange={(e) => set("price_note", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
         </Section>
 
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, justifyContent: "flex-end", pt: 3 }}>
           {!published ? (
             <Button variant="outlined" onClick={() => save(false)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-              {saving === "draft" ? "Saving…" : "Save draft"}
+              {saving === "draft" ? t("Saving…") : t("Save draft")}
             </Button>
           ) : (
             <Button variant="outlined" onClick={() => save(false)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-              {saving === "draft" ? "Saving…" : "Unpublish (back to draft)"}
+              {saving === "draft" ? t("Saving…") : "Unpublish (back to draft)"}
             </Button>
           )}
           <Button variant="contained" onClick={() => save(true)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-            {saving === "publish" ? "Saving…" : published ? "Save changes" : "Publish"}
+            {saving === "publish" ? t("Saving…") : published ? t("Save changes") : t("Publish")}
           </Button>
         </Box>
       </Box>
@@ -483,6 +486,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
 }
 
 function EditLoader({ id }: { id: string }) {
+  const { t } = useLanguage();
   const [night, setNight] = useState<OwnNight | null | "missing" | "error">(null);
   useEffect(() => {
     getMyNight(id)
@@ -503,7 +507,7 @@ function EditLoader({ id }: { id: string }) {
           {night === "error" ? "Couldn't load this night. Check your connection and try again." : "We can't find this night. It may have been deleted."}
         </Alert>
         <Button variant="outlined" component={NextLink} href="/my-nights" sx={{ mt: 2 }}>
-          Back to your nights
+          {t("Back to your nights")}
         </Button>
       </ContentPage>
     );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 // The card that slides up over the map when a pin is tapped.
 // Previous / Next step through the nights, so nobody has to drag or hunt for pins (WCAG 2.2: 2.5.7 Dragging).
 import { useEffect } from "react";
@@ -34,6 +36,7 @@ export function MapPreview({
   onNext: () => void;
   onClose: () => void;
 }) {
+  const { t, locale } = useLanguage();
   const n = view.night;
 
   // Esc closes the card.
@@ -46,7 +49,7 @@ export function MapPreview({
   return (
     <Box
       role="region"
-      aria-label="Selected night"
+      aria-label={t("Selected night")}
       aria-live="polite"
       sx={{
         position: "absolute",
@@ -73,7 +76,7 @@ export function MapPreview({
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexShrink: 0, mr: -0.5 }}>
           <SaveButton night={n} />
-          <IconButton aria-label="Close" onClick={onClose} sx={{ width: 44, height: 44 }}>
+          <IconButton aria-label={t("Close")} onClick={onClose} sx={{ width: 44, height: 44 }}>
             <Close />
           </IconButton>
         </Box>
@@ -91,29 +94,29 @@ export function MapPreview({
             </Link>
           </Typography>
           <Typography variant="body2" sx={{ color: color.text.secondary }}>
-            {whenLabel(n)}
+            {whenLabel(n, new Date(), locale)}
           </Typography>
           <Typography variant="body2" sx={{ color: color.text.secondary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {n.venue_name}
-            {view.miles !== null ? ` · ${distanceLabel(view.miles)}` : ""} · <Box component="span" sx={{ fontWeight: 600, color: color.text.primary }}>{priceLabel(n)}</Box>
+            {view.miles !== null ? ` · ${distanceLabel(view.miles)}` : ""} · <Box component="span" sx={{ fontWeight: 600, color: color.text.primary }}>{t(priceLabel(n))}</Box>
           </Typography>
         </Box>
       </Box>
 
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mt: 1.5, pt: 1, borderTop: `1px solid ${color.border.hairline}` }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-          <IconButton aria-label="Previous night" onClick={onPrev} disabled={total < 2} sx={{ width: 44, height: 44 }}>
+          <IconButton aria-label={t("Previous night")} onClick={onPrev} disabled={total < 2} sx={{ width: 44, height: 44 }}>
             <ChevronLeft />
           </IconButton>
           <Typography variant="body2" sx={{ color: color.text.secondary, minWidth: 48, textAlign: "center" }}>
-            {index + 1} of {total}
+            {index + 1} {t("of")} {total}
           </Typography>
-          <IconButton aria-label="Next night" onClick={onNext} disabled={total < 2} sx={{ width: 44, height: 44 }}>
+          <IconButton aria-label={t("Next night")} onClick={onNext} disabled={total < 2} sx={{ width: 44, height: 44 }}>
             <ChevronRight />
           </IconButton>
         </Box>
         <Button variant="contained" component={NextLink} href={`/nights/${n.id}`} sx={{ minHeight: 44, px: 2.5 }}>
-          View night
+          {t("View night")}
         </Button>
       </Box>
     </Box>

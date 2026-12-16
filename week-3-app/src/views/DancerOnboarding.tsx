@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SignedInOnly } from "@/components/Guards";
@@ -13,6 +15,7 @@ const TOTAL = 3;
 const QUESTIONS = ["Which dances do you do?", "What's your level?", "Where do you dance?"];
 
 function DancerSteps({ account }: { account: Account }) {
+  const { t } = useLanguage();
   const { backend, refresh } = useAuth();
   const router = useRouter();
   const saved = account.dancer!;
@@ -75,13 +78,13 @@ function DancerSteps({ account }: { account: Account }) {
       onNext={next}
     >
       {step === 1 && (
-        <CheckboxChoices labelledBy={qid} options={DANCE_STYLES} value={styles} onChange={setStyles} hint="Pick any." errorId="styles-error" />
+        <CheckboxChoices labelledBy={qid} options={DANCE_STYLES} value={styles} onChange={setStyles} hint={t("Pick any.")} errorId="styles-error" />
       )}
       {step === 2 && (
-        <RadioChoices name="level" labelledBy={qid} options={DANCE_LEVELS} value={level} onChange={setLevel} hint="Pick one." errorId="level-error" />
+        <RadioChoices name="level" labelledBy={qid} options={DANCE_LEVELS} value={level} onChange={setLevel} hint={t("Pick one.")} errorId="level-error" />
       )}
       {step === 3 && (
-        <RadioChoices name="city" labelledBy={qid} options={CITIES} value={city} onChange={setCity} hint="Pick one." errorId="city-error" />
+        <RadioChoices name="city" labelledBy={qid} options={CITIES} value={city} onChange={setCity} hint={t("Pick one.")} errorId="city-error" />
       )}
     </StepLayout>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 // Organiser home: their own nights (upcoming, drafts, past) with the daily "It's on tonight" tap,
 // change or cancel with a note, edit, view as dancers, and delete.
 import { useCallback, useEffect, useState } from "react";
@@ -55,6 +57,7 @@ function Thumb({ n }: { n: OwnNight }) {
 }
 
 function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
+  const { t } = useLanguage();
   const toast = useToast();
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [dialog, setDialog] = useState<null | "status" | "delete">(null);
@@ -89,7 +92,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 0.75 }}>
             {!n.published ? (
               <Box component="span" sx={{ px: 1.25, py: 0.5, borderRadius: `${radius.full}px`, border: `1px dashed ${color.border.control}`, fontSize: "0.875rem", fontWeight: 600, color: color.text.secondary }}>
-                Draft · only you can see it
+                {t("Draft · only you can see it")}
               </Box>
             ) : (
               <StatusBadge night={n as unknown as Night} />
@@ -147,7 +150,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
               setDialog("delete");
             }}
           >
-            Delete…
+            {t("Delete…")}
           </MenuItem>
         </Menu>
       </Box>
@@ -171,11 +174,11 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
           )
         ) : null}
         <Button variant="outlined" component={NextLink} href={`/my-nights/${n.id}/edit`}>
-          Edit
+          {t("Edit")}
         </Button>
         {n.published ? (
           <Button variant="text" component={NextLink} href={`/nights/${n.id}`}>
-            View as dancers see it
+            {t("View as dancers see it")}
           </Button>
         ) : null}
       </Box>
@@ -206,7 +209,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
           <Button variant="outlined" onClick={() => setDialog(null)} disabled={busy}>
-            Back
+            {t("Back")}
           </Button>
           <Button
             variant="contained"
@@ -216,7 +219,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
               run(() => setNightStatus(n.id, kind, note.trim() || null), kind === "changed" ? "Saved. Dancers see “Changed”." : "Saved. Dancers see “Cancelled”.");
             }}
           >
-            {busy ? "Saving…" : "Tell dancers"}
+            {busy ? t("Saving…") : "Tell dancers"}
           </Button>
         </DialogActions>
       </Dialog>
@@ -224,7 +227,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
       {/* Delete */}
       <Dialog open={dialog === "delete"} onClose={() => !busy && setDialog(null)} fullWidth maxWidth="xs" aria-labelledby={`del-${n.id}`}>
         <DialogTitle id={`del-${n.id}`} component="h2" variant="h2">
-          Delete this night?
+          {t("Delete this night?")}
         </DialogTitle>
         <DialogContent>
           <Typography>
@@ -234,7 +237,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
           <Button variant="outlined" autoFocus onClick={() => setDialog(null)} disabled={busy}>
-            Keep it
+            {t("Keep it")}
           </Button>
           <Button variant="contained" color="error" disabled={busy} onClick={() => run(() => deleteNight(n.id), "Night deleted.")}>
             {busy ? "Deleting…" : "Delete night"}
@@ -246,6 +249,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
 }
 
 function Empty({ tab }: { tab: TabKey }) {
+  const { t } = useLanguage();
   const text = {
     upcoming: { title: "No nights posted yet", body: "Post your first night. Dancers can find it straight away." },
     drafts: { title: "No drafts", body: "Nights you save without publishing show here. Only you can see them." },
@@ -260,7 +264,7 @@ function Empty({ tab }: { tab: TabKey }) {
       <Typography sx={{ color: color.text.secondary, mb: tab === "past" ? 0 : 3, maxWidth: 420, mx: "auto" }}>{text.body}</Typography>
       {tab !== "past" ? (
         <Button variant="contained" startIcon={<Add />} component={NextLink} href="/my-nights/new">
-          Post a night
+          {t("Post a night")}
         </Button>
       ) : null}
     </Box>
@@ -268,6 +272,7 @@ function Empty({ tab }: { tab: TabKey }) {
 }
 
 export function OrganiserNights({ account }: { account: Account }) {
+  const { t } = useLanguage();
   const [nights, setNights] = useState<OwnNight[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<TabKey>("upcoming");
@@ -297,21 +302,21 @@ export function OrganiserNights({ account }: { account: Account }) {
       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: 2, mb: 3 }}>
         <Box>
           <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
-            Your nights
+            {t("Your nights")}
           </Typography>
           <Typography sx={{ color: color.text.secondary, maxWidth: 560 }}>
             Hi {account.organiser?.public_name ?? "there"}. Post your nights, and on the day tap &ldquo;Yes, it&rsquo;s on tonight&rdquo; so dancers know they can come.
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<Add />} component={NextLink} href="/my-nights/new" sx={{ flexShrink: 0 }}>
-          Post a night
+          {t("Post a night")}
         </Button>
       </Box>
 
       <Tabs
         value={tab}
         onChange={(_, v: TabKey) => setTab(v)}
-        aria-label="Your nights"
+        aria-label={t("Your nights")}
         variant="scrollable"
         scrollButtons={false}
         sx={{
@@ -329,7 +334,7 @@ export function OrganiserNights({ account }: { account: Account }) {
 
       <Box role="tabpanel" id="opanel" aria-labelledby={`otab-${tab}`}>
         {failed ? (
-          <Alert severity="error" role="alert" action={<Button color="inherit" onClick={load}>Try again</Button>}>
+          <Alert severity="error" role="alert" action={<Button color="inherit" onClick={load}>{t("Try again")}</Button>}>
             Couldn&rsquo;t load your nights. Check your connection and try again.
           </Alert>
         ) : !nights ? (

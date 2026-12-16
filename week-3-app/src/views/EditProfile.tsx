@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useRef, useState } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,19 +27,21 @@ function GroupTitle({ id, children }: { id: string; children: React.ReactNode })
 }
 
 function Actions({ saving }: { saving: boolean }) {
+  const { t } = useLanguage();
   return (
     <Box sx={{ mt: 4, display: "flex", gap: 1.5, flexWrap: "wrap" }}>
       <Button type="submit" variant="contained" disabled={saving}>
-        {saving ? "Saving…" : "Save changes"}
+        {saving ? t("Saving…") : t("Save changes")}
       </Button>
       <Button variant="outlined" component={NextLink} href="/my-nights" disabled={saving}>
-        Cancel
+        {t("Cancel")}
       </Button>
     </Box>
   );
 }
 
 function DancerEdit({ account }: { account: Account }) {
+  const { t } = useLanguage();
   const { backend, refresh } = useAuth();
   const router = useRouter();
   const d = account.dancer!;
@@ -64,15 +68,15 @@ function DancerEdit({ account }: { account: Account }) {
 
   return (
     <FormPage width={layout.stepMax}>
-      <PageTitle>Edit your dance preferences</PageTitle>
-      {failed && <FormAlert>Couldn&rsquo;t save. Try again.</FormAlert>}
+      <PageTitle>{t("Edit your dance preferences")}</PageTitle>
+      {failed && <FormAlert>{t("Couldn’t save. Try again.")}</FormAlert>}
       <Box component="form" noValidate onSubmit={onSubmit}>
-        <GroupTitle id="edit-styles">Which dances do you do?</GroupTitle>
-        <CheckboxChoices labelledBy="edit-styles" options={DANCE_STYLES} value={styles} onChange={setStyles} hint="Pick any." errorId="styles-error" />
-        <GroupTitle id="edit-level">What&rsquo;s your level?</GroupTitle>
-        <RadioChoices name="level" labelledBy="edit-level" options={DANCE_LEVELS} value={level} onChange={setLevel} hint="Pick one." errorId="level-error" />
-        <GroupTitle id="edit-city">Where do you dance?</GroupTitle>
-        <RadioChoices name="city" labelledBy="edit-city" options={CITIES} value={city} onChange={setCity} hint="Pick one." errorId="city-error" />
+        <GroupTitle id="edit-styles">{t("Which dances do you do?")}</GroupTitle>
+        <CheckboxChoices labelledBy="edit-styles" options={DANCE_STYLES} value={styles} onChange={setStyles} hint={t("Pick any.")} errorId="styles-error" />
+        <GroupTitle id="edit-level">{t("What’s your level?")}</GroupTitle>
+        <RadioChoices name="level" labelledBy="edit-level" options={DANCE_LEVELS} value={level} onChange={setLevel} hint={t("Pick one.")} errorId="level-error" />
+        <GroupTitle id="edit-city">{t("Where do you dance?")}</GroupTitle>
+        <RadioChoices name="city" labelledBy="edit-city" options={CITIES} value={city} onChange={setCity} hint={t("Pick one.")} errorId="city-error" />
         <Actions saving={saving} />
       </Box>
     </FormPage>
@@ -80,6 +84,7 @@ function DancerEdit({ account }: { account: Account }) {
 }
 
 function OrganiserEdit({ account }: { account: Account }) {
+  const { t } = useLanguage();
   const { backend, refresh } = useAuth();
   const router = useRouter();
   const o = account.organiser!;
@@ -123,12 +128,12 @@ function OrganiserEdit({ account }: { account: Account }) {
 
   return (
     <FormPage width={layout.stepMax}>
-      <PageTitle>Edit your organiser profile</PageTitle>
-      {failed && <FormAlert>Couldn&rsquo;t save. Try again.</FormAlert>}
+      <PageTitle>{t("Edit your organiser profile")}</PageTitle>
+      {failed && <FormAlert>{t("Couldn’t save. Try again.")}</FormAlert>}
       <Box component="form" noValidate onSubmit={onSubmit}>
-        <GroupTitle id="edit-name">What name do dancers know you by?</GroupTitle>
+        <GroupTitle id="edit-name">{t("What name do dancers know you by?")}</GroupTitle>
         <Typography id="edit-name-hint" sx={{ color: "text.secondary", mb: 2 }}>
-          Your name, your school or your night. Dancers will see this.
+          {t("Your name, your school or your night. Dancers will see this.")}
         </Typography>
         <TextField
           value={name}
@@ -141,13 +146,13 @@ function OrganiserEdit({ account }: { account: Account }) {
             formHelperText: { id: "edit-name-error" },
           }}
         />
-        <GroupTitle id="edit-roles">What do you do?</GroupTitle>
-        <CheckboxChoices labelledBy="edit-roles" options={ORGANISER_ROLES} value={roles} onChange={setRoles} hint="Pick any." error={errors.roles} errorId="roles-error" firstRef={rolesRef} />
-        <GroupTitle id="edit-city">Which city are your nights in?</GroupTitle>
-        <RadioChoices name="city" labelledBy="edit-city" options={CITIES} value={city} onChange={setCity} hint="Pick one." error={errors.city} errorId="city-error" firstRef={cityRef} />
-        <GroupTitle id="edit-link">Where do you post now?</GroupTitle>
+        <GroupTitle id="edit-roles">{t("What do you do?")}</GroupTitle>
+        <CheckboxChoices labelledBy="edit-roles" options={ORGANISER_ROLES} value={roles} onChange={setRoles} hint={t("Pick any.")} error={errors.roles} errorId="roles-error" firstRef={rolesRef} />
+        <GroupTitle id="edit-city">{t("Which city are your nights in?")}</GroupTitle>
+        <RadioChoices name="city" labelledBy="edit-city" options={CITIES} value={city} onChange={setCity} hint={t("Pick one.")} error={errors.city} errorId="city-error" firstRef={cityRef} />
+        <GroupTitle id="edit-link">{t("Where do you post now?")}</GroupTitle>
         <Typography id="edit-link-hint" sx={{ color: "text.secondary", mb: 2 }}>
-          Optional. Your Instagram, Facebook or website link.
+          {t("Optional. Your Instagram, Facebook or website link.")}
         </Typography>
         <TextField
           value={link}

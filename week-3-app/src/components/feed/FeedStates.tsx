@@ -1,3 +1,5 @@
+"use client";
+import { useLanguage } from "@/components/Language";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -10,10 +12,11 @@ export const CARD_GRID = { display: "grid", gap: 2, gridTemplateColumns: { xs: "
 
 /** Grey cards in the same layout as the real ones, so nothing jumps when nights arrive. */
 export function FeedSkeleton({ count = 4 }: { count?: number }) {
+  const { t } = useLanguage();
   return (
     <Box aria-busy="true" sx={CARD_GRID}>
       <span className="visually-hidden" role="status">
-        Loading nights…
+        {t("Loading nights…")}
       </span>
       {Array.from({ length: count }).map((_, i) => (
         <Box key={i} sx={{ p: 1.5, border: `1px solid ${color.border.hairline}`, borderRadius: `${radius.card}px` }}>
@@ -29,17 +32,18 @@ export function FeedSkeleton({ count = 4 }: { count?: number }) {
 }
 
 export function FeedError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useLanguage();
   return (
     <Alert
       severity="error"
       role="alert"
       action={
         <Button color="inherit" onClick={onRetry} sx={{ minHeight: 40 }}>
-          Try again
+          {t("Try again")}
         </Button>
       }
     >
-      Couldn&rsquo;t load nights. Check your connection and try again.
+      {t("Couldn’t load nights. Check your connection and try again.")}
     </Alert>
   );
 }

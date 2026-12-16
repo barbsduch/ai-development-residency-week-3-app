@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -18,6 +20,7 @@ const RESEND_WAIT_S = 60;
 
 /** "Send it again" with the 60-second wait (FR-4.2). */
 function ResendButton({ email, label }: { email: string; label: string }) {
+  const { t } = useLanguage();
   const { backend } = useAuth();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -43,17 +46,17 @@ function ResendButton({ email, label }: { email: string; label: string }) {
   return (
     <Box>
       <Box role="status" aria-live="polite" sx={{ minHeight: 24, mb: 1 }}>
-        {state === "sent" && <Typography sx={{ fontWeight: 600 }}>Link sent.</Typography>}
+        {state === "sent" && <Typography sx={{ fontWeight: 600 }}>{t("Link sent.")}</Typography>}
       </Box>
       {state === "error" && (
-        <FormAlert>Couldn&rsquo;t send the link. Check your connection and try again.</FormAlert>
+        <FormAlert>{t("Couldn’t send the link. Check your connection and try again.")}</FormAlert>
       )}
       <Button variant="outlined" onClick={send} disabled={state === "sending" || waiting} aria-describedby={waiting ? "resend-wait" : undefined}>
-        {state === "sending" ? "Sending…" : label}
+        {state === "sending" ? t("Sending…") : label}
       </Button>
       {waiting && (
         <Typography id="resend-wait" variant="body2" sx={{ color: "text.secondary", mt: 1 }}>
-          You can send it again in {secondsLeft} seconds.
+          {t("You can send it again in")} {secondsLeft} {t("seconds.")}
         </Typography>
       )}
     </Box>
@@ -62,29 +65,31 @@ function ResendButton({ email, label }: { email: string; label: string }) {
 
 // FR-4.1, FR-4.2
 export function CheckEmailView() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState<string | null>(null);
   useEffect(() => setEmail(getPendingEmail()), []);
   if (email === null) return null;
 
   return (
     <FormPage>
-      <PageTitle>Check your email</PageTitle>
+      <PageTitle>{t("Check your email")}</PageTitle>
       <Typography sx={{ mb: 3 }}>
         {email ? (
           <>
-            We sent a link to <strong>{email}</strong>. Open it to finish signing up.
+            {t("We sent a link to")} <strong>{email}</strong>{t(". Open it to finish signing up.")}
           </>
         ) : (
           "We sent you a link. Open it to finish signing up."
         )}
       </Typography>
-      {email && <ResendButton email={email} label="Send it again" />}
+      {email && <ResendButton email={email} label={t("Send it again")} />}
     </FormPage>
   );
 }
 
 /** Expired confirm link: asks for the email so we can send a new one (default to confirm). */
 function ExpiredConfirm() {
+  const { t } = useLanguage();
   const { backend } = useAuth();
   const [email, setEmail] = useState(getPendingEmail());
   const [error, setError] = useState<string | null>(null);
@@ -111,21 +116,21 @@ function ExpiredConfirm() {
   if (state === "sent")
     return (
       <FormPage>
-        <PageTitle>Check your email</PageTitle>
+        <PageTitle>{t("Check your email")}</PageTitle>
         <Typography role="status" sx={{ mb: 3 }}>
-          If <strong>{email.trim()}</strong> is waiting to be confirmed, we&rsquo;ve sent it a new link.
+          {t("If")} <strong>{email.trim()}</strong> {t("is waiting to be confirmed, we’ve sent it a new link.")}
         </Typography>
       </FormPage>
     );
 
   return (
     <FormPage>
-      <PageTitle>This link has expired</PageTitle>
-      <Typography sx={{ mb: 3 }}>Send a new one.</Typography>
-      {state === "failed" && <FormAlert>Couldn&rsquo;t send the link. Check your connection and try again.</FormAlert>}
+      <PageTitle>{t("This link has expired")}</PageTitle>
+      <Typography sx={{ mb: 3 }}>{t("Send a new one.")}</Typography>
+      {state === "failed" && <FormAlert>{t("Couldn’t send the link. Check your connection and try again.")}</FormAlert>}
       <Box component="form" noValidate onSubmit={onSubmit} sx={{ display: "grid", gap: 2.5 }}>
         <TextField
-          label="Email"
+          label={t("Email")}
           type="email"
           autoComplete="email"
           value={email}
@@ -135,7 +140,7 @@ function ExpiredConfirm() {
           helperText={error ?? "The email you signed up with."}
         />
         <Button type="submit" variant="contained" fullWidth disabled={state === "sending"}>
-          {state === "sending" ? "Sending…" : "Send a new link"}
+          {state === "sending" ? t("Sending…") : t("Send a new link")}
         </Button>
       </Box>
     </FormPage>
@@ -143,12 +148,13 @@ function ExpiredConfirm() {
 }
 
 function ExpiredReset() {
+  const { t } = useLanguage();
   return (
     <FormPage>
-      <PageTitle>This link has expired</PageTitle>
-      <Typography sx={{ mb: 3 }}>Ask for a new one.</Typography>
+      <PageTitle>{t("This link has expired")}</PageTitle>
+      <Typography sx={{ mb: 3 }}>{t("Ask for a new one.")}</Typography>
       <Button variant="contained" fullWidth component={NextLink} href="/forgot-password">
-        Get a new reset link
+        {t("Get a new reset link")}
       </Button>
     </FormPage>
   );
@@ -156,6 +162,7 @@ function ExpiredReset() {
 
 // FR-4.3, FR-4.4, FR-7 (the page every email link opens)
 export function ConfirmLinkView() {
+  const { t } = useLanguage();
   const { backend, refresh } = useAuth();
   const params = useSearchParams();
   const [state, setState] = useState<"working" | "expired" | "error">("working");
@@ -192,7 +199,7 @@ export function ConfirmLinkView() {
     return (
       <FormPage>
         <Alert severity="error" role="alert">
-          Couldn&rsquo;t open this link. Check your connection and reload the page.
+          {t("Couldn’t open this link. Check your connection and reload the page.")}
         </Alert>
       </FormPage>
     );
@@ -200,7 +207,7 @@ export function ConfirmLinkView() {
     <FormPage>
       <Box role="status" sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         <CircularProgress size={24} aria-hidden="true" />
-        <Typography>Opening your link…</Typography>
+        <Typography>{t("Opening your link…")}</Typography>
       </Box>
     </FormPage>
   );

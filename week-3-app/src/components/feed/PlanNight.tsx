@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useState } from "react";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
@@ -10,6 +12,7 @@ import { calendarFile } from "@/lib/nights/calendar";
 import type { Night } from "@/lib/nights/types";
 
 export function PlanNight({ night, available }: { night: Night; available: boolean }) {
+  const { t } = useLanguage();
   const toast = useToast();
   const [link, setLink] = useState("");
   const eventUrl = () => new URL(`/nights/${night.id}`, window.location.origin).href;
@@ -26,7 +29,7 @@ export function PlanNight({ night, available }: { night: Night; available: boole
     }
     try {
       await navigator.clipboard.writeText(url);
-      toast("Event link copied.");
+      toast(t("Event link copied."));
     } catch {
       setLink(url);
     }
@@ -45,9 +48,9 @@ export function PlanNight({ night, available }: { night: Night; available: boole
 
   return (
     <>
-      {available && <Button onClick={download} startIcon={<EventAvailable />}>Add to calendar</Button>}
-      <Button onClick={share} startIcon={<ShareOutlined />}>Share</Button>
-      {link && <TextField label="Copy event link" value={link} onFocus={e => e.target.select()} slotProps={{ htmlInput: { readOnly: true } }} />}
+      {available && <Button onClick={download} startIcon={<EventAvailable />}>{t("Add to calendar")}</Button>}
+      <Button onClick={share} startIcon={<ShareOutlined />}>{t("Share")}</Button>
+      {link && <TextField label={t("Copy event link")} value={link} onFocus={e => e.target.select()} slotProps={{ htmlInput: { readOnly: true } }} />}
     </>
   );
 }

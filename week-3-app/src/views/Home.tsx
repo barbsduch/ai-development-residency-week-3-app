@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 // "My nights". Dancers: Going and Saved tabs. Organisers: their own nights (posting comes later).
 // Preferences and organiser details live on the Profile page (/account).
 import { useCallback, useEffect, useState } from "react";
@@ -25,6 +27,7 @@ import { color, radius } from "@/theme/tokens";
 type TabKey = "going" | "saved";
 
 function Empty({ icon: Icon, title, body }: { icon: typeof FavoriteBorder; title: string; body: string }) {
+  const { t } = useLanguage();
   return (
     <Box sx={{ textAlign: "center", py: 6, px: 3, borderRadius: `${radius.card}px`, bgcolor: color.surface.soft }}>
       <Icon aria-hidden="true" sx={{ fontSize: 40, color: color.text.muted }} />
@@ -33,7 +36,7 @@ function Empty({ icon: Icon, title, body }: { icon: typeof FavoriteBorder; title
       </Typography>
       <Typography sx={{ color: color.text.secondary, mb: 3, maxWidth: 420, mx: "auto" }}>{body}</Typography>
       <Button variant="contained" component={NextLink} href="/">
-        Find nights
+        {t("Find nights")}
       </Button>
     </Box>
   );
@@ -52,6 +55,7 @@ function NightGrid({ nights, label }: { nights: Night[]; label: string }) {
 }
 
 function DancerNights() {
+  const { t } = useLanguage();
   const { isSaved, isGoing } = useNightActions();
   const [nights, setNights] = useState<Night[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -88,7 +92,7 @@ function DancerNights() {
       <Tabs
         value={tab}
         onChange={(_, v: TabKey) => setTab(v)}
-        aria-label="My nights"
+        aria-label={t("My nights")}
         sx={{
           mb: 3,
           borderBottom: `1px solid ${color.border.hairline}`,
@@ -97,8 +101,8 @@ function DancerNights() {
           "& .MuiTabs-indicator": { bgcolor: color.text.primary, height: 3 },
         }}
       >
-        <Tab value="going" id="tab-going" aria-controls="panel-going" label={nights ? `Going (${going.length})` : "Going"} />
-        <Tab value="saved" id="tab-saved" aria-controls="panel-saved" label={nights ? `Saved (${saved.length})` : "Saved"} />
+        <Tab value="going" id="tab-going" aria-controls="panel-going" label={nights ? `${t("Going")} (${going.length})` : t("Going")} />
+        <Tab value="saved" id="tab-saved" aria-controls="panel-saved" label={nights ? `${t("Saved")} (${saved.length})` : t("Saved")} />
       </Tabs>
 
       <Box role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
@@ -108,18 +112,18 @@ function DancerNights() {
           <FeedSkeleton count={3} />
         ) : tab === "going" ? (
           going.length ? (
-            <NightGrid nights={going} label="Nights you're going to" />
+            <NightGrid nights={going} label={t("Nights you're going to")} />
           ) : (
             <Empty
               icon={EventAvailable}
-              title="You're not going to any nights yet"
+              title={t("You're not going to any nights yet")}
               body="Open a night and tap “I'm going”. It will show here, so you can find it again."
             />
           )
         ) : saved.length ? (
-          <NightGrid nights={saved} label="Saved nights" />
+          <NightGrid nights={saved} label={t("Saved nights")} />
         ) : (
-          <Empty icon={FavoriteBorder} title="No saved nights yet" body="Tap the heart on any night to keep it here for later." />
+          <Empty icon={FavoriteBorder} title={t("No saved nights yet")} body="Tap the heart on any night to keep it here for later." />
         )}
       </Box>
     </>
@@ -127,6 +131,7 @@ function DancerNights() {
 }
 
 function MyNights({ account }: { account: Account }) {
+  const { t } = useLanguage();
   const dancer = account.profile.account_type === "dancer";
   if (!dancer)
     return (
@@ -137,10 +142,10 @@ function MyNights({ account }: { account: Account }) {
   return (
     <ContentPage>
       <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
-        My nights
+        {t("My nights")}
       </Typography>
       <Typography sx={{ color: color.text.secondary, mb: 3 }}>
-        Nights you&rsquo;re going to, and nights you saved for later.
+        {t("Nights you’re going to, and nights you saved for later.")}
       </Typography>
       <DancerNights />
     </ContentPage>

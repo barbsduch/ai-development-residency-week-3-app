@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -39,6 +41,7 @@ export function JoinDialog({
   night: Night | null;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down("sm"));
   const copy = COPY[reason];
@@ -56,9 +59,9 @@ export function JoinDialog({
     >
       <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", pr: 1, pt: 1 }}>
         <DialogTitle id="join-title" component="h2" variant="h2" sx={{ pr: 0, pt: 2 }}>
-          {copy.title}
+          {t(copy.title)}
         </DialogTitle>
-        <IconButton aria-label="Close" onClick={onClose} sx={{ width: 48, height: 48 }}>
+        <IconButton aria-label={t("Close")} onClick={onClose} sx={{ width: 48, height: 48 }}>
           <Close />
         </IconButton>
       </Box>
@@ -67,20 +70,20 @@ export function JoinDialog({
           <Typography sx={{ fontWeight: 600, mb: 1 }}>{night.name}</Typography>
         ) : null}
         <Typography id="join-body" sx={{ color: "text.secondary", mb: 3 }}>
-          {copy.body}
+          {t(copy.body)}
         </Typography>
         <Box sx={{ display: "grid", gap: 1.5 }}>
           <Button variant="contained" fullWidth component={NextLink} href="/signup/dancer" onClick={onClose}>
-            Join as a dancer
+            {t("Join as a dancer")}
           </Button>
           <Button variant="outlined" fullWidth component={NextLink} href="/signup/organiser" onClick={onClose}>
-            Join as an organiser
+            {t("Join as an organiser")}
           </Button>
         </Box>
         <Typography sx={{ mt: 3, textAlign: "center" }}>
-          Already have an account?{" "}
+          {t("Already have an account?")}{" "}
           <Link component={NextLink} href={`/login?next=${encodeURIComponent(back)}`} onClick={onClose}>
-            Log in
+            {t("Log in")}
           </Link>
         </Typography>
       </DialogContent>
