@@ -4,17 +4,22 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { usePathname } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import Snackbar from "@mui/material/Snackbar";
+import { useLanguage } from "./Language";
 import { takeFlash } from "@/lib/helpers";
 
-const ToastContext = createContext<(message: string) => void>(() => {});
+type Tone = "success" | "warning" | "error";
+const ToastContext = createContext<(message: string, tone?: Tone) => void>(() => {});
 
 /** Toasts: bottom centre, announced politely to screen readers. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = useState<string | null>(null);
+  const [tone, setTone] = useState<Tone>("success");
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   const pathname = usePathname();
 
-  const show = useCallback((m: string) => {
+  const show = useCallback((m: string, severity: Tone = "success") => {
+    setTone(severity);
     setMessage(m);
     setOpen(true);
   }, []);
@@ -37,12 +42,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         <Alert
           role="status"
           aria-live="polite"
-          severity="success"
+          severity={tone}
           variant="filled"
           onClose={() => setOpen(false)}
-          sx={{ bgcolor: "text.primary", color: "#fff", "& .MuiAlert-icon": { color: "#fff" } }}
+          sx={tone === "success" ? { bgcolor: "text.primary", color: "background.paper", "& .MuiAlert-icon": { color: "inherit" } } : undefined}
         >
-          {message}
+          {message && t(message)}
         </Alert>
       </Snackbar>
     </ToastContext.Provider>

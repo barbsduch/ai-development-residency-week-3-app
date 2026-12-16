@@ -40,8 +40,14 @@ export function landingPathFor(account: Account): string {
 
 /** Only allow same-site paths after log in. */
 export function safeNext(next: string | null): string | null {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
-  return next;
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return null;
+  if (next.trim() !== next || /[\r\n\t]/.test(next)) return null;
+  try {
+    const url = new URL(next, "https://local.invalid");
+    return url.origin === "https://local.invalid" && !url.pathname.startsWith("//") ? next : null;
+  } catch {
+    return null;
+  }
 }
 
 // ---------- One-time messages shown after a page change (toasts) ----------
@@ -110,4 +116,31 @@ export function setLeavingSession(on: boolean) {
 }
 export function isLeavingSession() {
   return leavingSession;
+}
+
+// Email confirmation can open another tab. Keep only a public event path,
+// never a credential or a pending attendance action.
+const RETURN_NIGHT = "dt-return-night";
+const nightPath = /^\/nights\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export function rememberNight(path: string | null) {
+  try {
+    if (path && nightPath.test(path)) {
+      localStorage.setItem(RETURN_NIGHT, JSON.stringify({ path, expires: Date.now() + 3600000 }));
+    } else {
+      localStorage.removeItem(RETURN_NIGHT);
+    }
+  } catch { /* Storage may be disabled. */ }
+}
+
+export function takeNight(): string | null {
+  try {
+    const raw = localStorage.getItem(RETURN_NIGHT);
+    localStorage.removeItem(RETURN_NIGHT);
+    if (!raw) return null;
+    const { path, expires } = JSON.parse(raw);
+    return typeof path === "string" && nightPath.test(path) && expires > Date.now() ? path : null;
+  } catch {
+    return null;
+  }
 }

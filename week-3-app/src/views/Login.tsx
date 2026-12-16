@@ -13,7 +13,7 @@ import Typography from "@mui/material/Typography";
 import { FormAlert, FormPage, PageTitle, PasswordField } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AuthError } from "@/lib/auth/types";
-import { emailError, landingPathFor, safeNext, track } from "@/lib/helpers";
+import { emailError, landingPathFor, rememberNight, safeNext, track } from "@/lib/helpers";
 
 type LoginProblem = "invalid" | "too_many" | "unconfirmed" | "network";
 
@@ -57,7 +57,9 @@ export function LoginView() {
       track("login_succeeded");
       await refresh();
       const onboarding = landingPathFor(account);
-      router.replace(onboarding !== "/" ? onboarding : safeNext(params.get("next")) ?? "/");
+      const destination = safeNext(params.get("next"));
+      rememberNight(onboarding === "/" ? null : destination);
+      router.replace(onboarding !== "/" ? onboarding : destination ?? "/");
     } catch (err) {
       track("login_failed");
       const code = err instanceof AuthError ? err.code : "network";
@@ -153,7 +155,7 @@ export function LoginView() {
 
       <Typography sx={{ mt: 4 }}>
         {t("New here?")}{" "}
-        <Link component={NextLink} href="/signup">
+        <Link component={NextLink} href="/signup" onClick={() => rememberNight(params.get("next"))}>
           {t("Join Dance Tonight")}
         </Link>
       </Typography>

@@ -52,8 +52,8 @@ export function ProfileSummary({ account }: { account: Account }) {
       <>
         <Rows
           rows={[
-            { term: t("Dances"), value: labelsFor(DANCE_STYLES, p.styles) || NOT_ADDED },
-            { term: t("Level"), value: labelFor(DANCE_LEVELS, p.level) ?? NOT_ADDED },
+            { term: t("Dances"), value: labelsFor(DANCE_STYLES.map(r => ({ ...r, label: t(r.label) })), p.styles) || NOT_ADDED },
+            { term: t("Level"), value: t(labelFor(DANCE_LEVELS, p.level) ?? NOT_ADDED) },
             { term: t("City"), value: labelFor(CITIES, p.city) ?? NOT_ADDED },
           ]}
         />
@@ -68,11 +68,11 @@ export function ProfileSummary({ account }: { account: Account }) {
     <>
       <Rows
         rows={[
-          { term: "Public name", value: o.public_name || NOT_ADDED },
-          { term: "What you do", value: labelsFor(ORGANISER_ROLES, o.roles) || NOT_ADDED },
+          { term: t("Public name"), value: o.public_name || NOT_ADDED },
+          { term: t("What you do"), value: labelsFor(ORGANISER_ROLES.map(r => ({ ...r, label: t(r.label) })), o.roles) || NOT_ADDED },
           { term: t("City"), value: labelFor(CITIES, o.city) ?? NOT_ADDED },
           {
-            term: "Link",
+            term: t("Link"),
             value: o.public_link ? (
               <Link href={linkHref(o.public_link)} target="_blank" rel="noopener noreferrer" sx={{ overflowWrap: "anywhere" }}>
                 {linkLabel(o.public_link)}

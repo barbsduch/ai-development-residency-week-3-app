@@ -27,7 +27,8 @@ function mapError(error: SbAuthError | { message?: string; code?: string; status
   if (code === "invalid_credentials") return new AuthError("invalid_credentials");
   if (code === "weak_password") return new AuthError("weak_password");
   if (code === "user_already_exists" || code === "email_exists") return new AuthError("email_taken");
-  if (code === "email_address_invalid" || code === "email_address_not_authorized") return new AuthError("email_invalid");
+  if (code === "email_address_not_authorized" || /email address not authorized/i.test(error.message ?? "")) return new AuthError("email_delivery");
+  if (code === "email_address_invalid") return new AuthError("email_invalid");
   if (code === "otp_expired" || code === "flow_state_expired" || code === "flow_state_not_found") {
     return new AuthError("link_expired");
   }

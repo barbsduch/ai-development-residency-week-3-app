@@ -1,0 +1,43 @@
+import { getSupabase } from "@/lib/supabase/client";
+
+export type Kind = "saved" | "going";
+export type Plan = { night_id: string; kind: Kind };
+const kinds: Kind[] = ["saved", "going"];
+
+export async function writePlan(user_id: string, plan: Plan, add: boolean) {
+  const table = getSupabase().from("night_plans");
+  const row = { user_id, ...plan };
+  const { error } = add ? await table.insert(row) : await table.delete().match(row);
+  if (error && !(add && error.code === "23505")) throw error;
+}
+
+// Import the previous browser-only lists once. Only remove a key after all
+// eligible plans have been saved. A retry after a partial import is idempotent.
+async function importLegacy(user: string, email: string) {
+  for (const kind of kinds) {
+    const key = `dt-${kind}-${email}`;
+    let ids: unknown;
+    try { ids = JSON.parse(localStorage.getItem(key) ?? "null"); } catch { continue; }
+    if (!Array.isArray(ids)) continue;
+    const valid = [...new Set(ids.filter(id => typeof id === "string" && /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)))];
+    for (let i = 0; i < valid.length; i += 50) {
+      const { data, error } = await getSupabase().from("night_feed").select("id,status")
+        .in("id", valid.slice(i, i + 50)).gt("ends_at", new Date().toISOString());
+      if (error) throw error;
+      for (const night of data) {
+        if (kind === "going" && night.status === "cancelled") continue;
+        await writePlan(user, { night_id: night.id, kind }, true);
+      }
+    }
+    try { localStorage.removeItem(key); } catch { /* Repeated imports are safe. */ }
+  }
+}
+
+export async function readPlans(user: string, email: string): Promise<Plan[]> {
+  await importLegacy(user, email);
+  const { data, error } = await getSupabase().from("night_plans")
+    .select("night_id,kind,nights!inner(ends_at,published)")
+    .eq("user_id", user).eq("nights.published", true).gt("nights.ends_at", new Date().toISOString());
+  if (error) throw error;
+  return data.map(({ night_id, kind }) => ({ night_id, kind }));
+}

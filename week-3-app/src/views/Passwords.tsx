@@ -71,10 +71,10 @@ export function ForgotPasswordView() {
           inputRef={inputRef}
           onChange={(e) => setEmail(e.target.value)}
           error={!!error}
-          helperText={error}
+          helperText={error && t(error)}
         />
         <Button type="submit" variant="contained" fullWidth disabled={state === "sending"}>
-          {state === "sending" ? t("Sending…") : "Send reset link"}
+          {state === "sending" ? t("Sending…") : t("Send reset link")}
         </Button>
       </Box>
     </FormPage>
@@ -134,10 +134,10 @@ export function ResetPasswordView() {
           onChange={(e) => setPassword(e.target.value)}
           onBlur={() => password && setError(passwordError(password))}
           error={!!error}
-          helperText={error ?? "At least 8 characters."}
+          helperText={t(error ?? "At least 8 characters.")}
         />
         <Button type="submit" variant="contained" fullWidth disabled={state === "saving"}>
-          {state === "saving" ? t("Saving…") : "Save new password"}
+          {state === "saving" ? t("Saving…") : t("Save new password")}
         </Button>
       </Box>
     </FormPage>

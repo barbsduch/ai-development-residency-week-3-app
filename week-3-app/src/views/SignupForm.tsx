@@ -25,7 +25,7 @@ const TICK = "Tick this box to continue.";
 
 // FR-3
 export function SignupFormView({ type }: { type: AccountType }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { backend } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -33,7 +33,7 @@ export function SignupFormView({ type }: { type: AccountType }) {
   const [adult, setAdult] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [formError, setFormError] = useState<"email_taken" | "network" | null>(null);
+  const [formError, setFormError] = useState<"email_taken" | "email_delivery" | "too_many_requests" | "network" | null>(null);
   const [busy, setBusy] = useState(false);
   const refs = {
     email: useRef<HTMLInputElement>(null),
@@ -89,7 +89,7 @@ export function SignupFormView({ type }: { type: AccountType }) {
         return;
       }
       setPassword("");
-      setFormError(err instanceof AuthError && err.code === "email_taken" ? "email_taken" : "network");
+      setFormError(err instanceof AuthError && ["email_taken", "email_delivery", "too_many_requests"].includes(err.code) ? err.code as "email_taken" | "email_delivery" | "too_many_requests" : "network");
       setBusy(false);
       setTimeout(() => alertRef.current?.focus(), 0);
     }
@@ -114,6 +114,12 @@ export function SignupFormView({ type }: { type: AccountType }) {
           </Link>
           .
         </FormAlert>
+      )}
+      {formError === "email_delivery" && (
+        <FormAlert ref={alertRef}>{locale === "es" ? "No podemos enviar correos de confirmación a esta dirección por ahora. Puedes seguir explorando sin una cuenta." : "We can’t deliver a confirmation email to this address right now. You can still browse without an account."} <Link component={NextLink} href="/">{t("Find nights")}</Link></FormAlert>
+      )}
+      {formError === "too_many_requests" && (
+        <FormAlert ref={alertRef}>{locale === "es" ? "Espera unos minutos antes de volver a intentarlo." : "Please wait a few minutes before trying again."}</FormAlert>
       )}
       {formError === "network" && (
         <FormAlert ref={alertRef}>{t("Couldn’t create your account. Check your connection and try again.")}</FormAlert>

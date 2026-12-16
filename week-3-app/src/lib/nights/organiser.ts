@@ -77,12 +77,12 @@ export async function createNight(input: NightInput, publish: boolean): Promise<
 }
 
 export async function updateNight(nightId: string, patch: Partial<NightInput> & Partial<Pick<OwnNight, "published" | "status" | "status_note" | "confirmed_at">>) {
-  const { error } = await getSupabase().from("nights").update(patch).eq("id", nightId);
+  const { error } = await getSupabase().from("nights").update(patch).eq("id", nightId).select("id").single();
   if (error) fail(error);
 }
 
 export async function deleteNight(nightId: string) {
-  const { error } = await getSupabase().from("nights").delete().eq("id", nightId);
+  const { error } = await getSupabase().from("nights").delete().eq("id", nightId).select("id").single();
   if (error) fail(error);
 }
 

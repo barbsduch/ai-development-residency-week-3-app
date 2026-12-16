@@ -16,7 +16,7 @@ export type DanceStyle =
 export type DanceLevel = "new_to_it" | "beginner" | "improver" | "intermediate" | "advanced";
 export type OrganiserRole = "host" | "teacher" | "dj" | "promoter";
 
-export const PRIVACY_VERSION = "2026-12-v1";
+export const PRIVACY_VERSION = "2026-12-v2";
 
 export interface Profile {
   id: string;
@@ -51,6 +51,7 @@ export type AuthErrorCode =
   | "email_taken"
   /** Supabase won't send to this address (made-up, or outside the team on the free email sender). */
   | "email_invalid"
+  | "email_delivery"
   | "invalid_credentials"
   | "email_not_confirmed"
   | "too_many_requests"

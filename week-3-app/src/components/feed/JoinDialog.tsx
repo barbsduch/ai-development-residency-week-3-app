@@ -14,6 +14,7 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import Close from "@mui/icons-material/Close";
+import { rememberNight } from "@/lib/helpers";
 import type { Night } from "@/lib/nights/types";
 
 export type JoinReason = "save" | "going";
@@ -45,6 +46,10 @@ export function JoinDialog({
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down("sm"));
   const copy = COPY[reason];
+  function join() {
+    rememberNight(back);
+    onClose();
+  }
   const back = night ? `/nights/${night.id}` : "/";
 
   return (
@@ -73,10 +78,10 @@ export function JoinDialog({
           {t(copy.body)}
         </Typography>
         <Box sx={{ display: "grid", gap: 1.5 }}>
-          <Button variant="contained" fullWidth component={NextLink} href="/signup/dancer" onClick={onClose}>
+          <Button variant="contained" fullWidth component={NextLink} href="/signup/dancer" onClick={join}>
             {t("Join as a dancer")}
           </Button>
-          <Button variant="outlined" fullWidth component={NextLink} href="/signup/organiser" onClick={onClose}>
+          <Button variant="outlined" fullWidth component={NextLink} href="/signup/organiser" onClick={join}>
             {t("Join as an organiser")}
           </Button>
         </Box>

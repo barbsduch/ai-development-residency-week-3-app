@@ -10,13 +10,14 @@ import { color } from "@/theme/tokens";
 
 /** Round heart button that sits on a night's photo. 48 px tap target. */
 export function SaveButton({ night }: { night: Night }) {
-  const { isSaved, toggleSave } = useNightActions();
+  const { isSaved, toggleSave, pending } = useNightActions();
   const { t } = useLanguage();
   const saved = isSaved(night.id);
   return (
     <IconButton
       aria-label={`${t("Save")} ${night.name}`}
       aria-pressed={saved}
+      disabled={pending(night.id)}
       onClick={() => toggleSave(night)}
       sx={{
         width: 48,

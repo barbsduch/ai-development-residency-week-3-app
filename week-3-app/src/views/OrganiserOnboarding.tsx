@@ -10,7 +10,7 @@ import { SignedInOnly } from "@/components/Guards";
 import { CheckboxChoices, RadioChoices, StepLayout } from "@/components/Onboarding";
 import { useAuth } from "@/lib/auth/AuthContext";
 import type { Account, City, OrganiserRole } from "@/lib/auth/types";
-import { linkError, track } from "@/lib/helpers";
+import { linkError, takeNight, track } from "@/lib/helpers";
 import { CITIES, ORGANISER_ROLES } from "@/lib/options";
 import { FinishedGuard } from "./DancerOnboarding";
 
@@ -67,7 +67,7 @@ function OrganiserSteps({ account }: { account: Account }) {
       if (done) {
         track("onboarding_completed", { type: "organiser" });
         await refresh();
-        router.replace("/");
+        router.replace(takeNight() ?? "/");
         return;
       }
       setStep(step + 1);

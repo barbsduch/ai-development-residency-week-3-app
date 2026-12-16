@@ -103,8 +103,9 @@ export function statusInfo(n: Night, now = new Date()): StatusInfo {
 }
 
 function matchesWhen(n: Night, when: When, now: Date): boolean {
-  const diff = daysFromToday(n.starts_at, now);
-  if (diff < 0) return false;
+  if (Date.parse(n.ends_at) <= now.getTime()) return false;
+  // A social that started yesterday can still be running after midnight.
+  const diff = Math.max(0, daysFromToday(n.starts_at, now));
   switch (when) {
     case "any":
       return true;

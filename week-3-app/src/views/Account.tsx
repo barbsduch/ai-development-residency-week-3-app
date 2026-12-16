@@ -12,7 +12,7 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
-import Divider from "@mui/material/Divider";
+
 import Typography from "@mui/material/Typography";
 import { SignedInOnly } from "@/components/Guards";
 import { ContentPage, PageTitle } from "@/components/ui";
@@ -22,9 +22,10 @@ import type { Account } from "@/lib/auth/types";
 import { setFlash, setLeavingSession, track } from "@/lib/helpers";
 
 function Section({ title, children, first = false }: { title: string; children: React.ReactNode; first?: boolean }) {
+  const heading = title.replace(/\s+/g, "-");
   return (
-    <Box component="section" aria-labelledby={`sec-${title}`} sx={{ pt: first ? 0 : 3, pb: 3 }}>
-      <Typography variant="h2" id={`sec-${title}`} sx={{ mb: 1.5 }}>
+    <Box component="section" aria-labelledby={`sec-${heading}`} sx={{ my: 2, p: { xs: 2.5, sm: 3.5 }, bgcolor: "background.paper", borderRadius: "20px", border: 1, borderColor: first ? "primary.main" : "divider" }}>
+      <Typography variant="h2" id={`sec-${heading}`} sx={{ mb: 1.5 }}>
         {title}
       </Typography>
       {children}
@@ -33,7 +34,8 @@ function Section({ title, children, first = false }: { title: string; children: 
 }
 
 function AccountDetails({ account }: { account: Account }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const es = locale === "es";
   const { backend, refresh } = useAuth();
   const router = useRouter();
   const isDancer = account.profile.account_type === "dancer";
@@ -85,10 +87,9 @@ function AccountDetails({ account }: { account: Account }) {
     <ContentPage width={640}>
       <PageTitle>{t("Profile")}</PageTitle>
 
-      <Section first title={isDancer ? "Your dance preferences" : "Your organiser profile"}>
+      <Section first title={isDancer ? t("Your dance preferences") : t("Your organiser profile")}>
         <ProfileSummary account={account} />
       </Section>
-      <Divider />
 
       <Section title={t("Your details")}>
         <Box component="dl" sx={{ m: 0, display: "grid", gap: 2 }}>
@@ -105,24 +106,23 @@ function AccountDetails({ account }: { account: Account }) {
               {t("Account type")}
             </Typography>
             <Typography component="dd" sx={{ m: 0 }}>
-              {isDancer ? "Dancer" : "Organiser"}
+              {isDancer ? t("Dancer") : t("Organiser")}
             </Typography>
           </Box>
         </Box>
         <Typography variant="body2" sx={{ color: "text.secondary", mt: 2 }}>
-          Need a different account type? Delete this account, then join again with the right one.
+          {es ? "El tipo de cuenta se elige al registrarse y no se puede cambiar." : "Your account type is set at signup and can’t be changed."}
         </Typography>
       </Section>
-      <Divider />
 
       <Section title={t("Password")}>
         <Button variant="outlined" onClick={changePassword} disabled={reset === "sending"}>
-          {reset === "sending" ? t("Sending…") : "Change password"}
+          {reset === "sending" ? t("Sending…") : t("Change password")}
         </Button>
         <Box role="status" aria-live="polite">
           {reset === "sent" && (
             <Typography sx={{ mt: 2 }}>
-              We&rsquo;ve sent a link to <strong>{account.email}</strong>. Open it to set a new password.
+              {t("We sent a link to")} <strong>{account.email}</strong>. {es ? "Ábrelo para cambiar tu contraseña." : "Open it to set a new password."}
             </Typography>
           )}
         </Box>
@@ -132,7 +132,6 @@ function AccountDetails({ account }: { account: Account }) {
           </Alert>
         )}
       </Section>
-      <Divider />
 
 
       <Section title={t("Log out")}>
@@ -140,11 +139,10 @@ function AccountDetails({ account }: { account: Account }) {
           {t("Log out")}
         </Button>
       </Section>
-      <Divider />
 
       <Section title={t("Delete account")}>
-        <Typography sx={{ mb: 2 }}>This deletes your account and everything you&rsquo;ve told us.</Typography>
-        <Button variant="contained" color="error" onClick={() => setDialogOpen(true)}>
+        <Typography sx={{ mb: 2 }}>{es ? "Se eliminarán tu perfil, tus planes y tus eventos." : "This removes your profile, plans and event listings."}</Typography>
+        <Button variant="outlined" color="error" onClick={() => setDialogOpen(true)}>
           {t("Delete account")}
         </Button>
       </Section>
@@ -160,11 +158,11 @@ function AccountDetails({ account }: { account: Account }) {
         </DialogTitle>
         <DialogContent>
           <DialogContentText id="delete-body" sx={{ color: "text.primary" }}>
-            Your account and everything you&rsquo;ve told us will be deleted. You can&rsquo;t undo this.
+            {es ? "Se eliminarán tu cuenta, tus planes y tus eventos. No podrás recuperarlos." : "Your account, plans and listings will be deleted. You can’t undo this."}
           </DialogContentText>
           {deleteFailed && (
             <Alert severity="error" role="alert" sx={{ mt: 2 }}>
-              Couldn&rsquo;t delete your account. Check your connection and try again.
+              {es ? "No se ha podido eliminar la cuenta. Comprueba la conexión y vuelve a intentarlo." : "Couldn’t delete your account. Check your connection and try again."}
             </Alert>
           )}
         </DialogContent>
@@ -173,7 +171,7 @@ function AccountDetails({ account }: { account: Account }) {
             {t("Cancel")}
           </Button>
           <Button variant="contained" color="error" onClick={deleteAccount} disabled={deleting}>
-            {deleting ? "Deleting…" : t("Delete account")}
+            {deleting ? t("Deleting…") : t("Delete account")}
           </Button>
         </DialogActions>
       </Dialog>

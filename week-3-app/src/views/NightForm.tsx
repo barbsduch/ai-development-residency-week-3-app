@@ -133,7 +133,7 @@ function validate(d: Draft): Errors {
   if (d.styles.length === 0) e.styles = "Pick at least one dance.";
   if (!d.free) {
     const p = Number(d.price);
-    if (!d.price || Number.isNaN(p) || p < 0) e.price = "Enter the price in pounds, for example 6 or 6.50. Or tick “Free entry”.";
+    if (!d.price || !Number.isFinite(p) || !/^\d+(?:\.\d{1,2})?$/.test(d.price) || p <= 0) e.price = "Enter the price in pounds, for example 6 or 6.50. Or tick “Free entry”.";
   }
   if (d.source_url && !/^https?:\/\/\S+\.\S+/.test(d.source_url.trim())) e.source_url = "Enter a full link starting with https://";
   return e;
@@ -252,7 +252,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
     }
   }
 
-  const err = (k: keyof Errors) => ({ error: !!errors[k], helperText: errors[k] });
+  const err = (k: keyof Errors) => ({ error: !!errors[k], helperText: errors[k] && t(errors[k]) });
 
   return (
     <ContentPage width={760}>
@@ -260,24 +260,24 @@ function Form({ existing }: { existing: OwnNight | null }) {
         {t("Your nights")}
       </Button>
       <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
-        {existing ? "Edit night" : t("Post a night")}
+        {existing ? t("Edit night") : t("Post a night")}
       </Typography>
       <Typography sx={{ color: color.text.secondary }}>
         {existing
           ? published
-            ? "This night is live. Changes show to dancers as soon as you save."
-            : "This night is a draft. Only you can see it until you publish."
-          : "Fill in what dancers need to decide. You can save a draft and publish later."}
+            ? t("This night is live. Changes show to dancers as soon as you save.")
+            : t("This night is a draft. Only you can see it until you publish.")
+          : t("Fill in what dancers need to decide. You can save a draft and publish later.")}
       </Typography>
 
       {formError ? (
         <Box sx={{ mt: 3 }}>
-          <FormAlert ref={alertRef}>{formError}</FormAlert>
+          <FormAlert ref={alertRef}>{t(formError)}</FormAlert>
         </Box>
       ) : null}
 
       <Box component="form" noValidate onSubmit={(e) => e.preventDefault()}>
-        <Section title={t("Photo")} hint="A photo of the night or the venue. Dancers judge the vibe from it.">
+        <Section title={t("Photo")}>
           <Box
             sx={{
               position: "relative",
@@ -294,20 +294,20 @@ function Form({ existing }: { existing: OwnNight | null }) {
           >
             {d.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={d.image_url} alt="Your night's photo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <img src={d.image_url} alt={t("Your night's photo")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : uploading ? (
-              <CircularProgress aria-label="Uploading photo" />
+              <CircularProgress aria-label={t("Uploading photo")} />
             ) : (
               <Box sx={{ textAlign: "center", color: color.text.muted, p: 2 }}>
                 <AddPhotoAlternate sx={{ fontSize: 40 }} aria-hidden="true" />
-                <Typography variant="body2">No photo yet. Nights without one show a plain placeholder.</Typography>
+                <Typography variant="body2">{t("Add a flyer or a photo of the venue.")}</Typography>
               </Box>
             )}
           </Box>
           <input ref={fileRef} id="f-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => pickPhoto(e.target.files?.[0])} />
           <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
             <Button variant="outlined" startIcon={<AddPhotoAlternate />} onClick={() => fileRef.current?.click()} disabled={uploading}>
-              {d.image_url ? "Change photo" : "Add a photo"}
+              {d.image_url ? t("Change photo") : t("Add a photo")}
             </Button>
             {d.image_url ? (
               <Button variant="text" startIcon={<DeleteOutline />} onClick={() => set("image_url", null)}>
@@ -316,16 +316,16 @@ function Form({ existing }: { existing: OwnNight | null }) {
             ) : null}
           </Box>
           <Typography variant="body2" sx={{ color: color.text.muted, mt: -1 }}>
-            JPG, PNG or WebP, up to 5 MB.
+            {t("JPG, PNG or WebP, up to 5 MB.")}
           </Typography>
           {photoError ? (
             <Alert severity="error" role="alert">
-              {photoError}
+              {t(photoError)}
             </Alert>
           ) : null}
         </Section>
 
-        <Section title={t("Your post")} hint="Link to where you already posted this night, for example on Instagram or Facebook.">
+        <Section title={t("Your post")} hint={t("Link to where you already posted this night, for example on Instagram or Facebook.")}>
           <TextField
             id="f-source_url"
             label={t("Link to your post (optional)")}
@@ -335,9 +335,6 @@ function Form({ existing }: { existing: OwnNight | null }) {
             inputMode="url"
             {...err("source_url")}
           />
-          <Alert severity="info" variant="outlined">
-            Filling in the details from your link is coming soon. For now, add them below.
-          </Alert>
         </Section>
 
         <Section title={t("The basics")}>
@@ -354,7 +351,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
               onChange={(e) => set("end", e.target.value)}
               slotProps={{ inputLabel: { shrink: true } }}
               {...err("end")}
-              helperText={errors.end ?? (d.end && d.start && d.end <= d.start ? "Ends the next morning." : " ")}
+              helperText={errors.end ? t(errors.end) : (d.end && d.start && d.end <= d.start ? t("Ends the next morning.") : " ")}
             />
           </Box>
         </Section>
@@ -365,7 +362,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
           <TextField id="f-city" select label={t("City")} required value={d.city} onChange={(e) => set("city", e.target.value as City)} {...err("city")}>
             {CITIES.map((c) => (
               <MenuItem key={c.value} value={c.value}>
-                {c.label}
+                {t(c.label)}
               </MenuItem>
             ))}
           </TextField>
@@ -377,16 +374,16 @@ function Form({ existing }: { existing: OwnNight | null }) {
               onClick={locate}
               disabled={finding === "busy"}
             >
-              {d.latitude === null ? "Find on the map" : "Find again"}
+              {d.latitude === null ? t("Find on the map") : t("Find again")}
             </Button>
             {errors.pin ? (
               <Typography role="alert" variant="body2" sx={{ color: color.feedback.error, mt: 1 }}>
-                {errors.pin}
+                {t(errors.pin)}
               </Typography>
             ) : null}
             {finding === "notfound" ? (
               <Typography role="status" variant="body2" sx={{ mt: 1 }}>
-                Couldn&rsquo;t find that address. Drag the pin to the venue, or tap the map.
+                {t("Couldn’t find that address. Drag the pin to the venue, or tap the map.")}
               </Typography>
             ) : null}
           </Box>
@@ -396,7 +393,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
                 <PinPicker latitude={d.latitude} longitude={d.longitude} onMove={(lat, lng) => setD((x) => ({ ...x, latitude: lat, longitude: lng }))} />
               </Box>
               <Typography variant="body2" sx={{ color: color.text.muted, mt: 1 }}>
-                Not quite right? Drag the pin, or tap the map where the venue is.
+                {t("Not quite right? Drag the pin, or tap the map where the venue is.")}
               </Typography>
             </Box>
           ) : null}
@@ -425,7 +422,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
             </Box>
             {errors.styles ? (
               <Typography role="alert" variant="body2" sx={{ color: color.feedback.error, mt: 1 }}>
-                {errors.styles}
+                {t(errors.styles)}
               </Typography>
             ) : null}
           </Box>
@@ -433,20 +430,20 @@ function Form({ existing }: { existing: OwnNight | null }) {
             <MenuItem value="">{t("Not listed (all levels)")}</MenuItem>
             {DANCE_LEVELS.map((l) => (
               <MenuItem key={l.value} value={l.value}>
-                {l.label}
+                {t(l.label)}
               </MenuItem>
             ))}
           </TextField>
-          <TextField label={t("Class before (optional)")} placeholder="Beginner class 8pm" value={d.class_before} onChange={(e) => set("class_before", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+          <TextField label={t("Class before (optional)")} placeholder={t("Beginner class 8pm")} value={d.class_before} onChange={(e) => set("class_before", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
           <TextField
             label={t("What it's like (optional)")}
-            placeholder="Friendly social, mostly Cuban salsa, new dancers welcome, no partner needed."
+            placeholder={t("Friendly social, mostly Cuban salsa, new dancers welcome, no partner needed.")}
             multiline
             minRows={3}
             value={d.description}
             onChange={(e) => set("description", e.target.value)}
             slotProps={{ htmlInput: { maxLength: 1000 } }}
-            helperText={`${d.description.length} of 1000 characters`}
+            helperText={`${d.description.length} / 1000`}
           />
         </Section>
 
@@ -458,12 +455,12 @@ function Form({ existing }: { existing: OwnNight | null }) {
               label={t("Price (£)")}
               inputMode="decimal"
               value={d.price}
-              onChange={(e) => set("price", e.target.value.replace(/[^0-9.]/g, ""))}
+              onChange={(e) => set("price", e.target.value.replace(",", ".").replace(/[^0-9.]/g, ""))}
               sx={{ maxWidth: 220 }}
               {...err("price")}
             />
           ) : null}
-          <TextField label={t("Price note (optional)")} placeholder="£4 before 9:30pm" value={d.price_note} onChange={(e) => set("price_note", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+          <TextField label={t("Price note (optional)")} placeholder={t("£4 before 9:30pm")} value={d.price_note} onChange={(e) => set("price_note", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
         </Section>
 
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, justifyContent: "flex-end", pt: 3 }}>
@@ -473,7 +470,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
             </Button>
           ) : (
             <Button variant="outlined" onClick={() => save(false)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-              {saving === "draft" ? t("Saving…") : "Unpublish (back to draft)"}
+              {saving === "draft" ? t("Saving…") : t("Unpublish (back to draft)")}
             </Button>
           )}
           <Button variant="contained" onClick={() => save(true)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
@@ -504,7 +501,7 @@ function EditLoader({ id }: { id: string }) {
     return (
       <ContentPage width={760}>
         <Alert severity={night === "error" ? "error" : "info"} role="alert">
-          {night === "error" ? "Couldn't load this night. Check your connection and try again." : "We can't find this night. It may have been deleted."}
+          {night === "error" ? t("Couldn't load this night. Check your connection and try again.") : t("We can't find this night. It may have been deleted.")}
         </Alert>
         <Button variant="outlined" component={NextLink} href="/my-nights" sx={{ mt: 2 }}>
           {t("Back to your nights")}

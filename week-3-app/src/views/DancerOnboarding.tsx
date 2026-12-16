@@ -8,7 +8,7 @@ import { SignedInOnly } from "@/components/Guards";
 import { CheckboxChoices, RadioChoices, StepLayout } from "@/components/Onboarding";
 import { useAuth } from "@/lib/auth/AuthContext";
 import type { Account, City, DanceLevel, DanceStyle } from "@/lib/auth/types";
-import { track } from "@/lib/helpers";
+import { takeNight, track } from "@/lib/helpers";
 import { CITIES, DANCE_LEVELS, DANCE_STYLES } from "@/lib/options";
 
 const TOTAL = 3;
@@ -40,7 +40,7 @@ function DancerSteps({ account }: { account: Account }) {
       if (done) {
         track("onboarding_completed", { type: "dancer" });
         await refresh();
-        router.replace("/");
+        router.replace(takeNight() ?? "/");
         return;
       }
       setStep(step + 1);
@@ -57,7 +57,7 @@ function DancerSteps({ account }: { account: Account }) {
       await backend.setOnboarding("skipped", account.profile.onboarding_step);
       track("onboarding_skipped", { type: "dancer", step });
       await refresh();
-      router.replace("/");
+      router.replace(takeNight() ?? "/");
     } catch {
       setSaveError(true);
       setSaving(false);

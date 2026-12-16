@@ -8,19 +8,14 @@ import { spanish } from "@/lib/spanish";
 type Locale = "en" | "es";
 const Context = createContext<{ locale: Locale; change: (next: Locale) => void }>({ locale: "en", change: () => {} });
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocale] = useState<Locale>("en");
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("dt-language") === "es") setLocale("es");
-    } catch { /* Storage is optional. */ }
-  }, []);
+export function LanguageProvider({ children, initial }: { children: React.ReactNode; initial: Locale }) {
+  const [locale, setLocale] = useState<Locale>(initial);
   useEffect(() => {
     document.documentElement.lang = locale === "es" ? "es" : "en-GB";
   }, [locale]);
   function change(next: Locale) {
     setLocale(next);
-    try { localStorage.setItem("dt-language", next); } catch { /* Keep the in-memory choice. */ }
+    document.cookie = `dt-language=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
   }
   return <Context.Provider value={{ locale, change }}>{children}</Context.Provider>;
 }

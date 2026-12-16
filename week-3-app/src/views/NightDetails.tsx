@@ -19,6 +19,7 @@ import Favorite from "@mui/icons-material/Favorite";
 import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
 import { directionsUrl, levelLabel, priceLabel, stylesLabel, whenLabel } from "@/lib/nights/format";
 import { useNightActions } from "@/lib/nights/NightActions";
+import { getSupabase } from "@/lib/supabase/client";
 import { getNight } from "@/lib/nights/repository";
 import type { Night } from "@/lib/nights/types";
 import { PlanNight } from "@/components/feed/PlanNight";
@@ -54,7 +55,19 @@ function BackLink() {
 export function NightDetailsView({ id }: { id: string }) {
   const { t, locale } = useLanguage();
   const [load, setLoad] = useState<Load>({ state: "loading" });
-  const { isSaved, isGoing, toggleSave, toggleGoing } = useNightActions();
+  const { isSaved, isGoing, toggleSave, toggleGoing, pending } = useNightActions();
+
+  const [total, setTotal] = useState<number | null>(null);
+  const attending = isGoing(id);
+  const syncing = pending(id);
+  useEffect(() => {
+    if (syncing || load.state !== "ready") return;
+    let current = true;
+    getSupabase().rpc("attendance_total", { event_id: id }).then(({ data }) => {
+      if (current) setTotal(typeof data === "number" ? data : null);
+    });
+    return () => { current = false; };
+  }, [id, attending, syncing, load.state]);
 
   const fetchNight = useCallback(async () => {
     setLoad({ state: "loading" });
@@ -113,7 +126,7 @@ export function NightDetailsView({ id }: { id: string }) {
   const going = isGoing(n.id);
   const cancelled = n.status === "cancelled";
   const ended = Date.parse(n.ends_at) <= Date.now();
-  const goingCount = n.going_count + (going ? 1 : 0);
+  const goingCount = total ?? n.going_count;
 
   return wrap(
     <Box component="article" aria-labelledby="night-title">
@@ -146,7 +159,7 @@ export function NightDetailsView({ id }: { id: string }) {
             <Button
               variant={going ? "outlined" : "contained"}
               onClick={() => toggleGoing(n)}
-              disabled={!going && (cancelled || ended)}
+              disabled={syncing || (!going && (cancelled || ended))}
               aria-pressed={going}
               startIcon={going ? <CheckCircle /> : undefined}
               sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}
@@ -156,7 +169,7 @@ export function NightDetailsView({ id }: { id: string }) {
             <Button
               variant="outlined"
               onClick={() => toggleSave(n)}
-              disabled={ended && !saved}
+              disabled={syncing || (ended && !saved)}
               aria-pressed={saved}
               startIcon={saved ? <Favorite sx={{ color: color.action.primaryBg }} /> : <FavoriteBorder />}
               sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
@@ -183,7 +196,7 @@ export function NightDetailsView({ id }: { id: string }) {
               role="status"
               sx={{ mt: 2 }}
               action={
-                <Button color="inherit" component={NextLink} href="/my-nights" sx={{ minHeight: 40, whiteSpace: "nowrap" }}>
+                <Button color="inherit" component={NextLink} href="/my-nights/plans" sx={{ minHeight: 40, whiteSpace: "nowrap" }}>
                   {t("See My nights")}
                 </Button>
               }
