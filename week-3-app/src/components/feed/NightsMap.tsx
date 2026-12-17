@@ -40,33 +40,21 @@ function pinIcon(label: string, selected: boolean, cancelled: boolean, group: bo
 
 /**
  * Sharp vector base map from OpenFreeMap (free, no key, no limits), drawn by
- * MapLibre inside Leaflet. Crisp on every screen; light or dark to match the site.
+ * MapLibre inside Leaflet. "Liberty" is a familiar street-map look (green parks,
+ * blue water, coloured roads), kept the same in light and dark mode so it is
+ * always easy to read.
  */
-function VectorBaseMap({ dark }: { dark: boolean }) {
+function VectorBaseMap() {
   const map = useMap();
   useEffect(() => {
     const layer = (L as unknown as { maplibreGL: (o: { style: string; attribution: string }) => L.Layer }).maplibreGL({
-      style: `https://tiles.openfreemap.org/styles/${dark ? "dark" : "positron"}`,
+      style: "https://tiles.openfreemap.org/styles/liberty",
       attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
     });
     layer.addTo(map);
     return () => { layer.remove(); };
-  }, [map, dark]);
+  }, [map]);
   return null;
-}
-
-/** Follows the site's light or dark theme. */
-function useDarkMap() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const html = document.documentElement;
-    const read = () => setDark(html.classList.contains("dark"));
-    read();
-    const mo = new MutationObserver(read);
-    mo.observe(html, { attributes: true, attributeFilter: ["class"] });
-    return () => mo.disconnect();
-  }, []);
-  return dark;
 }
 
 /** Tells the page which area the map shows, so the list can follow it. */
@@ -159,7 +147,6 @@ export default function NightsMap({
   onBounds?: (b: L.LatLngBounds) => void;
 }) {
   const start = CITY_CENTRES.edinburgh;
-  const dark = useDarkMap();
   const selected = nights.find((n) => n.id === selectedId) ?? null;
   return (
     <MapContainer
@@ -169,7 +156,7 @@ export default function NightsMap({
       style={{ width: "100%", height: "100%" }}
       attributionControl
     >
-      <VectorBaseMap dark={dark} />
+      <VectorBaseMap />
       {onBounds ? <WatchBounds onBounds={onBounds} /> : null}
       <FitToNights nights={nights} place={place} fitSignal={fitSignal} />
       <KeepSized />

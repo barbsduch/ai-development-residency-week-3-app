@@ -3,7 +3,7 @@
 
 export type AccountType = "dancer" | "organiser";
 export type OnboardingStatus = "not_started" | "in_progress" | "done" | "skipped";
-export type City = "edinburgh" | "glasgow" | "manchester" | "other";
+export type City = "edinburgh" | "glasgow" | "manchester" | "liverpool" | "london" | "other";
 export type DanceStyle =
   | "salsa"
   | "bachata"

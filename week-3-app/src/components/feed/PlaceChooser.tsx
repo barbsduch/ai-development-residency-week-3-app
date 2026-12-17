@@ -15,12 +15,12 @@ import Typography from "@mui/material/Typography";
 import Close from "@mui/icons-material/Close";
 import MyLocation from "@mui/icons-material/MyLocation";
 import ExpandMore from "@mui/icons-material/ExpandMore";
-import { cityLabel } from "@/lib/nights/format";
+import { cityLabel, MAIN_CITIES } from "@/lib/nights/format";
 import type { Place } from "@/lib/nights/types";
 import { color, radius } from "@/theme/tokens";
 import { pillOn } from "./FeedFilters";
 
-const CITY_CHOICES = ["edinburgh", "glasgow", "manchester"] as const;
+const CITY_CHOICES = MAIN_CITIES;
 
 type Locating = "idle" | "finding" | "denied" | "failed";
 

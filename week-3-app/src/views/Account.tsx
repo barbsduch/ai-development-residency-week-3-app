@@ -19,6 +19,8 @@ import { ContentPage, PageTitle } from "@/components/ui";
 import { ProfileSummary } from "@/components/ProfileSummary";
 import { useAuth, useLogOut } from "@/lib/auth/AuthContext";
 import { emailFailure, type Account } from "@/lib/auth/types";
+import { initialsFor } from "@/lib/auth/initials";
+import Avatar from "@mui/material/Avatar";
 import { setFlash, setLeavingSession, track } from "@/lib/helpers";
 
 function Section({ title, children, first = false }: { title: string; children: React.ReactNode; first?: boolean }) {
@@ -77,7 +79,12 @@ function AccountDetails({ account }: { account: Account }) {
 
   return (
     <ContentPage width={640}>
-      <PageTitle>{t("Profile")}</PageTitle>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3, "& h1": { mb: 0 } }}>
+        <Avatar aria-hidden="true" sx={{ width: 56, height: 56, fontSize: "1.25rem", fontWeight: 700, bgcolor: "var(--dt-tonal-bg)", color: "var(--dt-tonal-fg)" }}>
+          {initialsFor(account)}
+        </Avatar>
+        <PageTitle>{t("Profile")}</PageTitle>
+      </Box>
 
       <Section first title={isDancer ? t("Your dance preferences") : t("Your organiser profile")}>
         <ProfileSummary account={account} />

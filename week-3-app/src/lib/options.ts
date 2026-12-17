@@ -25,6 +25,8 @@ export const CITIES: { value: City; label: string }[] = [
   { value: "edinburgh", label: "Edinburgh" },
   { value: "glasgow", label: "Glasgow" },
   { value: "manchester", label: "Manchester" },
+  { value: "liverpool", label: "Liverpool" },
+  { value: "london", label: "London" },
   { value: "other", label: "Other" },
 ];
 

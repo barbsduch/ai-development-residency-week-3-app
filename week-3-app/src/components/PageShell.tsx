@@ -20,7 +20,7 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
-import AccountCircleOutlined from "@mui/icons-material/AccountCircleOutlined";
+import Avatar from "@mui/material/Avatar";
 import Close from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
 import Add from "@mui/icons-material/Add";
@@ -29,7 +29,8 @@ import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
 import { useAuth, useLogOut } from "@/lib/auth/AuthContext";
 import { useNightActions } from "@/lib/nights/NightActions";
 import { color, layout, radius } from "@/theme/tokens";
-import { ThemeSwitch } from "./ThemeSwitch";
+import { ThemeRow, ThemeSwitch } from "./ThemeSwitch";
+import { initialsFor } from "@/lib/auth/initials";
 import { Logo } from "./Logo";
 import { NavSearch } from "./NavSearch";
 
@@ -72,6 +73,7 @@ function HomeLogo() {
 
 function AccountMenu() {
   const { t } = useLanguage();
+  const { account } = useAuth();
   const logOut = useLogOut();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   return (
@@ -82,9 +84,11 @@ function AccountMenu() {
         aria-expanded={anchor ? "true" : undefined}
         aria-controls={anchor ? "account-menu" : undefined}
         onClick={(e) => setAnchor(e.currentTarget)}
-        sx={{ width: 48, height: 48, color: "text.primary" }}
+        sx={{ width: 48, height: 48, p: 0.5 }}
       >
-        <AccountCircleOutlined fontSize="large" />
+        <Avatar aria-hidden="true" sx={{ width: 36, height: 36, fontSize: ".875rem", fontWeight: 700, bgcolor: "var(--dt-tonal-bg)", color: "var(--dt-tonal-fg)" }}>
+          {account ? initialsFor(account) : ""}
+        </Avatar>
       </IconButton>
       <Menu
         id="account-menu"
@@ -106,6 +110,8 @@ function AccountMenu() {
         >
           {t("Log out")}
         </MenuItem>
+        <Divider />
+        <ThemeRow as="menu" />
       </Menu>
     </>
   );
@@ -150,6 +156,7 @@ function MobileMenu({ links, joinHref = "/signup" }: { links: NavLink[]; joinHre
           <Box component="nav" aria-label={t("Main")}>
             <List>{links.map((l) => item(l.href, t(l.label)))}</List>
             <Box sx={{ px: 1.5 }}><LanguageSwitch /></Box>
+            <ThemeRow as="list" />
           </Box>
           <Divider />
           {account ? (
@@ -208,7 +215,8 @@ function Header() {
             ) : null}
           </Box>
           <Box sx={{ display: { xs: "none", lg: "block" } }}><LanguageSwitch /></Box>
-          <ThemeSwitch />
+          {/* Signed in: dark mode lives in the profile menu. Phones: in the ☰ panel. */}
+          {status === "ready" && !account ? <Box sx={{ display: { xs: "none", md: "block" } }}><ThemeSwitch /></Box> : null}
           {status !== "ready" ? null : account?.profile.account_type === "organiser" ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
               {/* Organisers: their own nights, and one clear way to post a new one. */}

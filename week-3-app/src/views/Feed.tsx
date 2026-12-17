@@ -19,7 +19,7 @@ import MapOutlined from "@mui/icons-material/MapOutlined";
 import MyLocation from "@mui/icons-material/MyLocation";
 import ZoomOutMap from "@mui/icons-material/ZoomOutMap";
 import ViewList from "@mui/icons-material/ViewAgendaOutlined";
-import { applyFilters, cityLabel, extraFilterCount } from "@/lib/nights/format";
+import { applyFilters, cityLabel, extraFilterCount, MAIN_CITIES } from "@/lib/nights/format";
 import { listNights, listPublicNights } from "@/lib/nights/repository";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { EMPTY_FILTERS, type Night, type Place } from "@/lib/nights/types";
@@ -175,7 +175,7 @@ export function FeedView() {
     ) : (
       <FeedEmpty
         title={t(place?.kind === "near" ? "No nights near you yet" : "No nights here yet")}
-        body={t("Dance Tonight is starting in Edinburgh, Glasgow and Manchester. More cities soon.")}
+        body={t("Dance Tonight is starting in Edinburgh, Glasgow, Manchester, Liverpool and London. More cities soon.")}
         actions={place ? [{ label: t("Show all cities"), onClick: () => choosePlace(null) }] : [{ label: t("Try again"), onClick: () => fetchNights() }]}
       />
     );
@@ -221,7 +221,7 @@ export function FeedView() {
         <Box sx={{ mt: 3, display: "flex", flexWrap: "wrap", gap: 1 }}>
           {typed ? (
             <Button startIcon={<Close />} onClick={() => setFilters((f) => ({ ...f, query: "" }))} sx={{ color: "#fff", bgcolor: "#ffffff19" }}>{t("Clear search")}</Button>
-          ) : ([null, "edinburgh", "glasgow", "manchester"] as const).map(city => {
+          ) : [null, ...MAIN_CITIES].map(city => {
             const active = city ? place?.kind === "city" && place.city === city : !place;
             return <Button key={city ?? "all"} aria-pressed={active} onClick={() => choosePlace(city ? { kind: "city", city } : null)}
               sx={{ px: 2, minHeight: 44, fontSize: ".9rem", bgcolor: active ? "#dbff79" : "#362258", color: active ? "#241142" : "#fff", border: "1px solid #ffffff50", "&:hover": { bgcolor: active ? "#ebffa8" : "#51367c" } }}>
