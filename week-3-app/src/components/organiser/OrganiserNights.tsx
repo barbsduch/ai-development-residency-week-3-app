@@ -54,18 +54,38 @@ function Thumb({ n }: { n: OwnNight }) {
   );
 }
 
-function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => Promise<void> }) {
+/**
+ * "New since your last visit": the last count each organiser saw is kept on this
+ * device only. The first visit just records it, so nothing is ever invented.
+ */
+function newSinceLastVisit(id: string, total: number): number {
+  try {
+    const key = `dt-seen-going-${id}`;
+    const seen = localStorage.getItem(key);
+    localStorage.setItem(key, String(total));
+    return seen === null ? 0 : Math.max(0, total - Number(seen));
+  } catch {
+    return 0;
+  }
+}
+
+function NightRow({ n, onChanged, onNew }: { n: OwnNight; onChanged: () => Promise<void>; onNew: (id: string, count: number) => void }) {
   const { t, locale } = useLanguage();
   const toast = useToast();
   const [attendance, setAttendance] = useState<number | null>(null);
+  const [fresh, setFresh] = useState(0);
   useEffect(() => {
     if (!n.published) return;
     let current = true;
     getSupabase().rpc("attendance_total", { event_id: n.id }).then(({ data }) => {
-      if (current && typeof data === "number") setAttendance(data);
+      if (!current || typeof data !== "number") return;
+      setAttendance(data);
+      const added = newSinceLastVisit(n.id, data);
+      setFresh(added);
+      onNew(n.id, added);
     });
     return () => { current = false; };
-  }, [n.id, n.published]);
+  }, [n.id, n.published, onNew]);
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [dialog, setDialog] = useState<null | "status" | "delete">(null);
   const [busy, setBusy] = useState(false);
@@ -115,6 +135,11 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => Promise<void
             {n.venue_name} · {t(priceLabel(n))}
             {n.published && attendance !== null ? ` · ${attendance} ${t("going")}` : ""}
           </Typography>
+          {fresh > 0 ? (
+            <Box component="span" sx={{ display: "inline-flex", mt: 0.75, px: 1, py: 0.25, borderRadius: `${radius.full}px`, bgcolor: color.going.bg, color: color.going.text, fontSize: "0.75rem", fontWeight: 700 }}>
+              +{fresh} {t("new since your last visit")}
+            </Box>
+          ) : null}
           {n.status !== "on" && n.status_note ? (
             <Typography variant="body2" sx={{ mt: 0.5, fontWeight: 600 }}>
               {t(statusInfo(n as unknown as Night).label)}: {n.status_note}
@@ -304,6 +329,9 @@ export function OrganiserNights({ account }: { account: Account }) {
     load();
   }, [load]);
 
+  const [fresh, setFresh] = useState<Record<string, number>>({});
+  const onNew = useCallback((id: string, count: number) => setFresh((f) => (f[id] === count ? f : { ...f, [id]: count })), []);
+  const freshTotal = Object.values(fresh).reduce((a, b) => a + b, 0);
   const all = nights ?? [];
   const groups: Record<TabKey, OwnNight[]> = {
     upcoming: all.filter((n) => n.published && !ended(n)),
@@ -330,6 +358,11 @@ export function OrganiserNights({ account }: { account: Account }) {
           <Typography sx={{ color: color.text.secondary, maxWidth: 560 }}>
             {t("Hello")}{account.organiser?.public_name && `, ${account.organiser.public_name}`}. {t("Confirm your night on the day so dancers know it’s on.")}
           </Typography>
+          {freshTotal > 0 ? (
+            <Typography role="status" sx={{ mt: 1.5, fontWeight: 700, color: color.going.text, bgcolor: color.going.bg, display: "inline-block", px: 1.5, py: 0.5, borderRadius: `${radius.full}px` }}>
+              🎉 {freshTotal} {freshTotal === 1 ? t("new dancer going since your last visit") : t("new dancers going since your last visit")}
+            </Typography>
+          ) : null}
         </Box>
         <Button variant="contained" startIcon={<Add />} component={NextLink} href="/my-nights/new" sx={{ flexShrink: 0 }}>
           {t("Post a night")}
@@ -394,7 +427,7 @@ export function OrganiserNights({ account }: { account: Account }) {
                   </Box>
                   <Box component="ul" sx={{ p: 0, m: 0, display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" } }}>
                     {sec.items.map((n) => (
-                      <NightRow key={n.id} n={n} onChanged={load} />
+                      <NightRow key={n.id} n={n} onChanged={load} onNew={onNew} />
                     ))}
                   </Box>
                 </Box>
@@ -403,7 +436,7 @@ export function OrganiserNights({ account }: { account: Account }) {
           ) : (
           <Box component="ul" sx={{ p: 0, m: 0, display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" } }}>
             {list.map((n) => (
-              <NightRow key={n.id} n={n} onChanged={load} />
+              <NightRow key={n.id} n={n} onChanged={load} onNew={onNew} />
             ))}
           </Box>
           )

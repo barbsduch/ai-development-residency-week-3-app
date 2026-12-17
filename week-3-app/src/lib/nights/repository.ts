@@ -6,7 +6,7 @@ import type { Night } from "./types";
 export class NightsLoadError extends Error {}
 
 export const COLUMNS =
-  "id, isDemo:is_demo, organiser_name, name, starts_at, ends_at, venue_name, address, city, latitude, longitude, price_pence, price_note, styles, level, class_before, description, image_url, status, status_note, confirmed_at, source_url, going_count, ticket_url";
+  "id, isDemo:is_demo, organiser_name, name, starts_at, ends_at, venue_name, address, city, latitude, longitude, price_pence, price_note, styles, level, class_before, description, image_url, status, status_note, confirmed_at, source_url, going_count, ticket_url, details";
 
 // Discovery can share a short-lived copy of the public view. Private plans and
 // individual detail pages always use fresh data from the signed-in client.
@@ -30,6 +30,7 @@ function toNight(row: Record<string, unknown>): Night {
     organiser_name: (row.organiser_name as string | null) ?? "Organiser",
     latitude: Number(row.latitude),
     longitude: Number(row.longitude),
+    details: row.details && typeof row.details === "object" ? (row.details as Night["details"]) : {},
   };
 }
 

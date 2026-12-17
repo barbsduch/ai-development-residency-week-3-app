@@ -26,6 +26,8 @@ import { useNightActions } from "@/lib/nights/NightActions";
 import { getSupabase } from "@/lib/supabase/client";
 import { getNight } from "@/lib/nights/repository";
 import type { Night } from "@/lib/nights/types";
+import { GoodToKnow } from "@/components/feed/GoodToKnow";
+import { GoingFaces } from "@/components/feed/GoingFaces";
 import { PlanNight } from "@/components/feed/PlanNight";
 import { NightImage } from "@/components/feed/NightImage";
 import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
@@ -267,11 +269,7 @@ export function NightDetailsView({ id }: { id: string }) {
             </Button>
             {!unavailable && <PlanNight night={n} />}
           </Box>
-          {!cancelled && !ended ? (
-            <Typography variant="body2" sx={{ color: color.text.muted, mt: 1.5 }}>
-              {locale === "es" ? `${goingCount} ${goingCount === 1 ? "persona asistirá" : "personas asistirán"}` : `${goingCount} ${goingCount === 1 ? "dancer is" : "dancers are"} going`}
-            </Typography>
-          ) : null}
+          {!cancelled && !ended ? <GoingFaces nightId={n.id} count={goingCount} demo={!!n.isDemo} /> : null}
 
           {n.description ? (
             <>
@@ -301,6 +299,7 @@ export function NightDetailsView({ id }: { id: string }) {
               {n.venue_name}, {n.address}
             </Row>
           </Box>
+          <GoodToKnow details={n.details} />
           {n.source_url && !unavailable ? (
             <Typography sx={{ mt: 2 }}>
               <Link href={n.source_url} target="_blank" rel="noopener noreferrer">

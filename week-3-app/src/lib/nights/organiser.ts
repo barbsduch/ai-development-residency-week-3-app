@@ -2,7 +2,7 @@
 // organiser read their drafts and change or delete rows where organiser_id is their own id.
 import { getSupabase } from "@/lib/supabase/client";
 import type { City, DanceLevel, DanceStyle } from "@/lib/auth/types";
-import type { NightStatus } from "./types";
+import type { NightDetails, NightStatus } from "./types";
 
 export class OrganiserError extends Error {}
 export class StaleNightError extends OrganiserError {}
@@ -36,6 +36,7 @@ export interface OwnNight {
   image_url: string | null;
   source_url: string | null;
   ticket_url: string | null;
+  details: NightDetails;
   status: NightStatus;
   status_note: string | null;
   confirmed_at: string | null;
@@ -47,7 +48,7 @@ export interface OwnNight {
 export type NightInput = Omit<OwnNight, "id" | "updated_at" | "status" | "status_note" | "confirmed_at" | "going_count" | "published">;
 
 const COLUMNS =
-  "id, updated_at, name, starts_at, ends_at, venue_name, address, city, latitude, longitude, price_pence, price_note, styles, level, class_before, description, image_url, source_url, ticket_url, status, status_note, confirmed_at, going_count, published";
+  "id, updated_at, name, starts_at, ends_at, venue_name, address, city, latitude, longitude, price_pence, price_note, styles, level, class_before, description, image_url, source_url, ticket_url, details, status, status_note, confirmed_at, going_count, published";
 
 function toOwn(row: Record<string, unknown>): OwnNight {
   return { ...(row as unknown as OwnNight), latitude: Number(row.latitude), longitude: Number(row.longitude) };
