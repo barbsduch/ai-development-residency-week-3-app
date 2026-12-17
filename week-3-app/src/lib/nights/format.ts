@@ -1,12 +1,22 @@
 // Pure helpers: words and numbers shown on cards, and the filter/sort rules.
 import { CITIES, DANCE_LEVELS, DANCE_STYLES, labelFor, labelsFor } from "@/lib/options";
 import type { Filters, Night, Place, When } from "./types";
+import type { City } from "@/lib/auth/types";
 
-export const CITY_CENTRES: Record<"edinburgh" | "glasgow" | "manchester", { latitude: number; longitude: number }> = {
+export const CITY_CENTRES: Record<Exclude<City, "other">, { latitude: number; longitude: number }> = {
   edinburgh: { latitude: 55.9533, longitude: -3.1883 },
   glasgow: { latitude: 55.8642, longitude: -4.2518 },
   manchester: { latitude: 53.4808, longitude: -2.2426 },
+  liverpool: { latitude: 53.4084, longitude: -2.9916 },
+  london: { latitude: 51.5074, longitude: -0.1278 },
 };
+
+/** The cities with listings, north to south. One list for chips, chooser and saved choice. */
+export const MAIN_CITIES = Object.keys(CITY_CENTRES) as Exclude<City, "other">[];
+
+export function isMainCity(value: unknown): value is Exclude<City, "other"> {
+  return typeof value === "string" && (MAIN_CITIES as string[]).includes(value);
+}
 
 /** Nights further than this from "near me" are hidden. */
 export const NEAR_RADIUS_MILES = 25;

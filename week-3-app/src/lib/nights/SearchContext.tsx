@@ -4,6 +4,7 @@
 // A chosen city is remembered in this browser; exact location is kept in memory only.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { EMPTY_FILTERS, type Filters, type Place } from "./types";
+import { isMainCity } from "./format";
 
 const CITY_KEY = "dt-place-city";
 
@@ -26,7 +27,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const city = localStorage.getItem(CITY_KEY);
-      if (city === "edinburgh" || city === "glasgow" || city === "manchester") setPlaceState({ kind: "city", city });
+      if (isMainCity(city)) setPlaceState({ kind: "city", city });
     } catch {
       // Storage can be blocked in private windows and embedded browsers.
     }
