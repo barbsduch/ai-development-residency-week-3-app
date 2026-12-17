@@ -48,11 +48,18 @@ export const theme = createTheme({
         "*:focus-visible": focusRing,
       },
     },
-    MuiButtonBase: { defaultProps: { disableRipple: true } },
+    // Every clickable (icon buttons, toggles, the heart) shows the same keyboard focus ring.
+    MuiButtonBase: { defaultProps: { disableRipple: true }, styleOverrides: { root: { "&.Mui-focusVisible": focusRing } } },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { minHeight: 48, paddingLeft: 24, paddingRight: 24, borderRadius: 999, "&.Mui-focusVisible": focusRing },
+        root: {
+          minHeight: 48, paddingLeft: 24, paddingRight: 24, borderRadius: 999,
+          transition: "background-color 150ms, box-shadow 150ms, transform 150ms, border-color 150ms",
+          "&.Mui-focusVisible": focusRing,
+        },
+        /** Secondary actions (account settings, card actions): smaller and lighter. */
+        sizeSmall: { minHeight: 40, paddingLeft: 16, paddingRight: 16, fontSize: "0.875rem" },
         outlined: {
           color: color.text.primary,
           borderColor: color.border.control,
@@ -65,6 +72,10 @@ export const theme = createTheme({
           "&:hover": { backgroundColor: color.surface.strong, textDecoration: "underline" },
         },
         contained: {
+          boxShadow: shadow.button,
+          "&:hover": { boxShadow: shadow.buttonHover, transform: "translateY(-1px)" },
+          "&:active": { transform: "none", boxShadow: shadow.button },
+          "&.Mui-disabled": { boxShadow: "none" },
           "&.MuiButton-colorPrimary.Mui-disabled": { backgroundColor: color.action.primaryDisabledBg, color: color.text.secondary },
         },
       },

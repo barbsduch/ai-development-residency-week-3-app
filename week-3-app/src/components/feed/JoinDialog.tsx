@@ -26,7 +26,7 @@ const COPY: Record<JoinReason, { title: string; body: string }> = {
   },
   going: {
     title: "Join to say you're going",
-    body: "Add this event to your plans in My nights. This doesn’t reserve a ticket.",
+    body: "Log in or join and we’ll add this event to Going in My nights. This doesn’t reserve a ticket.",
   },
 };
 
@@ -47,7 +47,7 @@ export function JoinDialog({
   const phone = useMediaQuery(theme.breakpoints.down("sm"));
   const copy = COPY[reason];
   function join() {
-    rememberNight(back, reason === "save", night?.name);
+    rememberNight(back, reason === "save", night?.name, reason === "going");
     onClose();
   }
   const back = night ? `/nights/${night.id}` : "/";

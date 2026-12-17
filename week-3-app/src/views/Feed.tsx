@@ -3,7 +3,6 @@
 import { useLanguage } from "@/components/Language";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
 import Button from "@mui/material/Button";
@@ -19,11 +18,13 @@ import MyLocation from "@mui/icons-material/MyLocation";
 import ZoomOutMap from "@mui/icons-material/ZoomOutMap";
 import ViewList from "@mui/icons-material/ViewAgendaOutlined";
 import { applyFilters, cityLabel, extraFilterCount } from "@/lib/nights/format";
-import { listNights } from "@/lib/nights/repository";
+import { listNights, listPublicNights } from "@/lib/nights/repository";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { EMPTY_FILTERS, type Night, type Place } from "@/lib/nights/types";
 import { useSearch } from "@/lib/nights/SearchContext";
 import { CARD_GRID, FeedEmpty, FeedError, FeedSkeleton } from "@/components/feed/FeedStates";
 import { FiltersButton, WhenChips } from "@/components/feed/FeedFilters";
+import { LocationError, useLocationChoice } from "@/components/feed/PlaceChooser";
 import { NightCard } from "@/components/feed/NightCard";
 import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
 import { MapPreview } from "@/components/feed/MapPreview";
@@ -50,6 +51,7 @@ function headingFor(place: Place | null) {
 /** The home feed. Anyone can browse; saving or going asks visitors to join. */
 export function FeedView() {
   const { t, locale } = useLanguage();
+  const signedIn = !!useAuth().account;
   const theme = useTheme();
   const wide = useMediaQuery(theme.breakpoints.up("lg"));
 
@@ -62,20 +64,46 @@ export function FeedView() {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const cardRefs = useRef(new Map<string, HTMLElement>());
   const [fitSignal, setFitSignal] = useState(0);
-  const [locating, setLocating] = useState(false);
-  const [locateError, setLocateError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => new Date());
+  const lastFetch = useRef(0);
+  const request = useRef(0);
+  const { locating, locate, cancel } = useLocationChoice(place, (near) => {
+    setPlace(near);
+    // Text searches span every city. A deliberate "Near me" starts a local search.
+    setFilters(f => f.query ? { ...f, query: "" } : f);
+  });
 
-  const fetchNights = useCallback(async () => {
-    setLoad({ state: "loading" });
+  const fetchNights = useCallback(async (background = false) => {
+    const id = ++request.current;
+    lastFetch.current = Date.now();
+    if (!background) setLoad({ state: "loading" });
     try {
-      setLoad({ state: "ready", nights: await listNights() });
+      const nights = signedIn ? await listNights() : await listPublicNights();
+      if (request.current === id) {
+        setNow(new Date());
+        setLoad({ state: "ready", nights });
+      }
     } catch {
-      setLoad({ state: "error" });
+      if (request.current === id) setLoad(previous => background && previous.state === "ready" ? previous : { state: "error" });
     }
-  }, []);
+  }, [signedIn]);
 
   useEffect(() => {
     fetchNights();
+    // Re-evaluate date filters and closing times without polling the database.
+    const tick = window.setInterval(() => {
+      if (!document.hidden) setNow(new Date());
+    }, 60_000);
+    const resume = () => {
+      if (document.hidden) return;
+      setNow(new Date());
+      if (Date.now() - lastFetch.current > 120_000) fetchNights(true);
+    };
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      window.clearInterval(tick);
+      document.removeEventListener("visibilitychange", resume);
+    };
   }, [fetchNights]);
 
   useEffect(() => {
@@ -85,12 +113,13 @@ export function FeedView() {
   }, [place, filters]);
 
   function choosePlace(p: Place | null) {
+    cancel();
     setPlace(p);
   }
 
   const views = useMemo(
-    () => (load.state === "ready" ? applyFilters(load.nights, place, filters) : []),
-    [load, place, filters],
+    () => (load.state === "ready" ? applyFilters(load.nights, place, filters, now) : []),
+    [load, place, filters, now],
   );
   const shownNights = useMemo(() => views.map((v) => v.night), [views]);
   const typed = filters.query.trim();
@@ -112,49 +141,27 @@ export function FeedView() {
     selectFromMap(views[(i + delta + views.length) % views.length].night.id);
   }
 
-  /** "Near me" on the map: same rules as "Use my location" (never saved). */
-  function nearMe() {
-    if (!("geolocation" in navigator)) return setLocateError("Couldn't find where you are. Pick a city in the search bar instead.");
-    setLocating(true);
-    setLocateError(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        setPlace({ kind: "near", latitude: pos.coords.latitude, longitude: pos.coords.longitude });
-      },
-      (err) => {
-        setLocating(false);
-        setLocateError(
-          err.code === err.PERMISSION_DENIED
-            ? "Location is turned off for this site. Pick a city in the search bar instead."
-            : "Couldn't find where you are. Pick a city in the search bar instead.",
-        );
-      },
-      { timeout: 10_000, maximumAge: 300_000 },
-    );
-  }
-
   const selectedView = views.find((v) => v.night.id === selectedId) ?? null;
   const selectedIndex = views.findIndex((v) => v.night.id === selectedId);
 
   let results: React.ReactNode;
   if (load.state === "loading") results = <FeedSkeleton count={wide ? 4 : 2} />;
-  else if (load.state === "error") results = <FeedError onRetry={fetchNights} />;
+  else if (load.state === "error") results = <FeedError onRetry={() => fetchNights()} />;
   else if (views.length === 0)
     results = filtersOn ? (
       <FeedEmpty
         title={t("No nights match")}
-        body={typed ? "Check the spelling, or try a venue, organiser, dance or city." : "Try another day, or fewer filters."}
+        body={t(typed ? "Check the spelling, or try a venue, organiser, dance or city." : "Try another day, or fewer filters.")}
         actions={[
-          { label: "Clear filters", onClick: () => setFilters(EMPTY_FILTERS) },
-          ...(place ? [{ label: t("Show all cities"), onClick: () => choosePlace(null) }] : []),
+          { label: t("Clear filters"), onClick: () => setFilters(EMPTY_FILTERS) },
+          ...(place && !typed ? [{ label: t("Show all cities"), onClick: () => choosePlace(null) }] : []),
         ]}
       />
     ) : (
       <FeedEmpty
-        title={place?.kind === "near" ? "No nights near you yet" : "No nights here yet"}
-        body="Dance Tonight is starting in Edinburgh, Glasgow and Manchester. More cities soon."
-        actions={[{ label: t("Show all cities"), onClick: () => choosePlace(null) }]}
+        title={t(place?.kind === "near" ? "No nights near you yet" : "No nights here yet")}
+        body={t("Dance Tonight is starting in Edinburgh, Glasgow and Manchester. More cities soon.")}
+        actions={place ? [{ label: t("Show all cities"), onClick: () => choosePlace(null) }] : [{ label: t("Try again"), onClick: () => fetchNights() }]}
       />
     );
   else
@@ -218,7 +225,13 @@ export function FeedView() {
         </Box>
       </Box>
 
-      {/* Count + list/map switch (the switch is only shown below desktop width) */}
+      {shownNights.some(night => night.isDemo) && (
+        <Typography variant="body2" sx={{ color: color.text.secondary, mb: 1 }}>
+          {t("Demo listings are for testing. Check event details before travelling.")}
+        </Typography>
+      )}
+
+      {/* Count + list/map switch */}
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 2, minHeight: 48 }}>
         <Typography role="status" aria-live="polite" sx={{ fontWeight: 600 }}>
           {load.state === "ready" ? `${views.length} ${locale === "es" ? (views.length === 1 ? "evento" : "eventos") : (views.length === 1 ? "night" : "nights")}` : ""}
@@ -227,12 +240,12 @@ export function FeedView() {
           exclusive
           size="small"
           value={view}
-          onChange={(_, v) => { if (v) { setView(v); setSelectedId(null); setHoverId(null); } }}
+          onChange={(_, v) => { if (v) { cancel(); setView(v); setSelectedId(null); setHoverId(null); } }}
           aria-label={t("Show nights as")}
           sx={{
             display: "inline-flex",
             "& .MuiToggleButton-root": { minHeight: 44, px: 2, gap: 0.75, textTransform: "none", fontSize: "1rem", color: color.text.primary, borderColor: color.border.control },
-            "& .Mui-selected": { bgcolor: `${color.text.primary} !important`, color: `${color.surface.canvas} !important` },
+            "& .Mui-selected": { bgcolor: `${color.selected.bg} !important`, color: `${color.selected.text} !important` },
           }}
         >
           <ToggleButton value="list" aria-label={t("List")}>
@@ -269,30 +282,30 @@ export function FeedView() {
               </Box>
             ) : view === "map" ? (
               <>
-                <NightsMapLazy nights={shownNights} place={place} selectedId={selectedId ?? hoverId} onSelect={selectFromMap} fitSignal={fitSignal} />
+                <NightsMapLazy nights={shownNights} place={typed ? null : place} selectedId={selectedView?.night.id ?? null} hoverId={hoverId} onSelect={selectFromMap} fitSignal={fitSignal} />
 
                 {/* Map buttons, top right */}
                 <Box sx={{ position: "absolute", top: 12, right: 12, zIndex: 1000, display: "flex", gap: 1 }}>
-                  <Button variant="outlined" size="small" onClick={() => setFitSignal((n) => n + 1)} startIcon={<ZoomOutMap />} sx={mapButton}>
+                  <Button variant="outlined" size="small" onClick={() => { setSelectedId(null); setHoverId(null); setFitSignal((n) => n + 1); }} startIcon={<ZoomOutMap />} sx={mapButton}>
                     {t("Show all")}
                   </Button>
                   <Button
                     variant="outlined"
                     size="small"
-                    onClick={nearMe}
-                    disabled={locating}
-                    aria-pressed={place?.kind === "near"}
-                    startIcon={locating ? <CircularProgress size={16} aria-hidden="true" /> : <MyLocation />}
+                    onClick={locate}
+                    disabled={locating === "finding"}
+                    aria-pressed={!typed && place?.kind === "near"}
+                    startIcon={locating === "finding" ? <CircularProgress size={16} aria-hidden="true" /> : <MyLocation />}
                     sx={mapButton}
                   >
-                    {locating ? t("Finding you…") : t("Near me")}
+                    {locating === "finding" ? t("Finding you…") : t("Near me")}
                   </Button>
                 </Box>
 
-                {locateError ? (
-                  <Alert severity="info" onClose={() => setLocateError(null)} sx={{ position: "absolute", top: 64, left: 12, right: 12, zIndex: 1001 }}>
-                    {locateError}
-                  </Alert>
+                {locating === "denied" || locating === "failed" ? (
+                  <Box sx={{ position: "absolute", top: 64, left: 12, right: 12, zIndex: 1001 }}>
+                    <LocationError denied={locating === "denied"} onClose={cancel} />
+                  </Box>
                 ) : null}
 
                 {/* Tapped night: card over the bottom of the map */}
@@ -310,7 +323,7 @@ export function FeedView() {
                     aria-hidden="true"
                     sx={{ position: "absolute", left: "50%", bottom: 16, transform: "translateX(-50%)", zIndex: 1000, px: 2, py: 1, borderRadius: `${radius.full}px`, bgcolor: color.text.primary, color: color.surface.canvas, fontSize: "0.875rem", fontWeight: 500, whiteSpace: "nowrap", pointerEvents: "none" }}
                   >
-                    {t("Tap a number to explore events")}
+                    {t("Tap a pin to explore events")}
                   </Box>
                 ) : null}
               </>
@@ -320,7 +333,7 @@ export function FeedView() {
           {/* Phones and tablets: way back to the list, and the empty or error message. */}
           <Box sx={{ mt: 2, display: { lg: "none" } }}>
             {load.state === "error" || (load.state === "ready" && views.length === 0) ? results : null}
-            <Button variant="text" onClick={() => setView("list")} sx={{ mt: 1, ml: -1.5 }}>
+            <Button variant="text" onClick={() => { cancel(); setSelectedId(null); setView("list"); }} sx={{ mt: 1, ml: -1.5 }}>
               {t("Back to the list")}
             </Button>
           </Box>

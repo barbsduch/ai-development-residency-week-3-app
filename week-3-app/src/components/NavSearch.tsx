@@ -24,7 +24,7 @@ import Search from "@mui/icons-material/Search";
 import { DANCE_STYLES, labelFor } from "@/lib/options";
 import { WHEN_OPTIONS } from "@/lib/nights/format";
 import { useSearch } from "@/lib/nights/SearchContext";
-import type { Filters, Place } from "@/lib/nights/types";
+import { EMPTY_FILTERS, type Filters, type Place } from "@/lib/nights/types";
 import { pillOn, WhenChips } from "@/components/feed/FeedFilters";
 import { PlaceChooser, placeLabel } from "@/components/feed/PlaceChooser";
 import { color, radius } from "@/theme/tokens";
@@ -127,7 +127,7 @@ function SearchPanel({
           "style",
           t("Dance style"),
           <Box role="group" aria-labelledby="search-style" sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-            {DANCE_STYLES.filter((s) => s.value !== "other").map((s) => {
+            {DANCE_STYLES.map((s) => {
               const on = draft.styles.includes(s.value);
               return (
                 <Button
@@ -151,7 +151,7 @@ function SearchPanel({
           variant="text"
           onClick={() => {
             setDraftPlace(null);
-            setDraft((d) => ({ ...d, query: "", when: "any", styles: [] }));
+            setDraft(EMPTY_FILTERS);
           }}
         >
           {t("Clear all")}
@@ -171,7 +171,7 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState<Section | null>(null);
-  const where = placeReady ? t(placeLabel(place)) : " ";
+  const where = placeReady ? t(placeLabel(filters.query.trim() ? null : place)) : " ";
   const when = t(whenText(filters));
   const style = t(styleText(filters));
 

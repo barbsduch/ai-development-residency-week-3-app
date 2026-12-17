@@ -31,7 +31,7 @@ globalThis.window = { location: { hash: "" } };
 
 // Real auth SDK with an in-memory session and simulated Auth and PostgREST responses.
 // No requests leave the process. No test mode or special accounts in the app.
-function fixture() {
+function fixture({ immediate = false, failRoute = null, failMethod = null } = {}) {
   const requests = [];
   const tables = { dancer_preferences: {}, organiser_profiles: {} };
   const user = { id: "test-id", email: "test@example.invalid", identities: [{}] };
@@ -46,11 +46,14 @@ function fixture() {
       const fail = code => Response.json({ code, msg: code }, {
         status: 400, headers: { "X-Supabase-Api-Version": "2024-01-01" },
       });
+      if (route === failRoute && (!failMethod || init.method === failMethod)) {
+        return fail(route === "user" && body.password ? "same_password" : "fixture_error");
+      }
       if (route === "signup") {
         tables.profiles = { id: user.id, account_type: body.data.account_type, onboarding_status: "not_started", onboarding_step: 0 };
-        return Response.json(user);
+        if (!immediate) return Response.json(user);
       }
-      if (route === "token") {
+      if (route === "token" || route === "signup") {
         if (body.auth_code === "expired") return fail("flow_state_expired");
         return Response.json({ user, access_token: "test", refresh_token: "test", expires_in: 3600, token_type: "bearer" });
       }
@@ -73,7 +76,8 @@ function fixture() {
 for (const role of ["dancer", "organiser"]) {
   test(role + " signup, resend, confirmation, onboarding, login and recovery requests", async () => {
     const { backend, requests, email } = fixture();
-    await backend.signUp({ email, password: "fixture-only", accountType: role, confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
+    const result = await backend.signUp({ email, password: "fixture-only", accountType: role, confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
+    assert.deepEqual(result, { userId: "test-id", signedIn: false });
     const signup = requests.at(-1);
     assert.equal(signup.body.data.confirmed_18_plus, true);
     assert.equal(signup.body.data.privacy_version, PRIVACY_VERSION);
@@ -113,4 +117,45 @@ test("an existing session cannot turn an expired recovery link into a valid one"
   await assert.rejects(backend.handleEmailLink(new URLSearchParams("code=expired&next=/reset-password")), { code: "link_expired" });
   await assert.rejects(backend.handleEmailLink(new URLSearchParams("code=other")), { code: "wrong_browser" });
   await assert.rejects(backend.resendConfirmation("blocked@example.invalid"), { code: "email_delivery" });
+});
+
+test("signups with confirmation off continue immediately, logout clears the active ID", async () => {
+  const { backend, email } = fixture({ immediate: true });
+  const ids = [];
+  const off = backend.onChange(userId => ids.push(userId));
+  const signup = await backend.signUp({ email, password: "fixture-only", accountType: "dancer", confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
+  assert.deepEqual(signup, { userId: "test-id", signedIn: true });
+  assert.equal(ids.at(-1), signup.userId);
+  assert.equal(await backend.signOut(), "confirmed");
+  assert.equal(ids.at(-1), null);
+  off();
+});
+
+test("a failed revocation is distinguished from successful sign-out on this device", async () => {
+  const { backend, email } = fixture({ immediate: true, failRoute: "logout" });
+  await backend.signUp({ email, password: "fixture-only", accountType: "dancer", confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
+  assert.equal(await backend.signOut(), "local_only");
+  assert.equal(await backend.getAccount(), null);
+});
+
+test("profile read failures never silently replace saved fields with empty defaults", async () => {
+  for (const [accountType, failRoute] of [["dancer", "dancer_preferences"], ["organiser", "organiser_profiles"], ["dancer", "user"]]) {
+    const { backend, email } = fixture({ immediate: true, failRoute });
+    await backend.signUp({ email, password: "fixture-only", accountType, confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
+    await assert.rejects(backend.getAccount(), { code: "network" });
+  }
+});
+
+test("reusing a password gives a specific field error", async () => {
+  const { backend, email } = fixture({ immediate: true, failRoute: "user", failMethod: "PUT" });
+  await backend.signUp({ email, password: "fixture-only", accountType: "organiser", confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
+  await assert.rejects(backend.updatePassword("fixture-only"), { code: "same_password" });
+});
+
+test("a logout failure with the session still present never reports success", async () => {
+  const { backend, email } = fixture({ immediate: true });
+  await backend.signUp({ email, password: "fixture-only", accountType: "dancer", confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
+  backend.client.auth.signOut = async () => ({ error: { code: "fixture_error" } });
+  await assert.rejects(backend.signOut(), { code: "network" });
+  assert.equal((await backend.getAccount()).profile.id, "test-id");
 });

@@ -76,7 +76,12 @@ function Form({ existing }: { existing: OwnNight | null }) {
     : finding === "notfound" ? fallback : null;
   const back = existing && !published ? "/my-nights?tab=drafts" : "/my-nights";
 
-  useEffect(() => () => lookup.current?.abort(), []);
+  function cancelLookup() {
+    lookup.current?.abort();
+    lookup.current = null;
+  }
+
+  useEffect(() => cancelLookup, []);
   useEffect(() => {
     if (!dirty) return;
     function warn(event: BeforeUnloadEvent) {
@@ -92,7 +97,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
   function set<K extends keyof Draft>(k: K, v: Draft[K]) {
     const moved = k === "address" || k === "city";
     if (moved) {
-      lookup.current?.abort();
+      cancelLookup();
       setFinding("idle");
     }
     setD((x) => ({ ...x, [k]: v, ...(moved ? { latitude: null, longitude: null } : {}) }));
@@ -106,7 +111,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
 
   function movePin(latitude: number, longitude: number) {
     if (saving) return;
-    lookup.current?.abort();
+    cancelLookup();
     setFinding("idle");
     setD((x) => ({ ...x, latitude, longitude }));
     setErrors((x) => ({ ...x, pin: undefined }));
@@ -333,6 +338,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
                 <PinPicker latitude={pin.latitude} longitude={pin.longitude} onMove={movePin} />
               </Box>
               <Typography variant="body2" sx={{ color: color.text.muted, mt: 1 }}>
+                {finding !== "notfound" && t("Not quite right? Drag the pin, or tap the map where the venue is.")}{" "}
                 {es ? "Usa las flechas para mover el mapa y pulsa Intro para colocar el marcador en el centro."
                   : "You can also use the arrow keys to pan the map and press Enter to place the pin in the centre."}
               </Typography>
@@ -405,16 +411,10 @@ function Form({ existing }: { existing: OwnNight | null }) {
         </Section>
 
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, justifyContent: "flex-end", pt: 3 }}>
-          {!published ? (
-            <Button variant="outlined" onClick={() => save(false)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-              {saving === "draft" ? t("Saving…") : t("Save draft")}
-            </Button>
-          ) : (
-            <Button variant="outlined" onClick={() => save(false)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-              {saving === "draft" ? t("Saving…") : t("Unpublish (back to draft)")}
-            </Button>
-          )}
-          <Button variant="contained" onClick={() => save(true)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
+          <Button variant="outlined" onClick={() => save(false)} disabled={disabled} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
+            {saving === "draft" ? t("Saving…") : published ? t("Unpublish (back to draft)") : t("Save draft")}
+          </Button>
+          <Button variant="contained" onClick={() => save(true)} disabled={disabled} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
             {saving === "publish" ? t("Saving…") : published ? t("Save changes") : t("Publish")}
           </Button>
         </Box>

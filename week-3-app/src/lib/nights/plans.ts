@@ -34,7 +34,9 @@ async function importLegacy(user: string, email: string) {
 }
 
 export async function readPlans(user: string, email: string): Promise<Plan[]> {
-  await importLegacy(user, email);
+  // An unavailable legacy entry must not hide the user's current saved plans.
+  // On failure its key remains in storage and the next refresh will retry.
+  try { await importLegacy(user, email); } catch { /* Keep the local copy. */ }
   const { data, error } = await getSupabase().from("night_plans")
     .select("night_id,kind,nights!inner(ends_at,published)")
     .eq("user_id", user).eq("nights.published", true).gt("nights.ends_at", new Date().toISOString());

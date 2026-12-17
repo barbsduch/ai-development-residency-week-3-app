@@ -30,7 +30,7 @@ export function calendarFile(night: Night, url: string, now = new Date()) {
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Dance Tonight//Nights//EN",
     "BEGIN:VEVENT", `UID:${night.id}@dance-tonight.vercel.app`, `DTSTAMP:${utc(now)}`,
     `DTSTART:${utc(night.starts_at)}`, `DTEND:${utc(night.ends_at)}`,
-    `SUMMARY:${escapeText(night.name)}`,
+    `SUMMARY:${night.isDemo ? "[Demo] " : ""}${escapeText(night.name)}`,
     `LOCATION:${escapeText([night.venue_name, night.address].join(", "))}`,
     `DESCRIPTION:${escapeText([night.status_note, night.description, url].filter(Boolean).join("\n"))}`,
     `URL:${url}`, "END:VEVENT", "END:VCALENDAR", "",

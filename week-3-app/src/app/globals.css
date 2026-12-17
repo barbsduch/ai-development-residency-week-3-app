@@ -45,8 +45,16 @@ html {
   }
 }
 
-:root { --dt-control: #8a8397; }
-html.dark { --dt-control: #938aa8; }
+:root {
+  --dt-control: #8a8397;
+  --dt-tonal-bg: #efe7ff; --dt-tonal-fg: #4915aa; --dt-tonal-hover: #e3d6ff;
+  --dt-going-bg: #dcf5e6; --dt-going-fg: #0f6332; --dt-going-hover: #c9efd8;
+}
+html.dark {
+  --dt-control: #938aa8;
+  --dt-tonal-bg: #3a2a5c; --dt-tonal-fg: #e6dbff; --dt-tonal-hover: #47346f;
+  --dt-going-bg: #163d27; --dt-going-fg: #9fe8bb; --dt-going-hover: #1d4c31;
+}
 
 .entry-layout {
   display: grid;
@@ -64,4 +72,9 @@ html.dark { --dt-control: #938aa8; }
 @media (max-width: 849px) {
   .entry-layout { grid-template-columns: 1fr; max-width: 600px; margin: auto; }
   .entry-art { min-height: clamp(116px, 36vw, 210px); background-position: 50% 34%; }
+}
+@media (max-width: 599px) {
+  /* Phones: the form must fit one screen, so the picture becomes a thin strip. */
+  .entry-layout { border-radius: 20px; }
+  .entry-art { min-height: 72px; }
 }

@@ -52,7 +52,7 @@ export function NightImage({
       {image && image !== failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} onError={() => setFailed(image)} decoding="async" loading="lazy" alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-      ) : night.description?.startsWith("Demo event · ") ? (
+      ) : night.isDemo ? (
         <DemoFlyer night={night} />
       ) : (
         <Box sx={{ position: "absolute", inset: 0, containerType: "inline-size", bgcolor: base, color: ink, display: "grid", alignContent: "center", p: "7%", isolation: "isolate" }}>

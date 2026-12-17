@@ -57,6 +57,7 @@ export type AuthErrorCode =
   | "too_many_requests"
   | "wrong_browser"
   | "link_expired"
+  | "same_password"
   | "weak_password"
   | "network"
   | "not_signed_in";
@@ -92,7 +93,7 @@ export interface AuthBackend {
   /** Returns the authenticated user ID. The caller refreshes the account once. */
   signIn(email: string, password: string): Promise<string>;
   /** Ends the session on this device only (FR-6). */
-  signOut(): Promise<void>;
+  signOut(): Promise<"confirmed" | "local_only">;
 
   requestPasswordReset(email: string): Promise<void>;
   /** Needs the session from a valid reset link. */

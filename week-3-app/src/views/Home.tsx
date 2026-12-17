@@ -5,6 +5,7 @@ import { useLanguage } from "@/components/Language";
 // "My nights". Dancers: Going and Saved tabs. Organisers: their own nights (posting comes later).
 // Preferences and organiser details live on the Profile page (/account).
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -42,13 +43,20 @@ function Empty({ icon: Icon, title, body }: { icon: typeof FavoriteBorder; title
   );
 }
 
-function NightGrid({ nights, label }: { nights: Night[]; label: string }) {
+function NightGrid({ nights, label, tab }: { nights: Night[]; label: string; tab: TabKey }) {
+  const { t } = useLanguage();
+  const { toggleGoing, toggleSave, pending } = useNightActions();
   return (
     <Box component="ul" aria-label={label} sx={{ ...CARD_GRID, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "1fr 1fr 1fr" }, listStyle: "none", p: 0, m: 0 }}>
       {nights.map((n) => (
-        <li key={n.id}>
+        <Box component="li" key={n.id} sx={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
           <NightCard night={n} miles={null} />
-        </li>
+          {n.status === "cancelled" && (
+            <Button sx={{ mt: 1 }} disabled={pending(n.id)} onClick={() => tab === "going" ? toggleGoing(n) : toggleSave(n)}>
+              {tab === "going" ? t("Remove from going") : t("Remove from saved")}
+            </Button>
+          )}
+        </Box>
       ))}
     </Box>
   );
@@ -59,7 +67,7 @@ function DancerNights() {
   const { isSaved, isGoing, loading, failed: plansFailed, retry } = useNightActions();
   const [nights, setNights] = useState<Night[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [tab, setTab] = useState<TabKey>("going");
+  const requested = useSearchParams().get("tab");
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -81,17 +89,14 @@ function DancerNights() {
   const going = upcoming.filter((n) => isGoing(n.id));
   const saved = upcoming.filter((n) => isSaved(n.id));
 
-  // Open on Saved if there is nothing in Going yet.
-  useEffect(() => {
-    if (nights && !loading && going.length === 0 && saved.length > 0) setTab("saved");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nights, loading]);
+  const tab = requested === "saved" || requested === "going" ? requested
+    : going.length === 0 && saved.length > 0 ? "saved" : "going";
 
   return (
     <>
       <Tabs
         value={tab}
-        onChange={(_, v: TabKey) => setTab(v)}
+        onChange={(_, v: TabKey) => window.history.replaceState(null, "", `?tab=${v}`)}
         aria-label={t("My nights")}
         sx={{
           mb: 3,
@@ -114,7 +119,7 @@ function DancerNights() {
           <FeedSkeleton count={3} />
         ) : tab === "going" ? (
           going.length ? (
-            <NightGrid nights={going} label={t("Nights you're going to")} />
+            <NightGrid nights={going} tab="going" label={t("Nights you're going to")} />
           ) : (
             <Empty
               icon={EventAvailable}
@@ -123,7 +128,7 @@ function DancerNights() {
             />
           )
         ) : saved.length ? (
-          <NightGrid nights={saved} label={t("Saved nights")} />
+          <NightGrid nights={saved} tab="saved" label={t("Saved nights")} />
         ) : (
           <Empty icon={FavoriteBorder} title={t("No saved nights yet")} body={t("Tap the heart on any night to keep it here for later.")} />
         )}

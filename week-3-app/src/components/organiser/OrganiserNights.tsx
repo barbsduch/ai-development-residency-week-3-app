@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/Language";
 // change or cancel with a note, edit, view as dancers, and delete.
 import { useCallback, useEffect, useState } from "react";
 import NextLink from "next/link";
+import { useSearchParams } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import { getSupabase } from "@/lib/supabase/client";
 import { artwork } from "@/lib/nights/artwork";
@@ -34,15 +35,15 @@ import PostAdd from "@mui/icons-material/PostAddOutlined";
 import { useToast } from "@/components/Toast";
 import { StatusBadge } from "@/components/feed/StatusBadge";
 import type { Account } from "@/lib/auth/types";
-import { priceLabel, statusInfo, whenLabel } from "@/lib/nights/format";
-import { confirmTonight, deleteNight, listMyNights, setNightStatus, type OwnNight } from "@/lib/nights/organiser";
+import { priceLabel, statusInfo, venueDate, whenLabel } from "@/lib/nights/format";
+import { confirmTonight, deleteNight, listMyNights, saveError, setNightStatus, type OwnNight } from "@/lib/nights/organiser";
 import type { Night } from "@/lib/nights/types";
 import { color, radius } from "@/theme/tokens";
 
 type TabKey = "upcoming" | "drafts" | "past";
 
-const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString();
-const ended = (n: OwnNight) => new Date(n.ends_at) < new Date();
+const isToday = (iso: string) => venueDate(iso) === venueDate(new Date());
+const ended = (n: OwnNight) => Date.parse(n.ends_at) <= Date.now();
 
 function Thumb({ n }: { n: OwnNight }) {
   return (
@@ -57,7 +58,7 @@ function Thumb({ n }: { n: OwnNight }) {
   );
 }
 
-function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
+function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => Promise<void> }) {
   const { t, locale } = useLanguage();
   const toast = useToast();
   const [attendance, setAttendance] = useState<number | null>(null);
@@ -77,7 +78,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
   const [note, setNote] = useState("");
   const [noteError, setNoteError] = useState<string | null>(null);
   const confirmedToday = n.status === "on" && n.confirmed_at && isToday(n.confirmed_at);
-  const canConfirm = n.published && !ended(n) && isToday(n.starts_at) && n.status !== "cancelled";
+  const canConfirm = n.published && !ended(n) && isToday(n.starts_at) && n.status === "on";
 
   async function run(fn: () => Promise<void>, done: string) {
     setBusy(true);
@@ -86,9 +87,9 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
       await fn();
       toast(done);
       setDialog(null);
-      onChanged();
-    } catch {
-      setError("Couldn't save. Check your connection and try again.");
+      await onChanged();
+    } catch (error) {
+      setError(saveError(error, locale === "es"));
     } finally {
       setBusy(false);
     }
@@ -98,7 +99,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
     <Box component="li" sx={{ listStyle: "none", p: 2, border: `1px solid ${color.border.hairline}`, borderRadius: `${radius.card}px`, bgcolor: color.surface.canvas }}>
       <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
         <Thumb n={n} />
-        <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Box sx={{ minWidth: 0, flex: 1, overflowWrap: "anywhere" }}>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 0.75 }}>
             {!n.published ? (
               <Box component="span" sx={{ px: 1.25, py: 0.5, borderRadius: `${radius.full}px`, border: `1px dashed ${color.border.control}`, fontSize: "0.875rem", fontWeight: 600, color: color.text.secondary }}>
@@ -120,11 +121,11 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
           </Typography>
           {n.status !== "on" && n.status_note ? (
             <Typography variant="body2" sx={{ mt: 0.5, fontWeight: 600 }}>
-              {statusInfo(n as unknown as Night).label}: {n.status_note}
+              {t(statusInfo(n as unknown as Night).label)}: {n.status_note}
             </Typography>
           ) : null}
         </Box>
-        <IconButton aria-label={`${t("More for")} ${n.name}`} aria-haspopup="menu" onClick={(e) => setMenu(e.currentTarget)} sx={{ width: 44, height: 44, mt: -0.5, mr: -1 }}>
+        <IconButton aria-label={`${t("More for")} ${n.name}`} aria-haspopup="menu" disabled={busy} onClick={(e) => setMenu(e.currentTarget)} sx={{ width: 44, height: 44, mt: -0.5, mr: -1 }}>
           <MoreVert />
         </IconButton>
         <Menu anchorEl={menu} open={!!menu} onClose={() => setMenu(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }}>
@@ -133,7 +134,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
               sx={{ minHeight: 44 }}
               onClick={() => {
                 setMenu(null);
-                run(() => setNightStatus(n.id, "on", null), "Back on. Dancers see it as on.");
+                run(() => setNightStatus(n.id, "on", null, n.updated_at), "Back on. Dancers see it as on.");
               }}
             >
               {t("It’s back on")}
@@ -144,6 +145,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
               sx={{ minHeight: 44 }}
               onClick={() => {
                 setMenu(null);
+                setError(null);
                 setKind(n.status === "cancelled" ? "cancelled" : "changed");
                 setNote(n.status_note ?? "");
                 setNoteError(null);
@@ -157,6 +159,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
             sx={{ minHeight: 44, color: color.feedback.error }}
             onClick={() => {
               setMenu(null);
+              setError(null);
               setDialog("delete");
             }}
           >
@@ -165,7 +168,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
         </Menu>
       </Box>
 
-      {error ? (
+      {error && !dialog ? (
         <Alert severity="error" role="alert" sx={{ mt: 2 }}>
           {t(error)}
         </Alert>
@@ -178,7 +181,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
               <CheckCircle aria-hidden="true" /> {t("You confirmed it’s on tonight")}
             </Box>
           ) : (
-            <Button variant="contained" startIcon={<CheckCircle />} disabled={busy} onClick={() => run(() => confirmTonight(n.id), "Confirmed. Dancers see “Confirmed today”.")}>
+            <Button variant="contained" startIcon={<CheckCircle />} disabled={busy} onClick={() => run(() => confirmTonight(n.id, n.updated_at), "Confirmed. Dancers see “Confirmed today”.")}>
               {t("Yes, it’s on tonight")}
             </Button>
           )
@@ -199,7 +202,11 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
           {t("What’s happening?")}
         </DialogTitle>
         <DialogContent>
-          <RadioGroup value={kind} onChange={(e) => setKind(e.target.value as "changed" | "cancelled")} aria-label={t("What's happening")}>
+          {error ? <Alert severity="error" role="alert" sx={{ mb: 2 }}>{t(error)}</Alert> : null}
+          <RadioGroup value={kind} onChange={(e) => {
+            setKind(e.target.value as "changed" | "cancelled");
+            setNoteError(null);
+          }} aria-label={t("What's happening")}>
             <FormControlLabel value="changed" control={<Radio />} label={t("Something changed (time, venue, price…)")} />
             <FormControlLabel value="cancelled" control={<Radio />} label={t("It's cancelled")} />
           </RadioGroup>
@@ -226,7 +233,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
             disabled={busy}
             onClick={() => {
               if (kind === "changed" && !note.trim()) return setNoteError("Tell dancers what changed.");
-              run(() => setNightStatus(n.id, kind, note.trim() || null), kind === "changed" ? "Saved. Dancers see “Changed”." : "Saved. Dancers see “Cancelled”.");
+              run(() => setNightStatus(n.id, kind, note.trim() || null, n.updated_at), kind === "changed" ? "Saved. Dancers see “Changed”." : "Saved. Dancers see “Cancelled”.");
             }}
           >
             {busy ? t("Saving…") : t("Tell dancers")}
@@ -240,6 +247,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
           {t("Delete this night?")}
         </DialogTitle>
         <DialogContent>
+          {error ? <Alert severity="error" role="alert" sx={{ mb: 2 }}>{t(error)}</Alert> : null}
           <Typography>
             <strong>{n.name}</strong> {t("will be removed for everyone. This can’t be undone.")}
             {n.published ? t(" If it's only cancelled, use “Something changed or cancelled” instead, so dancers know.") : ""}
@@ -249,7 +257,7 @@ function NightRow({ n, onChanged }: { n: OwnNight; onChanged: () => void }) {
           <Button variant="outlined" autoFocus onClick={() => setDialog(null)} disabled={busy}>
             {t("Keep it")}
           </Button>
-          <Button variant="contained" color="error" disabled={busy} onClick={() => run(() => deleteNight(n.id), "Night deleted.")}>
+          <Button variant="contained" color="error" disabled={busy} onClick={() => run(() => deleteNight(n.id, n.updated_at), "Night deleted.")}>
             {busy ? t("Deleting…") : t("Delete night")}
           </Button>
         </DialogActions>
@@ -285,7 +293,8 @@ export function OrganiserNights({ account }: { account: Account }) {
   const { t } = useLanguage();
   const [nights, setNights] = useState<OwnNight[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [tab, setTab] = useState<TabKey>("upcoming");
+  const selected = useSearchParams().get("tab");
+  const tab: TabKey = selected === "drafts" || selected === "past" ? selected : "upcoming";
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -325,7 +334,7 @@ export function OrganiserNights({ account }: { account: Account }) {
 
       <Tabs
         value={tab}
-        onChange={(_, v: TabKey) => setTab(v)}
+        onChange={(_, v: TabKey) => window.history.replaceState(null, "", v === "upcoming" ? "/my-nights" : `/my-nights?tab=${v}`)}
         aria-label={t("Your nights")}
         variant="scrollable"
         scrollButtons={false}

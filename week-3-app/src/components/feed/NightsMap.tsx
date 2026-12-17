@@ -14,7 +14,7 @@ import { groupMarkers } from "@/lib/nights/markers";
 import { useEffect, useState } from "react";
 import L from "leaflet";
 import { CircleMarker, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import { CITY_CENTRES, priceLabel, timeRange } from "@/lib/nights/format";
+import { CITY_CENTRES, priceLabel, whenLabel } from "@/lib/nights/format";
 import type { Night, Place } from "@/lib/nights/types";
 import { color } from "@/theme/tokens";
 
@@ -44,11 +44,11 @@ function fit(map: L.Map, nights: Night[], place: Place | null) {
 /** Fits all pins when the list of nights changes, or when "Show all" is pressed. */
 function FitToNights({ nights, place, fitSignal }: { nights: Night[]; place: Place | null; fitSignal: number }) {
   const map = useMap();
-  const key = nights.map((n) => n.id).join(",");
+  const key = nights.map((n) => `${n.id}:${n.latitude},${n.longitude}`).join("|");
   useEffect(() => {
     fit(map, nights, place);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, map, fitSignal]);
+  }, [key, map, place, fitSignal]);
   return null;
 }
 
@@ -90,6 +90,7 @@ export default function NightsMap({
   nights,
   place,
   selectedId,
+  hoverId,
   onSelect,
   fitSignal = 0,
   interactive = true,
@@ -97,6 +98,7 @@ export default function NightsMap({
   nights: Night[];
   place: Place | null;
   selectedId: string | null;
+  hoverId?: string | null;
   onSelect: (id: string | null) => void;
   /** Change this number to fit every pin in view again. */
   fitSignal?: number;
@@ -133,13 +135,13 @@ export default function NightsMap({
           interactive={false}
         />
       ) : null}
-      <Pins nights={nights} selectedId={selectedId} onSelect={onSelect} interactive={interactive} />
+      <Pins nights={nights} selectedId={selectedId} hoverId={hoverId} onSelect={onSelect} interactive={interactive} />
     </MapContainer>
   );
 }
 
-function Pins({ nights, selectedId, onSelect, interactive }: {
-  nights: Night[]; selectedId: string | null; onSelect: (id: string) => void; interactive: boolean;
+function Pins({ nights, selectedId, hoverId, onSelect, interactive }: {
+  nights: Night[]; selectedId: string | null; hoverId?: string | null; onSelect: (id: string) => void; interactive: boolean;
 }) {
   const { t, locale } = useLanguage();
   const map = useMap();
@@ -148,6 +150,7 @@ function Pins({ nights, selectedId, onSelect, interactive }: {
   const groups = groupMarkers(nights, n => map.project([n.latitude, n.longitude], zoom));
   return groups.map(events => {
     const index = events.findIndex(n => n.id === selectedId);
+    const highlighted = index >= 0 || (!selectedId && events.some(n => n.id === hoverId));
     const first = events[0];
     const multiple = events.length > 1;
     const split = events.some(n => n.latitude !== first.latitude || n.longitude !== first.longitude);
@@ -155,7 +158,7 @@ function Pins({ nights, selectedId, onSelect, interactive }: {
     const label = multiple ? String(events.length) : cancelled ? t("Cancelled") : t(priceLabel(first));
     const title = multiple
       ? `${label} ${locale === "es" ? "eventos" : "events"} · ${split ? t("Map") : first.venue_name}`
-      : `${first.name}, ${timeRange(first)}, ${label}`;
+      : `${first.name}, ${whenLabel(first, new Date(), locale)}, ${label}`;
     function select() {
       if (split && zoom < map.getMaxZoom()) {
         const bounds = L.latLngBounds(events.map(n => [n.latitude, n.longitude] as [number, number]));
@@ -169,12 +172,12 @@ function Pins({ nights, selectedId, onSelect, interactive }: {
       <Marker
         key={events.map(n => n.id).join(",")}
         position={[first.latitude, first.longitude]}
-        icon={pinIcon(label, index >= 0, cancelled)}
+        icon={pinIcon(label, highlighted, cancelled)}
         title={title}
         alt={title}
         keyboard={interactive}
         interactive={interactive}
-        zIndexOffset={index >= 0 ? 1000 : 0}
+        zIndexOffset={highlighted ? 1000 : 0}
         eventHandlers={{ click: select }}
       />
     );

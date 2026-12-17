@@ -3,23 +3,28 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import NextLink from "next/link";
 import Snackbar from "@mui/material/Snackbar";
 import { useLanguage } from "./Language";
 import { takeFlash } from "@/lib/helpers";
 
 type Tone = "success" | "warning" | "error";
-const ToastContext = createContext<(message: string, tone?: Tone) => void>(() => {});
+type ToastLink = { label: string; href: string };
+const ToastContext = createContext<(message: string, tone?: Tone, link?: ToastLink) => void>(() => {});
 
 /** Toasts: bottom centre, announced politely to screen readers. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = useState<string | null>(null);
   const [tone, setTone] = useState<Tone>("success");
   const [open, setOpen] = useState(false);
+  const [link, setLink] = useState<ToastLink | null>(null);
   const { t } = useLanguage();
   const pathname = usePathname();
 
-  const show = useCallback((m: string, severity: Tone = "success") => {
+  const show = useCallback((m: string, severity: Tone = "success", action?: ToastLink) => {
     setTone(severity);
+    setLink(action ?? null);
     setMessage(m);
     setOpen(true);
   }, []);
@@ -45,6 +50,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           severity={tone}
           variant="filled"
           onClose={() => setOpen(false)}
+          action={link ? (
+            <Button component={NextLink} href={link.href} onClick={() => setOpen(false)} size="small" sx={{ color: "inherit", fontWeight: 700, textDecoration: "underline", minHeight: 36 }}>
+              {t(link.label)}
+            </Button>
+          ) : undefined}
           sx={tone === "success" ? { bgcolor: "text.primary", color: "background.paper", "& .MuiAlert-icon": { color: "inherit" } } : undefined}
         >
           {message && t(message)}

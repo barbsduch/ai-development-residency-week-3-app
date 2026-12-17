@@ -1,6 +1,6 @@
 "use client";
 
-import { emailFailure } from "@/lib/auth/types";
+import { AuthError, emailFailure } from "@/lib/auth/types";
 import { useLanguage } from "@/components/Language";
 
 import { useRef, useState } from "react";
@@ -11,7 +11,7 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import ArrowBack from "@mui/icons-material/ArrowBack";
-import { FormAlert, FormPage, FormSkeleton, PageTitle, PasswordField } from "@/components/ui";
+import { FormAlert, FormPage, FormSkeleton, LoadError, PageTitle, PasswordField } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { emailError, landingPathFor, passwordError, setFlash, track } from "@/lib/helpers";
 
@@ -95,6 +95,7 @@ export function ResetPasswordView() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   if (status === "loading") return <FormSkeleton />;
+  if (status === "error") return <LoadError onRetry={() => refresh()} />;
   if (!account)
     return (
       <FormPage>
@@ -117,7 +118,13 @@ export function ResetPasswordView() {
       const fresh = await refresh();
       setFlash("Password changed.");
       router.replace(fresh ? landingPathFor(fresh) : "/");
-    } catch {
+    } catch (error) {
+      if (error instanceof AuthError && error.code === "same_password") {
+        setError("Choose a different password from your current one.");
+        setState("idle");
+        inputRef.current?.focus();
+        return;
+      }
       setState("failed");
     }
   }
@@ -134,8 +141,8 @@ export function ResetPasswordView() {
           autoComplete="new-password"
           value={password}
           inputRef={inputRef}
-          onChange={(e) => setPassword(e.target.value)}
-          onBlur={() => password && setError(passwordError(password))}
+          onChange={(e) => { setPassword(e.target.value); setError(null); }}
+          onBlur={() => password && !error && setError(passwordError(password))}
           error={!!error}
           helperText={t(error ?? "At least 8 characters.")}
         />

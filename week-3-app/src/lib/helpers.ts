@@ -125,7 +125,7 @@ const RETURN_NIGHT = "dt-return-night";
 const SAVE_ON_RETURN = "dt-save-on-return";
 const nightPath = /^\/nights\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-type ReturnNight = { path: string; save: boolean; name?: string; expires: number; owner?: string };
+type ReturnNight = { path: string; save: boolean; going?: boolean; name?: string; expires: number; owner?: string };
 
 function readNight(store: Storage, key: string): ReturnNight | null {
   const raw = store.getItem(key);
@@ -139,11 +139,11 @@ export function nightQuery(path: string | null) {
   return path && nightPath.test(path) ? `?next=${encodeURIComponent(path)}` : "";
 }
 
-export function rememberNight(path: string | null, save = false, name?: string) {
+export function rememberNight(path: string | null, save = false, name?: string, going = false) {
   try {
     sessionStorage.removeItem(SAVE_ON_RETURN);
     if (path && nightPath.test(path)) {
-      sessionStorage.setItem(RETURN_NIGHT, JSON.stringify({ path, save, name, expires: Date.now() + 3600000 }));
+      sessionStorage.setItem(RETURN_NIGHT, JSON.stringify({ path, save, going, name, expires: Date.now() + 3600000 }));
     } else {
       sessionStorage.removeItem(RETURN_NIGHT);
     }
@@ -168,7 +168,7 @@ export function bindNightToAccount(expected: string | null, owner: string, await
     // Only a successful signup may cross tabs, since email opens a new one.
     // Omit the display name and link this request to the signup's user ID.
     const store = awaitingEmail ? localStorage : sessionStorage;
-    store.setItem(RETURN_NIGHT, JSON.stringify({ path: night.path, save: night.save, expires: night.expires, owner }));
+    store.setItem(RETURN_NIGHT, JSON.stringify({ path: night.path, save: night.save, going: night.going, expires: night.expires, owner }));
   } catch { /* Storage may be disabled. */ }
 }
 
@@ -186,19 +186,20 @@ export function takeNight(owner: string): string | null {
     const night = readNight(sessionStorage, RETURN_NIGHT);
     rememberNight(null);
     if (!owner || night?.owner !== owner) return null;
-    if (night.save === true) sessionStorage.setItem(SAVE_ON_RETURN, JSON.stringify(night));
+    if (night.save === true || night.going === true) sessionStorage.setItem(SAVE_ON_RETURN, JSON.stringify(night));
     return night.path;
   } catch {
     return null;
   }
 }
 
-export function takeSaveRequest(id: string, owner: string): boolean {
+export function takePlanRequest(id: string, owner: string): "saved" | "going" | null {
   try {
     const night = readNight(sessionStorage, SAVE_ON_RETURN);
     sessionStorage.removeItem(SAVE_ON_RETURN);
-    return !!owner && night?.owner === owner && night.path === `/nights/${id}` && night.save === true;
+    if (!owner || night?.owner !== owner || night.path !== `/nights/${id}`) return null;
+    return night.save === true ? "saved" : night.going === true ? "going" : null;
   } catch {
-    return false;
+    return null;
   }
 }
