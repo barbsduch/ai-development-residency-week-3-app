@@ -280,6 +280,8 @@ export const spanish: Record<string, string> = {
   "Where dancers buy a ticket, for example Eventbrite or your website.": "Dónde comprar la entrada, por ejemplo Eventbrite o tu web.",
   "Get tickets": "Comprar entradas",
   "Good to know": "Bueno saber",
+  "List follows the map": "La lista sigue el mapa",
+  "Tap a pin": "Toca un marcador",
   "new since your last visit": "nuevos desde tu última visita",
   "new dancer going since your last visit": "bailarín nuevo desde tu última visita",
   "new dancers going since your last visit": "bailarines nuevos desde tu última visita",

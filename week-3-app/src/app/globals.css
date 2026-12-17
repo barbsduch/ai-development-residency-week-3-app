@@ -78,3 +78,27 @@ html.dark {
   .entry-layout { border-radius: 20px; }
   .entry-art { min-height: 72px; }
 }
+
+/* Map pins: centred on the venue with a small tail pointing at it. */
+.dt-pin-wrap { background: none; border: 0; }
+.dt-pin {
+  position: absolute; left: 0; top: 0;
+  transform: translate(-50%, calc(-100% - 7px));
+  display: inline-block; padding: 6px 11px; border-radius: 9999px;
+  background: var(--mui-palette-background-paper); color: var(--mui-palette-text-primary);
+  border: 1px solid var(--dt-control);
+  font: 700 13.5px/1.2 var(--font-inter), system-ui, sans-serif; white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(20, 10, 40, .18), 0 6px 14px -6px rgba(20, 10, 40, .35);
+  transition: transform 150ms, background-color 150ms;
+}
+.dt-pin::after {
+  content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px;
+  transform: translateX(-50%) rotate(45deg); background: inherit;
+  border-right: inherit; border-bottom: inherit;
+}
+.dt-pin.is-group { background: var(--mui-palette-primary-main); color: var(--mui-palette-primary-contrastText); border-color: transparent; }
+.dt-pin.is-selected { background: var(--mui-palette-text-primary); color: var(--mui-palette-background-paper); border-color: transparent; transform: translate(-50%, calc(-100% - 7px)) scale(1.12); }
+.dt-pin.is-cancelled { text-decoration: line-through; }
+.leaflet-marker-icon:hover .dt-pin:not(.is-selected) { transform: translate(-50%, calc(-100% - 7px)) scale(1.06); }
+.leaflet-marker-icon:focus-visible { outline: none; }
+.leaflet-marker-icon:focus-visible .dt-pin { outline: 2px solid var(--mui-palette-primary-main); outline-offset: 3px; }

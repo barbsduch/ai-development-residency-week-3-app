@@ -1,6 +1,6 @@
 "use client";
 
-// Map of nights. Free OpenStreetMap tiles through Leaflet (no key needed).
+// Map of nights. Free OpenFreeMap vector tiles drawn by MapLibre inside Leaflet (no key needed).
 // Loaded only in the browser (see NightsMapLazy) because Leaflet needs `window`.
 //
 // How it works:
@@ -9,25 +9,75 @@
 // - A selected pin turns dark and comes to the front; the map pans to it if it is off screen.
 // - "Show all" fits every pin in view. With "near me", a blue dot marks where you are.
 import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
+import "@maplibre/maplibre-gl-leaflet";
+import { setWorkerUrl } from "maplibre-gl";
+
+// The worker file is copied to /public by scripts/copy-maplibre-worker.mjs.
+setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 import { useLanguage } from "@/components/Language";
 import { groupMarkers } from "@/lib/nights/markers";
 import { useEffect, useState } from "react";
 import L from "leaflet";
-import { CircleMarker, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { CircleMarker, MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
 import { CITY_CENTRES, priceLabel, whenLabel } from "@/lib/nights/format";
 import type { Night, Place } from "@/lib/nights/types";
-import { color } from "@/theme/tokens";
 
-function pinIcon(label: string, selected: boolean, cancelled: boolean) {
-  const bg = selected ? color.text.primary : color.surface.canvas;
-  const fg = selected ? color.surface.canvas : color.text.primary;
-  const scale = selected ? "transform:scale(1.12);" : "";
+/**
+ * Pins, Airbnb style: a white price pill for one night, a brand-purple pill with
+ * a count for several. The chosen pin turns ink and grows. A small tail points
+ * at the exact venue. Styling lives in globals.css (.dt-pin).
+ */
+function pinIcon(label: string, selected: boolean, cancelled: boolean, group: boolean) {
+  const kind = selected ? "is-selected" : group ? "is-group" : "";
   return L.divIcon({
-    className: "dt-pin",
-    html: `<span style="display:inline-block;padding:6px 10px;border-radius:9999px;background:${bg};color:${fg};border:1px solid ${selected ? color.text.primary : color.border.control};font:600 14px/1.2 var(--font-inter),system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18);${scale}${cancelled ? "text-decoration:line-through;" : ""}">${label}</span>`,
+    className: "dt-pin-wrap",
+    html: `<span class="dt-pin ${kind}${cancelled ? " is-cancelled" : ""}">${label}</span>`,
     iconSize: undefined,
-    iconAnchor: [24, 16],
+    iconAnchor: [0, 0],
   });
+}
+
+/**
+ * Sharp vector base map from OpenFreeMap (free, no key, no limits), drawn by
+ * MapLibre inside Leaflet. Crisp on every screen; light or dark to match the site.
+ */
+function VectorBaseMap({ dark }: { dark: boolean }) {
+  const map = useMap();
+  useEffect(() => {
+    const layer = (L as unknown as { maplibreGL: (o: { style: string; attribution: string }) => L.Layer }).maplibreGL({
+      style: `https://tiles.openfreemap.org/styles/${dark ? "dark" : "positron"}`,
+      attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+    });
+    layer.addTo(map);
+    return () => { layer.remove(); };
+  }, [map, dark]);
+  return null;
+}
+
+/** Follows the site's light or dark theme. */
+function useDarkMap() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const html = document.documentElement;
+    const read = () => setDark(html.classList.contains("dark"));
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, []);
+  return dark;
+}
+
+/** Tells the page which area the map shows, so the list can follow it. */
+function WatchBounds({ onBounds }: { onBounds: (b: L.LatLngBounds) => void }) {
+  const map = useMap();
+  useMapEvents({ moveend: () => onBounds(map.getBounds()) });
+  useEffect(() => {
+    const id = window.setTimeout(() => onBounds(map.getBounds()), 400);
+    return () => window.clearTimeout(id);
+  }, [map, onBounds]);
+  return null;
 }
 
 function fit(map: L.Map, nights: Night[], place: Place | null) {
@@ -94,6 +144,7 @@ export default function NightsMap({
   onSelect,
   fitSignal = 0,
   interactive = true,
+  onBounds,
 }: {
   nights: Night[];
   place: Place | null;
@@ -104,8 +155,11 @@ export default function NightsMap({
   fitSignal?: number;
   /** false = a fixed map (night details page). */
   interactive?: boolean;
+  /** Called with the visible area after every pan or zoom. */
+  onBounds?: (b: L.LatLngBounds) => void;
 }) {
   const start = CITY_CENTRES.edinburgh;
+  const dark = useDarkMap();
   const selected = nights.find((n) => n.id === selectedId) ?? null;
   return (
     <MapContainer
@@ -115,10 +169,8 @@ export default function NightsMap({
       style={{ width: "100%", height: "100%" }}
       attributionControl
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <VectorBaseMap dark={dark} />
+      {onBounds ? <WatchBounds onBounds={onBounds} /> : null}
       <FitToNights nights={nights} place={place} fitSignal={fitSignal} />
       <KeepSized />
       {interactive ? (
@@ -155,7 +207,10 @@ function Pins({ nights, selectedId, hoverId, onSelect, interactive }: {
     const multiple = events.length > 1;
     const split = events.some(n => n.latitude !== first.latitude || n.longitude !== first.longitude);
     const cancelled = !multiple && first.status === "cancelled";
-    const label = multiple ? String(events.length) : cancelled ? t("Cancelled") : t(priceLabel(first));
+    const nightsWord = locale === "es" ? "eventos" : "nights";
+    const label = multiple
+      ? split ? `${events.length} ${nightsWord}` : `${t(priceLabel(first))} · ${events.length}`
+      : cancelled ? t("Cancelled") : t(priceLabel(first));
     const title = multiple
       ? `${label} ${locale === "es" ? "eventos" : "events"} · ${split ? t("Map") : first.venue_name}`
       : `${first.name}, ${whenLabel(first, new Date(), locale)}, ${label}`;
@@ -172,7 +227,7 @@ function Pins({ nights, selectedId, hoverId, onSelect, interactive }: {
       <Marker
         key={events.map(n => n.id).join(",")}
         position={[first.latitude, first.longitude]}
-        icon={pinIcon(label, highlighted, cancelled)}
+        icon={pinIcon(label, highlighted, cancelled, multiple && split)}
         title={title}
         alt={title}
         keyboard={interactive}
