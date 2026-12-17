@@ -37,6 +37,8 @@ export interface Night {
   source_url: string | null;
   /** Organiser's own ticket page, if any. */
   ticket_url: string | null;
+  /** "Good to know" details from the dancer survey. Every key is optional. */
+  details: NightDetails;
   going_count: number;
 }
 
@@ -57,3 +59,14 @@ export interface Filters {
 }
 
 export const EMPTY_FILTERS: Filters = { query: "", when: "any", styles: [], level: null, freeOnly: false };
+
+export interface NightDetails {
+  music?: string;
+  partner_needed?: boolean;
+  dress?: string;
+  payment?: string;
+  accessibility?: string;
+  parking?: string;
+  lgbtq_friendly?: boolean;
+  switch_friendly?: boolean;
+}

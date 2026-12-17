@@ -22,6 +22,15 @@ export interface Draft {
   free: boolean;
   price: string;
   price_note: string;
+  /** "Good to know": every one optional. */
+  music: string;
+  partner: "" | "yes" | "no";
+  lgbtq: boolean;
+  switching: boolean;
+  dress: string;
+  payment: string;
+  accessibility: string;
+  parking: string;
 }
 
 export const EMPTY: Draft = {
@@ -44,6 +53,14 @@ export const EMPTY: Draft = {
   free: false,
   price: "",
   price_note: "",
+  music: "",
+  partner: "",
+  lgbtq: false,
+  switching: false,
+  dress: "",
+  payment: "",
+  accessibility: "",
+  parking: "",
 };
 
 export function fromNight(n: OwnNight): Draft {
@@ -51,6 +68,14 @@ export function fromNight(n: OwnNight): Draft {
     image_url: n.image_url,
     source_url: n.source_url ?? "",
     ticket_url: n.ticket_url ?? "",
+    music: n.details?.music ?? "",
+    partner: n.details?.partner_needed === undefined ? "" : n.details.partner_needed ? "yes" : "no",
+    lgbtq: !!n.details?.lgbtq_friendly,
+    switching: !!n.details?.switch_friendly,
+    dress: n.details?.dress ?? "",
+    payment: n.details?.payment ?? "",
+    accessibility: n.details?.accessibility ?? "",
+    parking: n.details?.parking ?? "",
     name: n.name,
     date: venueDate(n.starts_at),
     start: venueTime(n.starts_at),
@@ -154,5 +179,22 @@ export function parseNight(d: Draft, existing: OwnNight | null, es = false, now 
     image_url: d.image_url,
     source_url: link || null,
     ticket_url: tickets || null,
+    details: detailsFrom(d),
   } };
+}
+
+/** Keep only what the organiser filled in, each trimmed to a sensible length. */
+export function detailsFrom(d: Draft): NightInput["details"] {
+  const text = (v: string) => v.trim().slice(0, 120) || undefined;
+  const out: NightInput["details"] = {
+    music: text(d.music),
+    dress: text(d.dress),
+    payment: text(d.payment),
+    accessibility: text(d.accessibility),
+    parking: text(d.parking),
+    partner_needed: d.partner === "" ? undefined : d.partner === "yes",
+    lgbtq_friendly: d.lgbtq || undefined,
+    switch_friendly: d.switching || undefined,
+  };
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as NightInput["details"];
 }

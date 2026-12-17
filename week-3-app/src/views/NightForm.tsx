@@ -15,6 +15,10 @@ import CircularProgress from "@mui/material/CircularProgress";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Skeleton from "@mui/material/Skeleton";
+import FormControl from "@mui/material/FormControl";
+import FormLabel from "@mui/material/FormLabel";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import ArrowBack from "@mui/icons-material/ArrowBack";
@@ -94,6 +98,11 @@ function Form({ existing }: { existing: OwnNight | null }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
+  const [moreOpen, setMoreOpen] = useState(false);
+  // Existing nights with details open the section straight away.
+  useEffect(() => {
+    if (d.music || d.partner || d.lgbtq || d.switching || d.dress || d.payment || d.accessibility || d.parking) setMoreOpen(true);
+  }, [d.music, d.partner, d.lgbtq, d.switching, d.dress, d.payment, d.accessibility, d.parking]);
   function set<K extends keyof Draft>(k: K, v: Draft[K]) {
     const moved = k === "address" || k === "city";
     if (moved) {
@@ -418,6 +427,34 @@ function Form({ existing }: { existing: OwnNight | null }) {
             />
           ) : null}
           <TextField label={t("Price note (optional)")} placeholder={t("£4 before 9:30pm")} value={d.price_note} onChange={(e) => set("price_note", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+        </Section>
+
+        <Section title={t("Good to know")} hint={t("Optional. Newcomers told us these help them decide.")}>
+          {!moreOpen ? (
+            <Button variant="outlined" size="small" onClick={() => setMoreOpen(true)} aria-expanded={false} sx={{ alignSelf: "flex-start" }}>
+              {t("Add details")}
+            </Button>
+          ) : (
+            <Box sx={{ display: "grid", gap: 2 }}>
+              <TextField label={t("Music")} placeholder={t("About 60% bachata, 40% salsa")} value={d.music} onChange={(e) => set("music", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+              <FormControl>
+                <FormLabel id="f-partner">{t("Do dancers need a partner?")}</FormLabel>
+                <RadioGroup row aria-labelledby="f-partner" value={d.partner} onChange={(e) => set("partner", e.target.value as Draft["partner"])}>
+                  <FormControlLabel value="no" control={<Radio />} label={t("No partner needed")} />
+                  <FormControlLabel value="yes" control={<Radio />} label={t("Bring a partner")} />
+                  <FormControlLabel value="" control={<Radio />} label={t("Don’t say")} />
+                </RadioGroup>
+              </FormControl>
+              <Box>
+                <FormControlLabel control={<Checkbox checked={d.lgbtq} onChange={(e) => set("lgbtq", e.target.checked)} />} label={t("LGBTQ+ friendly")} />
+                <FormControlLabel control={<Checkbox checked={d.switching} onChange={(e) => set("switching", e.target.checked)} />} label={t("Lead or follow, switching welcome")} />
+              </Box>
+              <TextField label={t("What to wear")} placeholder={t("Comfy clothes and shoes that turn")} value={d.dress} onChange={(e) => set("dress", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+              <TextField label={t("Payment")} placeholder={t("Card or cash at the door")} value={d.payment} onChange={(e) => set("payment", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+              <TextField label={t("Access")} placeholder={t("Step-free entry, seating around the floor")} value={d.accessibility} onChange={(e) => set("accessibility", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+              <TextField label={t("Parking")} placeholder={t("Free street parking after 6.30pm")} value={d.parking} onChange={(e) => set("parking", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+            </Box>
+          )}
         </Section>
 
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, justifyContent: "flex-end", pt: 3 }}>
