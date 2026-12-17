@@ -82,14 +82,15 @@ export interface AuthBackend {
   /** Returns the signed-in account, or null when signed out. */
   getAccount(): Promise<Account | null>;
   /** Called whenever sign-in state changes. Returns an unsubscribe function. */
-  onChange(listener: () => void): () => void;
+  onChange(listener: (userId: string | null) => void): () => void;
 
-  signUp(input: SignUpInput): Promise<void>;
+  signUp(input: SignUpInput): Promise<{ userId: string; signedIn: boolean }>;
   resendConfirmation(email: string): Promise<void>;
   /** Handles the link in the confirm or reset email. Throws link_expired. */
   handleEmailLink(params: URLSearchParams): Promise<"signup" | "recovery">;
 
-  signIn(email: string, password: string): Promise<Account>;
+  /** Returns the authenticated user ID. The caller refreshes the account once. */
+  signIn(email: string, password: string): Promise<string>;
   /** Ends the session on this device only (FR-6). */
   signOut(): Promise<void>;
 

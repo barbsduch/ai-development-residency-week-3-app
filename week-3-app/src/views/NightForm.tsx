@@ -26,8 +26,9 @@ import { useToast } from "@/components/Toast";
 import { ContentPage, FormAlert } from "@/components/ui";
 import { pillOn } from "@/components/feed/FeedFilters";
 import type { City } from "@/lib/auth/types";
+import { EMPTY, fromNight, parseNight, type Draft, type Errors } from "@/lib/nights/nightForm";
 import { CITY_CENTRES } from "@/lib/nights/format";
-import { createNight, findAddress, getMyNight, updateNight, uploadNightImage, type NightInput, type OwnNight } from "@/lib/nights/organiser";
+import { createNight, findAddress, getMyNight, saveError, updateNight, uploadNightImage, type NightInput, type OwnNight } from "@/lib/nights/organiser";
 import { CITIES, DANCE_LEVELS, DANCE_STYLES } from "@/lib/options";
 import { color, radius } from "@/theme/tokens";
 
@@ -35,131 +36,6 @@ const PinPicker = dynamic(() => import("@/components/organiser/PinPicker"), {
   ssr: false,
   loading: () => <Skeleton variant="rectangular" sx={{ width: "100%", height: "100%" }} />,
 });
-
-// ---------- date and time helpers (the organiser's own clock) ----------
-const pad = (n: number) => String(n).padStart(2, "0");
-const toDate = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-const toTime = (iso: string) => {
-  const d = new Date(iso);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-function combine(date: string, time: string, nextDay = false) {
-  const [y, m, d] = date.split("-").map(Number);
-  const [h, min] = time.split(":").map(Number);
-  return new Date(y, m - 1, d + (nextDay ? 1 : 0), h, min).toISOString();
-}
-
-interface Draft {
-  image_url: string | null;
-  source_url: string;
-  name: string;
-  date: string;
-  start: string;
-  end: string;
-  venue_name: string;
-  address: string;
-  city: City | "";
-  latitude: number | null;
-  longitude: number | null;
-  styles: NightInput["styles"];
-  level: NightInput["level"];
-  class_before: string;
-  description: string;
-  free: boolean;
-  price: string;
-  price_note: string;
-}
-
-const EMPTY: Draft = {
-  image_url: null,
-  source_url: "",
-  name: "",
-  date: "",
-  start: "21:00",
-  end: "01:00",
-  venue_name: "",
-  address: "",
-  city: "",
-  latitude: null,
-  longitude: null,
-  styles: [],
-  level: null,
-  class_before: "",
-  description: "",
-  free: false,
-  price: "",
-  price_note: "",
-};
-
-function fromNight(n: OwnNight): Draft {
-  return {
-    image_url: n.image_url,
-    source_url: n.source_url ?? "",
-    name: n.name,
-    date: toDate(n.starts_at),
-    start: toTime(n.starts_at),
-    end: toTime(n.ends_at),
-    venue_name: n.venue_name,
-    address: n.address,
-    city: n.city,
-    latitude: n.latitude,
-    longitude: n.longitude,
-    styles: n.styles,
-    level: n.level,
-    class_before: n.class_before ?? "",
-    description: n.description ?? "",
-    free: n.price_pence === 0,
-    price: n.price_pence ? (n.price_pence / 100).toFixed(2).replace(/\.00$/, "") : "",
-    price_note: n.price_note ?? "",
-  };
-}
-
-type Errors = Partial<Record<"name" | "date" | "start" | "end" | "venue_name" | "address" | "city" | "pin" | "styles" | "price" | "source_url", string>>;
-
-function validate(d: Draft): Errors {
-  const e: Errors = {};
-  if (!d.name.trim()) e.name = "Enter the name of the night.";
-  if (!d.date) e.date = "Choose the date.";
-  else if (new Date(`${d.date}T23:59`) < new Date(new Date().toDateString())) e.date = "Choose today or a later date.";
-  if (!d.start) e.start = "Enter the start time.";
-  if (!d.end) e.end = "Enter the end time.";
-  if (!d.venue_name.trim()) e.venue_name = "Enter the venue name.";
-  if (!d.address.trim()) e.address = "Enter the address.";
-  if (!d.city) e.city = "Choose the city.";
-  if (d.latitude === null) e.pin = "Find the address on the map, so dancers can see where it is.";
-  if (d.styles.length === 0) e.styles = "Pick at least one dance.";
-  if (!d.free) {
-    const p = Number(d.price);
-    if (!d.price || !Number.isFinite(p) || !/^\d+(?:\.\d{1,2})?$/.test(d.price) || p <= 0) e.price = "Enter the price in pounds, for example 6 or 6.50. Or tick “Free entry”.";
-  }
-  if (d.source_url && !/^https?:\/\/\S+\.\S+/.test(d.source_url.trim())) e.source_url = "Enter a full link starting with https://";
-  return e;
-}
-
-function toInput(d: Draft): NightInput {
-  const nextDay = d.end <= d.start; // e.g. 21:00 to 01:00
-  return {
-    name: d.name.trim(),
-    starts_at: combine(d.date, d.start),
-    ends_at: combine(d.date, d.end, nextDay),
-    venue_name: d.venue_name.trim(),
-    address: d.address.trim(),
-    city: d.city as City,
-    latitude: Number(d.latitude!.toFixed(6)),
-    longitude: Number(d.longitude!.toFixed(6)),
-    price_pence: d.free ? 0 : Math.round(Number(d.price) * 100),
-    price_note: d.price_note.trim() || null,
-    styles: d.styles,
-    level: d.level,
-    class_before: d.class_before.trim() || null,
-    description: d.description.trim() || null,
-    image_url: d.image_url,
-    source_url: d.source_url.trim() || null,
-  };
-}
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   const id = `sec-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
@@ -175,10 +51,12 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 function Form({ existing }: { existing: OwnNight | null }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const es = locale === "es";
   const router = useRouter();
   const toast = useToast();
-  const [d, setD] = useState<Draft>(existing ? fromNight(existing) : EMPTY);
+  const [initial] = useState(() => existing ? fromNight(existing) : EMPTY);
+  const [d, setD] = useState<Draft>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState<null | "draft" | "publish">(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -187,8 +65,52 @@ function Form({ existing }: { existing: OwnNight | null }) {
   const [finding, setFinding] = useState<"idle" | "busy" | "notfound">("idle");
   const fileRef = useRef<HTMLInputElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
-  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
+  const lookup = useRef<AbortController | null>(null);
+  const submitted = useRef(false);
   const published = existing?.published ?? false;
+  const disabled = !!saving || uploading || finding === "busy";
+  const dirty = uploading || JSON.stringify(d) !== JSON.stringify(initial);
+  const fallback = d.city && d.city !== "other" ? CITY_CENTRES[d.city] : CITY_CENTRES.edinburgh;
+  const pin = d.latitude !== null && d.longitude !== null
+    ? { latitude: d.latitude, longitude: d.longitude }
+    : finding === "notfound" ? fallback : null;
+  const back = existing && !published ? "/my-nights?tab=drafts" : "/my-nights";
+
+  useEffect(() => () => lookup.current?.abort(), []);
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event: BeforeUnloadEvent) {
+      if (!submitted.current) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function set<K extends keyof Draft>(k: K, v: Draft[K]) {
+    const moved = k === "address" || k === "city";
+    if (moved) {
+      lookup.current?.abort();
+      setFinding("idle");
+    }
+    setD((x) => ({ ...x, [k]: v, ...(moved ? { latitude: null, longitude: null } : {}) }));
+    setErrors((x) => ({
+      ...x, [k]: undefined,
+      ...(moved ? { pin: undefined } : {}),
+      ...(k === "free" ? { price: undefined } : {}),
+      ...(k === "date" || k === "start" || k === "end" ? { date: undefined, start: undefined, end: undefined } : {}),
+    }));
+  }
+
+  function movePin(latitude: number, longitude: number) {
+    if (saving) return;
+    lookup.current?.abort();
+    setFinding("idle");
+    setD((x) => ({ ...x, latitude, longitude }));
+    setErrors((x) => ({ ...x, pin: undefined }));
+  }
 
   async function pickPhoto(file: File | undefined) {
     if (!file) return;
@@ -205,49 +127,57 @@ function Form({ existing }: { existing: OwnNight | null }) {
   }
 
   async function locate() {
-    const q = [d.venue_name, d.address, d.city && d.city !== "other" ? CITIES.find((c) => c.value === d.city)?.label : ""].filter(Boolean).join(", ");
     if (!d.address.trim()) return setErrors((x) => ({ ...x, address: "Enter the address first." }));
+    if (!d.city) return setErrors((x) => ({ ...x, city: "Choose the city." }));
+    const city = d.city === "other" ? "" : CITIES.find((c) => c.value === d.city)?.label;
+    const q = [d.address.trim(), city].filter(Boolean).join(", ");
+    lookup.current?.abort();
+    const request = new AbortController();
+    lookup.current = request;
     setFinding("busy");
+    const timer = window.setTimeout(() => request.abort(), 8000);
     try {
-      const hit = (await findAddress(q)) ?? (await findAddress(d.address));
-      if (hit) {
-        setD((x) => ({ ...x, latitude: hit.latitude, longitude: hit.longitude }));
-        setErrors((x) => ({ ...x, pin: undefined }));
-        setFinding("idle");
-      } else {
-        // Not found: drop the pin in the city centre so they can drag it.
-        const c = d.city && d.city !== "other" ? CITY_CENTRES[d.city] : CITY_CENTRES.edinburgh;
-        setD((x) => ({ ...x, latitude: c.latitude, longitude: c.longitude }));
-        setFinding("notfound");
-      }
-    } catch {
-      setFinding("notfound");
+      const hit = await findAddress(q, request.signal).catch(() => null);
+      // Ignore stale results. A city centre is only a map starting point, never a saved pin.
+      if (lookup.current !== request) return;
+      if (hit) movePin(hit.latitude, hit.longitude);
+      else setFinding("notfound");
+    } finally {
+      window.clearTimeout(timer);
     }
   }
 
   async function save(publish: boolean) {
-    const e = validate(d);
+    if (disabled) return;
+    const { errors: e, input } = parseNight(d, existing, es);
     setErrors(e);
     setFormError(null);
-    const first = Object.keys(e)[0];
-    if (first) {
+    if (!input) {
+      const first = Object.keys(e)[0];
       document.getElementById(`f-${first}`)?.focus();
       return;
     }
     setSaving(publish ? "publish" : "draft");
     try {
-      const input = toInput(d);
       if (existing) {
-        await updateNight(existing.id, { ...input, published: publish });
-        toast(publish ? (published ? "Changes saved." : "Published. Dancers can see it now.") : "Saved as a draft.");
+        const reset = !publish || existing.starts_at !== input.starts_at || existing.ends_at !== input.ends_at ||
+          existing.address !== input.address || existing.city !== input.city || existing.venue_name !== input.venue_name ||
+          existing.latitude !== input.latitude || existing.longitude !== input.longitude;
+        await updateNight(existing.id, { ...input, published: publish, ...(reset ? { confirmed_at: null } : {}) }, existing.updated_at);
+        if (publish && existing.status === "cancelled") {
+          toast(es ? "Cambios guardados. El evento sigue cancelado." : "Changes saved. This night is still cancelled.", "warning");
+        } else {
+          toast(publish ? (published ? "Changes saved." : "Published. Dancers can see it now.") : "Saved as a draft.");
+        }
       } else {
         await createNight(input, publish);
         toast(publish ? "Published. Dancers can see it now." : "Saved as a draft. Only you can see it.");
       }
-      router.push("/my-nights");
-    } catch {
+      submitted.current = true;
+      router.replace(publish ? "/my-nights" : "/my-nights?tab=drafts");
+    } catch (error) {
       setSaving(null);
-      setFormError("Couldn't save. Check your connection and try again.");
+      setFormError(saveError(error, es));
       setTimeout(() => alertRef.current?.focus(), 0);
     }
   }
@@ -256,7 +186,11 @@ function Form({ existing }: { existing: OwnNight | null }) {
 
   return (
     <ContentPage width={760}>
-      <Button variant="text" component={NextLink} href="/my-nights" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 1 }}>
+      <Button variant="text" component={NextLink} href={back} startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 1 }}
+        disabled={!!saving}
+        onNavigate={(event: { preventDefault(): void }) => {
+          if (dirty && !window.confirm(es ? "¿Quieres descartar los cambios sin guardar?" : "Discard your unsaved changes?")) event.preventDefault();
+        }}>
         {t("Your nights")}
       </Button>
       <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
@@ -270,13 +204,19 @@ function Form({ existing }: { existing: OwnNight | null }) {
           : t("Fill in what dancers need to decide. You can save a draft and publish later.")}
       </Typography>
 
+      {existing?.status === "cancelled" ? (
+        <Alert severity="warning" sx={{ mt: 2 }}>
+          {es ? "El evento seguirá cancelado al guardar. Para reactivarlo, ve al menú de Tus eventos después de publicar."
+            : "Saving keeps this night cancelled. To put it back on, use the menu in Your nights after publishing."}
+        </Alert>
+      ) : null}
       {formError ? (
         <Box sx={{ mt: 3 }}>
           <FormAlert ref={alertRef}>{t(formError)}</FormAlert>
         </Box>
       ) : null}
 
-      <Box component="form" noValidate onSubmit={(e) => e.preventDefault()}>
+      <Box component="form" noValidate onSubmit={(e) => e.preventDefault()} inert={!!saving} aria-busy={!!saving}>
         <Section title={t("Photo")}>
           <Box
             sx={{
@@ -310,7 +250,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
               {d.image_url ? t("Change photo") : t("Add a photo")}
             </Button>
             {d.image_url ? (
-              <Button variant="text" startIcon={<DeleteOutline />} onClick={() => set("image_url", null)}>
+              <Button variant="text" startIcon={<DeleteOutline />} disabled={uploading} onClick={() => set("image_url", null)}>
                 {t("Remove photo")}
               </Button>
             ) : null}
@@ -337,7 +277,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
           />
         </Section>
 
-        <Section title={t("The basics")}>
+        <Section title={t("The basics")} hint={es ? "Indica la hora local del Reino Unido." : "Enter dates and times in UK local time."}>
           <TextField id="f-name" label={t("Name of the night")} required value={d.name} onChange={(e) => set("name", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} {...err("name")} />
           <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "2fr 1fr 1fr" } }}>
             <TextField id="f-date" label={t("Date")} type="date" required value={d.date} onChange={(e) => set("date", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...err("date")} />
@@ -351,7 +291,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
               onChange={(e) => set("end", e.target.value)}
               slotProps={{ inputLabel: { shrink: true } }}
               {...err("end")}
-              helperText={errors.end ? t(errors.end) : (d.end && d.start && d.end <= d.start ? t("Ends the next morning.") : " ")}
+              helperText={errors.end ? t(errors.end) : (d.end && d.start && d.end < d.start ? t("Ends the next morning.") : " ")}
             />
           </Box>
         </Section>
@@ -387,13 +327,14 @@ function Form({ existing }: { existing: OwnNight | null }) {
               </Typography>
             ) : null}
           </Box>
-          {d.latitude !== null && d.longitude !== null ? (
+          {pin ? (
             <Box>
               <Box sx={{ height: { xs: 240, sm: 300 }, borderRadius: `${radius.card}px`, overflow: "hidden", border: `1px solid ${color.border.hairline}`, position: "relative", zIndex: 0 }}>
-                <PinPicker latitude={d.latitude} longitude={d.longitude} onMove={(lat, lng) => setD((x) => ({ ...x, latitude: lat, longitude: lng }))} />
+                <PinPicker latitude={pin.latitude} longitude={pin.longitude} onMove={movePin} />
               </Box>
               <Typography variant="body2" sx={{ color: color.text.muted, mt: 1 }}>
-                {t("Not quite right? Drag the pin, or tap the map where the venue is.")}
+                {es ? "Usa las flechas para mover el mapa y pulsa Intro para colocar el marcador en el centro."
+                  : "You can also use the arrow keys to pan the map and press Enter to place the pin in the centre."}
               </Typography>
             </Box>
           ) : null}
@@ -415,7 +356,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
                     onClick={() => set("styles", on ? d.styles.filter((x) => x !== s.value) : [...d.styles, s.value])}
                     sx={{ borderRadius: `${radius.full}px`, px: 2, minHeight: 44, ...(on ? pillOn : null) }}
                   >
-                    {s.label}
+                    {t(s.label)}
                   </Button>
                 );
               })}
@@ -455,7 +396,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
               label={t("Price (£)")}
               inputMode="decimal"
               value={d.price}
-              onChange={(e) => set("price", e.target.value.replace(",", ".").replace(/[^0-9.]/g, ""))}
+              onChange={(e) => set("price", e.target.value)}
               sx={{ maxWidth: 220 }}
               {...err("price")}
             />
@@ -515,7 +456,7 @@ function EditLoader({ id }: { id: string }) {
 export function NightFormView({ id }: { id?: string }) {
   return (
     <SignedInOnly type="organiser" need="onboarded" skeleton="form">
-      {() => (id ? <EditLoader id={id} /> : <Form existing={null} />)}
+      {({ profile }) => (id ? <EditLoader key={`${profile.id}:${id}`} id={id} /> : <Form key={profile.id} existing={null} />)}
     </SignedInOnly>
   );
 }

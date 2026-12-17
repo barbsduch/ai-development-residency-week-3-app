@@ -40,7 +40,7 @@ function DancerSteps({ account }: { account: Account }) {
       if (done) {
         track("onboarding_completed", { type: "dancer" });
         await refresh();
-        router.replace(takeNight() ?? "/");
+        router.replace(takeNight(account.profile.id) ?? "/");
         return;
       }
       setStep(step + 1);
@@ -57,7 +57,7 @@ function DancerSteps({ account }: { account: Account }) {
       await backend.setOnboarding("skipped", account.profile.onboarding_step);
       track("onboarding_skipped", { type: "dancer", step });
       await refresh();
-      router.replace(takeNight() ?? "/");
+      router.replace(takeNight(account.profile.id) ?? "/");
     } catch {
       setSaveError(true);
       setSaving(false);

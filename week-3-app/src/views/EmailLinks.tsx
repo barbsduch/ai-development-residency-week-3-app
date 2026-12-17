@@ -14,7 +14,7 @@ import Typography from "@mui/material/Typography";
 import { FormAlert, FormPage, PageTitle } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AuthError, emailFailure } from "@/lib/auth/types";
-import { emailError, getPendingEmail, landingPathFor, track } from "@/lib/helpers";
+import { claimSignupNight, emailError, getPendingEmail, landingPathFor, takeNight, track } from "@/lib/helpers";
 
 const RESEND_WAIT_S = 60;
 
@@ -189,7 +189,9 @@ export function ConfirmLinkView() {
         }
         if (account) {
           track("email_confirmed", { type: account.profile.account_type });
-          window.location.replace(landingPathFor(account));
+          claimSignupNight(account.profile.id);
+          const landing = landingPathFor(account);
+          window.location.replace(landing === "/" ? takeNight(account.profile.id) ?? landing : landing);
         } else {
           window.location.replace("/login");
         }

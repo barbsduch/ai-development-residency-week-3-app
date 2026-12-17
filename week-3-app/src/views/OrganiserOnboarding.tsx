@@ -67,7 +67,7 @@ function OrganiserSteps({ account }: { account: Account }) {
       if (done) {
         track("onboarding_completed", { type: "organiser" });
         await refresh();
-        router.replace(takeNight() ?? "/");
+        router.replace(takeNight(account.profile.id) ?? "/");
         return;
       }
       setStep(step + 1);

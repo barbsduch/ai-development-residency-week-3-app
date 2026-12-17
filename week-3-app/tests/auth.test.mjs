@@ -92,7 +92,8 @@ for (const role of ["dancer", "organiser"]) {
     }
     await backend.signOut();
     assert.equal(await backend.getAccount(), null);
-    const account = await backend.signIn(email, "fixture-only");
+    assert.equal(await backend.signIn(email, "fixture-only"), "test-id");
+    const account = await backend.getAccount();
     assert.equal(landingPathFor(account), "/");
     assert.deepEqual(account[role], Object.assign({}, ...steps));
     await backend.requestPasswordReset(email);

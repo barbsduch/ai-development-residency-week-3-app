@@ -4,7 +4,7 @@ import { useLanguage } from "@/components/Language";
 
 import { useRef, useState } from "react";
 import NextLink from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -18,7 +18,7 @@ import ArrowBack from "@mui/icons-material/ArrowBack";
 import { FormAlert, FormPage, PageTitle, PasswordField } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AuthError, PRIVACY_VERSION, type AccountType } from "@/lib/auth/types";
-import { emailError, passwordError, setPendingEmail, track } from "@/lib/helpers";
+import { bindNightToAccount, emailError, nightQuery, passwordError, setPendingEmail, track } from "@/lib/helpers";
 
 type Field = "email" | "password" | "adult" | "privacy";
 const TICK = "Tick this box to continue.";
@@ -26,7 +26,9 @@ const TICK = "Tick this box to continue.";
 // FR-3
 export function SignupFormView({ type }: { type: AccountType }) {
   const { t, locale } = useLanguage();
-  const { backend } = useAuth();
+  const { backend, refresh } = useAuth();
+  const destination = useSearchParams().get("next");
+  const query = nightQuery(destination);
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -77,8 +79,15 @@ export function SignupFormView({ type }: { type: AccountType }) {
     setBusy(true);
     setFormError(null);
     try {
-      await backend.signUp({ email, password, accountType: type, confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
+      const { userId, signedIn } = await backend.signUp({ email, password, accountType: type, confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
       track("signup_completed", { type });
+      bindNightToAccount(destination, userId, !signedIn);
+      if (signedIn) {
+        // Supabase can create a session immediately when email confirmation is off.
+        await refresh();
+        router.replace(`/welcome/${type}`);
+        return;
+      }
       setPendingEmail(email.trim());
       router.push("/check-email");
     } catch (err) {
@@ -97,7 +106,7 @@ export function SignupFormView({ type }: { type: AccountType }) {
 
   return (
     <FormPage>
-      <Button component={NextLink} href="/signup" variant="text" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 2 }}>
+      <Button component={NextLink} href={`/signup${query}`} variant="text" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 2 }}>
         {t("Back")}
       </Button>
       <PageTitle>{title}</PageTitle>
@@ -105,7 +114,7 @@ export function SignupFormView({ type }: { type: AccountType }) {
       {formError === "email_taken" && (
         <FormAlert ref={alertRef}>
           {t("This email already has an account.")}{" "}
-          <Link component={NextLink} href="/login" sx={{ color: "inherit" }}>
+          <Link component={NextLink} href={`/login${query}`} sx={{ color: "inherit" }}>
             {t("Log in")}
           </Link>{" "}
           {t("or")}{" "}
@@ -198,7 +207,7 @@ export function SignupFormView({ type }: { type: AccountType }) {
 
       <Typography sx={{ mt: 4 }}>
         {t("Already have an account?")}{" "}
-        <Link component={NextLink} href="/login">
+        <Link component={NextLink} href={`/login${query}`}>
           {t("Log in")}
         </Link>
       </Typography>

@@ -48,16 +48,16 @@ export class SupabaseAuthBackend implements AuthBackend {
     this.client = getSupabase();
   }
 
-  onChange(listener: () => void) {
-    const { data } = this.client.auth.onAuthStateChange((event) => {
-      // Let Supabase release the auth lock before getAccount calls getUser.
-      if (event !== "INITIAL_SESSION") setTimeout(listener, 0);
+  onChange(listener: (userId: string | null) => void) {
+    const { data } = this.client.auth.onAuthStateChange((event, session) => {
+      if (event !== "INITIAL_SESSION") listener(session?.user.id ?? null);
     });
     return () => data.subscription.unsubscribe();
   }
 
   async getAccount(): Promise<Account | null> {
-    const { data: userData } = await this.client.auth.getUser();
+    const { data: userData, error: userError } = await this.client.auth.getUser();
+    if (userError && userError.name !== "AuthSessionMissingError") throw mapError(userError);
     const user = userData.user;
     if (!user) return null;
     const { data: profile, error } = await this.client
@@ -68,19 +68,21 @@ export class SupabaseAuthBackend implements AuthBackend {
     if (error || !profile) throw mapError(error);
     const account: Account = { email: user.email ?? "", profile };
     if (profile.account_type === "dancer") {
-      const { data } = await this.client
+      const { data, error } = await this.client
         .from("dancer_preferences")
         .select("styles, level, city")
         .eq("user_id", user.id)
         .single();
-      account.dancer = data ?? { styles: [], level: null, city: null };
+      if (error || !data) throw mapError(error);
+      account.dancer = data;
     } else {
-      const { data } = await this.client
+      const { data, error } = await this.client
         .from("organiser_profiles")
         .select("public_name, roles, city, public_link")
         .eq("user_id", user.id)
         .single();
-      account.organiser = data ?? { public_name: null, roles: [], city: null, public_link: null };
+      if (error || !data) throw mapError(error);
+      account.organiser = data;
     }
     return account;
   }
@@ -102,6 +104,8 @@ export class SupabaseAuthBackend implements AuthBackend {
     if (error) throw mapError(error);
     // Supabase hides existing emails by answering with a user that has no identities (D10).
     if (data.user && data.user.identities && data.user.identities.length === 0) throw new AuthError("email_taken");
+    if (!data.user) throw new AuthError("network");
+    return { userId: data.user.id, signedIn: !!data.session };
   }
 
   async resendConfirmation(email: string) {
@@ -139,11 +143,9 @@ export class SupabaseAuthBackend implements AuthBackend {
   }
 
   async signIn(email: string, password: string) {
-    const { error } = await this.client.auth.signInWithPassword({ email: email.trim(), password });
+    const { data, error } = await this.client.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw mapError(error);
-    const account = await this.getAccount();
-    if (!account) throw new AuthError("network");
-    return account;
+    return data.user.id;
   }
 
   async signOut() {
@@ -172,13 +174,13 @@ export class SupabaseAuthBackend implements AuthBackend {
 
   async saveDancerPreferences(patch: Partial<DancerPreferences>) {
     const id = await this.userId();
-    const { error } = await this.client.from("dancer_preferences").update(patch).eq("user_id", id);
+    const { error } = await this.client.from("dancer_preferences").update(patch).eq("user_id", id).select("user_id").single();
     if (error) throw mapError(error);
   }
 
   async saveOrganiserProfile(patch: Partial<OrganiserProfile>) {
     const id = await this.userId();
-    const { error } = await this.client.from("organiser_profiles").update(patch).eq("user_id", id);
+    const { error } = await this.client.from("organiser_profiles").update(patch).eq("user_id", id).select("user_id").single();
     if (error) throw mapError(error);
   }
 
@@ -187,7 +189,9 @@ export class SupabaseAuthBackend implements AuthBackend {
     const { error } = await this.client
       .from("profiles")
       .update({ onboarding_status: status, onboarding_step: step })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id")
+      .single();
     if (error) throw mapError(error);
   }
 

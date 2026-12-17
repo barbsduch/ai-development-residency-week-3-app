@@ -61,6 +61,8 @@ export function MapPreview({
         zIndex: 1000,
         mx: "auto",
         maxWidth: 460,
+        maxHeight: "calc(100% - 80px)",
+        overflowY: "auto",
         bgcolor: color.surface.canvas,
         borderRadius: `${radius.card}px`,
         boxShadow: shadow.menu,
@@ -103,7 +105,7 @@ export function MapPreview({
         </Box>
       </Box>
 
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mt: 1.5, pt: 1, borderTop: `1px solid ${color.border.hairline}` }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 1, mt: 1.5, pt: 1, borderTop: `1px solid ${color.border.hairline}` }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
           <IconButton aria-label={t("Previous night")} onClick={onPrev} disabled={total < 2} sx={{ width: 44, height: 44 }}>
             <ChevronLeft />
@@ -115,7 +117,7 @@ export function MapPreview({
             <ChevronRight />
           </IconButton>
         </Box>
-        <Button variant="contained" component={NextLink} href={`/nights/${n.id}`} sx={{ minHeight: 44, px: 2.5 }}>
+        <Button variant="contained" component={NextLink} href={`/nights/${n.id}`} sx={{ minHeight: 44, px: 1.5, flexGrow: { xs: 1, sm: 0 } }}>
           {t("View night")}
         </Button>
       </Box>

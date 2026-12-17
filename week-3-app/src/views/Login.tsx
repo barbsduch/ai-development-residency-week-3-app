@@ -13,7 +13,7 @@ import Typography from "@mui/material/Typography";
 import { FormAlert, FormPage, PageTitle, PasswordField } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AuthError, emailFailure } from "@/lib/auth/types";
-import { emailError, landingPathFor, pendingSaveName, takeNight, safeNext, track } from "@/lib/helpers";
+import { bindNightToAccount, emailError, landingPathFor, nightQuery, pendingSaveName, takeNight, safeNext, track } from "@/lib/helpers";
 
 type LoginProblem = "invalid" | "too_many" | "unconfirmed" | "network";
 
@@ -57,12 +57,14 @@ export function LoginView() {
     setResend("idle");
     setSendError("");
     try {
-      const account = await backend.signIn(email, password);
+      const userId = await backend.signIn(email, password);
+      const account = await refresh();
+      if (account?.profile.id !== userId) throw new AuthError("network");
       track("login_succeeded");
-      await refresh();
       const onboarding = landingPathFor(account);
       const destination = safeNext(params.get("next"));
-      router.replace(onboarding !== "/" ? onboarding : takeNight(destination) ?? destination ?? "/");
+      bindNightToAccount(destination, userId);
+      router.replace(onboarding !== "/" ? onboarding : takeNight(userId) ?? destination ?? "/");
     } catch (err) {
       track("login_failed");
       const code = err instanceof AuthError ? err.code : "network";
@@ -160,7 +162,7 @@ export function LoginView() {
 
       <Typography sx={{ mt: 4 }}>
         {t("New here?")}{" "}
-        <Link component={NextLink} href="/signup">
+        <Link component={NextLink} href={`/signup${nightQuery(params.get("next"))}`}>
           {t("Join Dance Tonight")}
         </Link>
       </Typography>

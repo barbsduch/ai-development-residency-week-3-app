@@ -14,7 +14,7 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import Close from "@mui/icons-material/Close";
-import { rememberNight } from "@/lib/helpers";
+import { nightQuery, rememberNight } from "@/lib/helpers";
 import type { Night } from "@/lib/nights/types";
 
 export type JoinReason = "save" | "going";
@@ -51,6 +51,7 @@ export function JoinDialog({
     onClose();
   }
   const back = night ? `/nights/${night.id}` : "/";
+  const query = nightQuery(back);
 
   return (
     <Dialog
@@ -78,16 +79,16 @@ export function JoinDialog({
           {t(copy.body)}
         </Typography>
         <Box sx={{ display: "grid", gap: 1.5 }}>
-          <Button variant="contained" fullWidth component={NextLink} href="/signup/dancer" onClick={join}>
+          <Button variant="contained" fullWidth component={NextLink} href={`/signup/dancer${query}`} onClick={join}>
             {t("Join as a dancer")}
           </Button>
-          <Button variant="outlined" fullWidth component={NextLink} href="/signup/organiser" onClick={join}>
+          <Button variant="outlined" fullWidth component={NextLink} href={`/signup/organiser${query}`} onClick={join}>
             {t("Join as an organiser")}
           </Button>
         </Box>
         <Typography sx={{ mt: 3, textAlign: "center" }}>
           {t("Already have an account?")}{" "}
-          <Link component={NextLink} href={`/login?next=${encodeURIComponent(back)}`} onClick={join}>
+          <Link component={NextLink} href={`/login${query}`} onClick={join}>
             {t("Log in")}
           </Link>
         </Typography>

@@ -3,6 +3,8 @@
 import { useLanguage } from "@/components/Language";
 
 import NextLink from "next/link";
+import { useSearchParams } from "next/navigation";
+import { nightQuery } from "@/lib/helpers";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";
@@ -22,6 +24,7 @@ const OPTIONS = [
 // FR-2
 export function SignupChooseView() {
   const { t } = useLanguage();
+  const query = nightQuery(useSearchParams().get("next"));
   return (
     <FormPage width={520}>
       <PageTitle>{t("Join Dance Tonight")}</PageTitle>
@@ -34,7 +37,7 @@ export function SignupChooseView() {
             <Card sx={{ "&:hover": { borderColor: color.action.primaryBg } }}>
               <CardActionArea
                 component={NextLink}
-                href={o.href}
+                href={o.href + query}
                 sx={{ p: { xs: 1.5, sm: 2 }, display: "flex", justifyContent: "space-between", gap: 2, "&.Mui-focusVisible": { outline: `2px solid ${color.focus}`, outlineOffset: -2 } }}
               >
                 <Box component="span" sx={{ bgcolor: "background.default", color: "primary.main", borderRadius: "50%", width: 42, height: 42, display: { xs: "none", sm: "grid" }, placeItems: "center", flexShrink: 0 }}>
@@ -56,7 +59,7 @@ export function SignupChooseView() {
       </Box>
       <Typography sx={{ mt: 4 }}>
         {t("Already have an account?")}{" "}
-        <Link component={NextLink} href="/login">
+        <Link component={NextLink} href={`/login${query}`}>
           {t("Log in")}
         </Link>
       </Typography>

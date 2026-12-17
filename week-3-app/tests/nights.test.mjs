@@ -45,7 +45,7 @@ test("organiser creates a draft, publishes, cancels, reconfirms and deletes", as
   await updateNight(id, { published: true });
   assert.equal(requests.at(-1).body.published, true);
   await setNightStatus(id, "cancelled", "Closed");
-  assert.deepEqual(requests.at(-1).body, { status: "cancelled", status_note: "Closed" });
+  assert.deepEqual(requests.at(-1).body, { status: "cancelled", status_note: "Closed", confirmed_at: null });
   await confirmTonight(id);
   assert.equal(requests.at(-1).body.status, "on");
   assert.equal(requests.at(-1).body.status_note, null);

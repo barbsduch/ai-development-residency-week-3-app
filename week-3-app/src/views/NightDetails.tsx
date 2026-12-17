@@ -76,7 +76,7 @@ export function NightDetailsView({ id }: { id: string }) {
 
   useEffect(() => {
     if (!account || syncing || load.state !== "ready" || load.night.id !== id) return;
-    if (!takeSaveRequest(id)) return;
+    if (!takeSaveRequest(id, account.profile.id)) return;
     const night = load.night;
     if (night.status === "cancelled" || Date.parse(night.ends_at) <= Date.now()) {
       toast(t("This event is no longer available to save."), "warning");

@@ -120,7 +120,7 @@ export function FiltersButton({ value, onChange }: { value: Filters; onChange: (
               {t("Dance styles")}
             </Typography>
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", sm: "1fr 1fr 1fr" }, columnGap: 1 }}>
-              {DANCE_STYLES.filter((s) => s.value !== "other").map((s) => (
+              {DANCE_STYLES.map((s) => (
                 <FormControlLabel
                   key={s.value}
                   control={<Checkbox checked={draft.styles.includes(s.value)} onChange={() => toggleStyle(s.value)} />}
@@ -157,7 +157,7 @@ export function FiltersButton({ value, onChange }: { value: Filters; onChange: (
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2, borderTop: `1px solid ${color.border.hairline}`, justifyContent: "space-between" }}>
-          <Button variant="text" onClick={() => setDraft({ ...EMPTY_FILTERS, when: draft.when })}>
+          <Button variant="text" onClick={() => setDraft({ ...EMPTY_FILTERS, when: draft.when, query: draft.query })}>
             {t("Clear all")}
           </Button>
           <Button
