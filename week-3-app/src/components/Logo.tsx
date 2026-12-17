@@ -35,7 +35,7 @@ export function DancerTile({ tile = color.brand.logo }: { tile?: string }) {
 /** Mark + "Dance Tonight" in ink. The text is real text, so screen readers read the name. */
 export function Logo({ size = 32 }: { size?: number }) {
   return (
-    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
+    <Box component="span" translate="no" className="notranslate" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
       <LogoMark size={size} />
       <Box
         component="span"

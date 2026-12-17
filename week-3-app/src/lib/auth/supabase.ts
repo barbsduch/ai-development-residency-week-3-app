@@ -71,7 +71,7 @@ export class SupabaseAuthBackend implements AuthBackend {
     if (profile.account_type === "dancer") {
       const { data, error } = await this.client
         .from("dancer_preferences")
-        .select("styles, level, city")
+        .select("styles, level, city, dance_role")
         .eq("user_id", user.id)
         .single();
       if (error || !data) throw mapError(error);

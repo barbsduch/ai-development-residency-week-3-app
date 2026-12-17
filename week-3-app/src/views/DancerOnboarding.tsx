@@ -3,13 +3,14 @@
 import { useLanguage } from "@/components/Language";
 
 import { useEffect, useState } from "react";
+import Typography from "@mui/material/Typography";
 import { useRouter } from "next/navigation";
 import { SignedInOnly } from "@/components/Guards";
 import { CheckboxChoices, RadioChoices, StepLayout } from "@/components/Onboarding";
 import { useAuth } from "@/lib/auth/AuthContext";
-import type { Account, City, DanceLevel, DanceStyle } from "@/lib/auth/types";
+import type { Account, City, DanceLevel, DanceRole, DanceStyle } from "@/lib/auth/types";
 import { takeNight, track } from "@/lib/helpers";
-import { CITIES, DANCE_LEVELS, DANCE_STYLES } from "@/lib/options";
+import { CITIES, DANCE_LEVELS, DANCE_ROLES, DANCE_STYLES } from "@/lib/options";
 
 const TOTAL = 3;
 const QUESTIONS = ["Which dances do you do?", "What's your level?", "Where do you dance?"];
@@ -23,6 +24,7 @@ function DancerSteps({ account }: { account: Account }) {
   const [styles, setStyles] = useState<DanceStyle[]>(saved.styles);
   const [level, setLevel] = useState<DanceLevel | null>(saved.level);
   const [city, setCity] = useState<City | null>(saved.city);
+  const [role, setRole] = useState<DanceRole | null>(saved.dance_role ?? null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
 
@@ -32,7 +34,7 @@ function DancerSteps({ account }: { account: Account }) {
     try {
       // Save this step's answer before showing the next step (FR-8.2).
       if (step === 1) await backend.saveDancerPreferences({ styles });
-      if (step === 2) await backend.saveDancerPreferences({ level });
+      if (step === 2) await backend.saveDancerPreferences({ level, dance_role: role });
       if (step === 3) await backend.saveDancerPreferences({ city });
       const done = step === TOTAL;
       await backend.setOnboarding(done ? "done" : "in_progress", Math.max(step, account.profile.onboarding_step));
@@ -81,7 +83,11 @@ function DancerSteps({ account }: { account: Account }) {
         <CheckboxChoices labelledBy={qid} options={DANCE_STYLES} value={styles} onChange={setStyles} hint={t("Pick any.")} errorId="styles-error" />
       )}
       {step === 2 && (
-        <RadioChoices name="level" labelledBy={qid} options={DANCE_LEVELS} value={level} onChange={setLevel} hint={t("Pick one.")} errorId="level-error" />
+        <>
+          <RadioChoices name="level" labelledBy={qid} options={DANCE_LEVELS} value={level} onChange={setLevel} hint={t("Pick one.")} errorId="level-error" />
+          <Typography id="dancer-role-q" variant="h3" sx={{ mt: 3, mb: 1 }}>{t("How do you usually dance?")}</Typography>
+          <RadioChoices name="dance_role" labelledBy="dancer-role-q" options={DANCE_ROLES} value={role} onChange={setRole} hint={t("Optional. Others only ever see totals, never your name.")} errorId="role-error" />
+        </>
       )}
       {step === 3 && (
         <RadioChoices name="city" labelledBy={qid} options={CITIES} value={city} onChange={setCity} hint={t("Pick one.")} errorId="city-error" />

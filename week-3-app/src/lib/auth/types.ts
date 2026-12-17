@@ -26,10 +26,14 @@ export interface Profile {
   onboarding_step: number;
 }
 
+export type DanceRole = "lead" | "follow" | "both";
+
 export interface DancerPreferences {
   styles: DanceStyle[];
   level: DanceLevel | null;
   city: City | null;
+  /** Optional. Only ever shown to others as a total (leader/follower balance). */
+  dance_role?: DanceRole | null;
 }
 
 export interface OrganiserProfile {

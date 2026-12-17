@@ -28,6 +28,7 @@ import { getNight } from "@/lib/nights/repository";
 import type { Night } from "@/lib/nights/types";
 import { GoodToKnow } from "@/components/feed/GoodToKnow";
 import { GoingFaces } from "@/components/feed/GoingFaces";
+import { CrowdMix } from "@/components/feed/CrowdMix";
 import { PlanNight } from "@/components/feed/PlanNight";
 import { NightImage } from "@/components/feed/NightImage";
 import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
@@ -270,6 +271,7 @@ export function NightDetailsView({ id }: { id: string }) {
             {!unavailable && <PlanNight night={n} />}
           </Box>
           {!cancelled && !ended ? <GoingFaces nightId={n.id} count={goingCount} demo={!!n.isDemo} /> : null}
+          {!cancelled && !ended ? <CrowdMix nightId={n.id} demo={!!n.isDemo} going={goingCount} attending={going && !syncing} /> : null}
 
           {n.description ? (
             <>

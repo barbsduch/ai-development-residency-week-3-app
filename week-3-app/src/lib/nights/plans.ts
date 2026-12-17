@@ -43,3 +43,27 @@ export async function readPlans(user: string, email: string): Promise<Plan[]> {
   if (error) throw error;
   return data.map(({ night_id, kind }) => ({ night_id, kind }));
 }
+
+/** "Going solo" lives on the going plan. Returns false when there is no plan. */
+export async function readSolo(user_id: string, night_id: string): Promise<boolean> {
+  const { data, error } = await getSupabase().from("night_plans").select("solo")
+    .match({ user_id, night_id, kind: "going" }).maybeSingle();
+  if (error) throw error;
+  return !!data?.solo;
+}
+
+export async function writeSolo(user_id: string, night_id: string, solo: boolean) {
+  const { error } = await getSupabase().from("night_plans").update({ solo })
+    .match({ user_id, night_id, kind: "going" });
+  if (error) throw error;
+}
+
+export type Crowd = { leads: number; follows: number; both: number; solo: number };
+
+/** Totals only; null when fewer than 3 people are going (privacy). */
+export async function readCrowd(night_id: string): Promise<Crowd | null> {
+  const { data, error } = await getSupabase().rpc("night_crowd", { event_id: night_id });
+  if (error || !Array.isArray(data) || !data[0]) return null;
+  const r = data[0] as { leads: number; follows: number; both_roles: number; solo: number };
+  return { leads: r.leads, follows: r.follows, both: r.both_roles, solo: r.solo };
+}

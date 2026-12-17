@@ -1,4 +1,4 @@
-import type { City, DanceLevel, DanceStyle, OrganiserRole } from "./auth/types";
+import type { City, DanceLevel, DanceRole, DanceStyle, OrganiserRole } from "./auth/types";
 
 // Values match the database lists (schema-slice1.md). Labels are the on-screen words.
 
@@ -19,6 +19,12 @@ export const DANCE_LEVELS: { value: DanceLevel; label: string }[] = [
   { value: "improver", label: "Improver" },
   { value: "intermediate", label: "Intermediate" },
   { value: "advanced", label: "Advanced" },
+];
+
+export const DANCE_ROLES: { value: DanceRole; label: string }[] = [
+  { value: "lead", label: "Mostly lead" },
+  { value: "follow", label: "Mostly follow" },
+  { value: "both", label: "Both" },
 ];
 
 export const CITIES: { value: City; label: string }[] = [
