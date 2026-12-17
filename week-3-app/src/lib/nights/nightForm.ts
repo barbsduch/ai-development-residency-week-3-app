@@ -5,6 +5,7 @@ import type { NightInput, OwnNight } from "./organiser";
 export interface Draft {
   image_url: string | null;
   source_url: string;
+  ticket_url: string;
   name: string;
   date: string;
   start: string;
@@ -26,6 +27,7 @@ export interface Draft {
 export const EMPTY: Draft = {
   image_url: null,
   source_url: "",
+  ticket_url: "",
   name: "",
   date: "",
   start: "21:00",
@@ -48,6 +50,7 @@ export function fromNight(n: OwnNight): Draft {
   return {
     image_url: n.image_url,
     source_url: n.source_url ?? "",
+    ticket_url: n.ticket_url ?? "",
     name: n.name,
     date: venueDate(n.starts_at),
     start: venueTime(n.starts_at),
@@ -67,7 +70,7 @@ export function fromNight(n: OwnNight): Draft {
   };
 }
 
-export type Errors = Partial<Record<"name" | "date" | "start" | "end" | "venue_name" | "address" | "city" | "pin" | "styles" | "price" | "source_url", string>>;
+export type Errors = Partial<Record<"name" | "date" | "start" | "end" | "venue_name" | "address" | "city" | "pin" | "styles" | "price" | "source_url" | "ticket_url", string>>;
 
 // UK wall time can match BST, GMT or neither (when clocks go forward).
 // Keep an existing choice in the repeated autumn hour, otherwise use the first occurrence.
@@ -95,6 +98,9 @@ export function parseNight(d: Draft, existing: OwnNight | null, es = false, now 
   const link = d.source_url.trim();
   if (link.length > 300) errors.source_url = es ? "Usa un enlace de 300 caracteres o menos." : "Use a link of 300 characters or fewer.";
   else if (link && !validLink(link)) errors.source_url = "Enter a full link starting with https://";
+  const tickets = d.ticket_url.trim();
+  if (tickets.length > 300) errors.ticket_url = es ? "Usa un enlace de 300 caracteres o menos." : "Use a link of 300 characters or fewer.";
+  else if (tickets && !validLink(tickets)) errors.ticket_url = "Enter a full link starting with https://";
   if (!d.name.trim()) errors.name = "Enter the name of the night.";
 
   const midnight = Date.parse(`${d.date}T00:00:00Z`);
@@ -147,5 +153,6 @@ export function parseNight(d: Draft, existing: OwnNight | null, es = false, now 
     description: d.description.trim() || null,
     image_url: d.image_url,
     source_url: link || null,
+    ticket_url: tickets || null,
   } };
 }

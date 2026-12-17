@@ -280,6 +280,16 @@ function Form({ existing }: { existing: OwnNight | null }) {
             inputMode="url"
             {...err("source_url")}
           />
+          <TextField
+            id="f-ticket_url"
+            label={t("Ticket link (optional)")}
+            helperText={errors.ticket_url ? t(errors.ticket_url) : t("Where dancers buy a ticket, for example Eventbrite or your website.")}
+            error={!!errors.ticket_url}
+            placeholder="https://…"
+            value={d.ticket_url}
+            onChange={(e) => set("ticket_url", e.target.value)}
+            inputMode="url"
+          />
         </Section>
 
         <Section title={t("The basics")} hint={es ? "Indica la hora local del Reino Unido." : "Enter dates and times in UK local time."}>
