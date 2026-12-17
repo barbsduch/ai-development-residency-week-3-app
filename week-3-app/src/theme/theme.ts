@@ -48,7 +48,8 @@ export const theme = createTheme({
         "*:focus-visible": focusRing,
       },
     },
-    MuiButtonBase: { defaultProps: { disableRipple: true } },
+    // Every clickable (icon buttons, toggles, the heart) shows the same keyboard focus ring.
+    MuiButtonBase: { defaultProps: { disableRipple: true }, styleOverrides: { root: { "&.Mui-focusVisible": focusRing } } },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
