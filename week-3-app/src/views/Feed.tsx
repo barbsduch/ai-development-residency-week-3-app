@@ -4,6 +4,8 @@ import { useLanguage } from "@/components/Language";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import CircularProgress from "@mui/material/CircularProgress";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
@@ -28,7 +30,7 @@ import { LocationError, useLocationChoice } from "@/components/feed/PlaceChooser
 import { NightCard } from "@/components/feed/NightCard";
 import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
 import { MapPreview } from "@/components/feed/MapPreview";
-import { color, layout, radius } from "@/theme/tokens";
+import { color, layout, radius, shadow } from "@/theme/tokens";
 
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; nights: Night[] };
@@ -122,6 +124,19 @@ export function FeedView() {
     [load, place, filters, now],
   );
   const shownNights = useMemo(() => views.map((v) => v.night), [views]);
+
+  // Map as a filter (like Airbnb): while the map is open, the list shows only
+  // nights inside the area on screen. Switch it off to see everything.
+  const [area, setArea] = useState<{ s: number; w: number; n: number; e: number } | null>(null);
+  const [followMap, setFollowMap] = useState(true);
+  const onBounds = useCallback((b: { getSouth(): number; getWest(): number; getNorth(): number; getEast(): number }) => {
+    setArea({ s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() });
+  }, []);
+  const areaOn = view === "map" && followMap && !!area;
+  const listViews = useMemo(
+    () => (areaOn && area ? views.filter(({ night: n }) => n.latitude >= area.s && n.latitude <= area.n && n.longitude >= area.w && n.longitude <= area.e) : views),
+    [areaOn, area, views],
+  );
   const typed = filters.query.trim();
   const filtersOn = filters.when !== "any" || extraFilterCount(filters) > 0 || !!typed;
 
@@ -168,7 +183,7 @@ export function FeedView() {
     results = (
       <>
         <Box component="ul" sx={{ ...CARD_GRID, gridTemplateColumns: { ...CARD_GRID.gridTemplateColumns, md: wide && view === "map" ? "repeat(2,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))" }, listStyle: "none", p: 0, m: 0 }} aria-label={t("Nights")}>
-          {views.slice(0, visibleCount).map(({ night, miles }) => (
+          {listViews.slice(0, visibleCount).map(({ night, miles }) => (
             <li key={night.id}>
               <NightCard
                 ref={(el) => {
@@ -184,10 +199,10 @@ export function FeedView() {
             </li>
           ))}
         </Box>
-        {visibleCount < views.length && (
+        {visibleCount < listViews.length && (
           <Box sx={{ textAlign: "center", mt: 3 }}>
             <Button variant="outlined" onClick={() => setVisibleCount(n => n + 18)}>
-              {t("Show more events")} ({views.length - visibleCount})
+              {t("Show more events")} ({listViews.length - visibleCount})
             </Button>
           </Box>
         )}
@@ -234,7 +249,9 @@ export function FeedView() {
       {/* Count + list/map switch */}
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 2, minHeight: 48 }}>
         <Typography role="status" aria-live="polite" sx={{ fontWeight: 600 }}>
-          {load.state === "ready" ? `${views.length} ${locale === "es" ? (views.length === 1 ? "evento" : "eventos") : (views.length === 1 ? "night" : "nights")}` : ""}
+          {load.state === "ready"
+            ? `${listViews.length} ${locale === "es" ? (listViews.length === 1 ? "evento" : "eventos") : (listViews.length === 1 ? "night" : "nights")}${areaOn ? (locale === "es" ? " en esta zona" : " in this area") : ""}`
+            : ""}
         </Typography>
         <ToggleButtonGroup
           exclusive
@@ -282,7 +299,18 @@ export function FeedView() {
               </Box>
             ) : view === "map" ? (
               <>
-                <NightsMapLazy nights={shownNights} place={typed ? null : place} selectedId={selectedView?.night.id ?? null} hoverId={hoverId} onSelect={selectFromMap} fitSignal={fitSignal} />
+                <NightsMapLazy nights={shownNights} place={typed ? null : place} selectedId={selectedView?.night.id ?? null} hoverId={hoverId} onSelect={selectFromMap} fitSignal={fitSignal} onBounds={onBounds} />
+
+                {/* Desktop: the list beside the map follows the area on screen. */}
+                {wide ? (
+                  <Box sx={{ position: "absolute", top: 12, left: 56, zIndex: 1000, bgcolor: color.surface.canvas, borderRadius: `${radius.full}px`, boxShadow: shadow.card, pl: 0.5, pr: 1.5 }}>
+                    <FormControlLabel
+                      control={<Checkbox size="small" checked={followMap} onChange={(e) => setFollowMap(e.target.checked)} />}
+                      label={t("List follows the map")}
+                      sx={{ m: 0, minHeight: 40, "& .MuiFormControlLabel-label": { fontSize: "0.875rem", fontWeight: 600 } }}
+                    />
+                  </Box>
+                ) : null}
 
                 {/* Map buttons, top right */}
                 <Box sx={{ position: "absolute", top: 12, right: 12, zIndex: 1000, display: "flex", gap: 1 }}>
@@ -321,9 +349,11 @@ export function FeedView() {
                 ) : load.state === "ready" && views.length > 0 ? (
                   <Box
                     aria-hidden="true"
-                    sx={{ position: "absolute", left: "50%", bottom: 16, transform: "translateX(-50%)", zIndex: 1000, px: 2, py: 1, borderRadius: `${radius.full}px`, bgcolor: color.text.primary, color: color.surface.canvas, fontSize: "0.875rem", fontWeight: 500, whiteSpace: "nowrap", pointerEvents: "none" }}
+                    sx={{ position: "absolute", left: "50%", bottom: 40, transform: "translateX(-50%)", zIndex: 1000, px: 2, py: 1, borderRadius: `${radius.full}px`, bgcolor: color.text.primary, color: color.surface.canvas, fontSize: "0.875rem", fontWeight: 500, whiteSpace: "nowrap", pointerEvents: "none" }}
                   >
-                    {t("Tap a pin to explore events")}
+                    {area
+                      ? `${listViews.length} ${locale === "es" ? (listViews.length === 1 ? "evento aquí" : "eventos aquí") : listViews.length === 1 ? "night here" : "nights here"} · ${t("Tap a pin")}`
+                      : t("Tap a pin to explore events")}
                   </Box>
                 ) : null}
               </>

@@ -5,7 +5,7 @@ export function groupMarkers(nights: Night[], project: (night: Night) => { x: nu
   const groups: { x: number; y: number; events: Night[] }[] = [];
   for (const night of nights) {
     const { x, y } = project(night);
-    const group = groups.find(g => Math.abs(x - g.x) < 70 && Math.abs(y - g.y) < 40);
+    const group = groups.find(g => Math.abs(x - g.x) < 84 && Math.abs(y - g.y) < 36);
     if (group) group.events.push(night);
     else groups.push({ x, y, events: [night] });
   }
