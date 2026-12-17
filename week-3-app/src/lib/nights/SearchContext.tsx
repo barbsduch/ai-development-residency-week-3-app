@@ -24,15 +24,23 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
 
   useEffect(() => {
-    const city = localStorage.getItem(CITY_KEY);
-    if (city === "edinburgh" || city === "glasgow" || city === "manchester") setPlaceState({ kind: "city", city });
+    try {
+      const city = localStorage.getItem(CITY_KEY);
+      if (city === "edinburgh" || city === "glasgow" || city === "manchester") setPlaceState({ kind: "city", city });
+    } catch {
+      // Storage can be blocked in private windows and embedded browsers.
+    }
     setPlaceReady(true);
   }, []);
 
   const setPlace = useCallback((p: Place | null) => {
     setPlaceState(p);
-    if (p?.kind === "city") localStorage.setItem(CITY_KEY, p.city);
-    else localStorage.removeItem(CITY_KEY);
+    try {
+      if (p?.kind === "city") localStorage.setItem(CITY_KEY, p.city);
+      else localStorage.removeItem(CITY_KEY);
+    } catch {
+      // Keep the in-memory choice even when the browser cannot persist it.
+    }
   }, []);
 
   const value = useMemo(() => ({ place, placeReady, setPlace, filters, setFilters }), [place, placeReady, setPlace, filters]);

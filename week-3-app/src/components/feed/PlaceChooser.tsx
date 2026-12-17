@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useLanguage } from "@/components/Language";
+
+import { useEffect, useRef, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -22,62 +24,89 @@ const CITY_CHOICES = ["edinburgh", "glasgow", "manchester"] as const;
 
 type Locating = "idle" | "finding" | "denied" | "failed";
 
-/** "Use my location" + the three cities. Used on first visit and in the change dialog. */
-export function PlaceChooser({ value, onChoose }: { value: Place | null; onChoose: (p: Place) => void }) {
+/** Ignore a delayed GPS response if a city was picked or the chooser closed. */
+export function useLocationChoice(value: Place | null, onChoose: (p: Place) => void) {
   const [locating, setLocating] = useState<Locating>("idle");
+  const request = useRef(0);
 
-  function useMyLocation() {
-    if (!("geolocation" in navigator)) return setLocating("failed");
+  useEffect(() => {
+    setLocating("idle");
+    const counter = request;
+    return () => { counter.current++; };
+  }, [value]);
+
+  function cancel() {
+    request.current++;
+    setLocating("idle");
+  }
+
+  function locate() {
+    if (!navigator.geolocation) return setLocating("failed");
+    const id = ++request.current;
     setLocating("finding");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        if (request.current !== id) return;
         setLocating("idle");
         onChoose({ kind: "near", latitude: pos.coords.latitude, longitude: pos.coords.longitude });
       },
-      (err) => setLocating(err.code === err.PERMISSION_DENIED ? "denied" : "failed"),
+      (err) => {
+        if (request.current === id) setLocating(err.code === err.PERMISSION_DENIED ? "denied" : "failed");
+      },
       { timeout: 10_000, maximumAge: 300_000 },
     );
   }
+  return { locating, locate, cancel };
+}
+
+export function LocationError({ denied, onClose }: { denied: boolean; onClose?: () => void }) {
+  const { locale } = useLanguage();
+  const message = denied
+    ? locale === "es" ? "La ubicación está desactivada. Elige una ciudad o permite el acceso en tu navegador." : "Location is turned off. Pick a city or allow location in your browser settings."
+    : locale === "es" ? "No hemos podido encontrar tu ubicación. Elige una ciudad." : "Couldn't find where you are. Pick a city instead.";
+  return <Alert severity="info" onClose={onClose}>{message}</Alert>;
+}
+
+/** "Use my location" + the three cities. Used on first visit and in the change dialog. */
+export function PlaceChooser({ value, onChoose }: { value: Place | null; onChoose: (p: Place | null) => void }) {
+  const { t, locale } = useLanguage();
+  const { locating, locate, cancel } = useLocationChoice(value, onChoose);
 
   return (
     <Box>
       <Button
         variant="outlined"
         fullWidth
-        onClick={useMyLocation}
+        onClick={locate}
         disabled={locating === "finding"}
         aria-pressed={value?.kind === "near"}
         startIcon={locating === "finding" ? <CircularProgress size={18} aria-hidden="true" /> : <MyLocation />}
         sx={value?.kind === "near" ? { borderColor: color.text.primary, borderWidth: 2 } : undefined}
       >
-        {locating === "finding" ? "Finding where you are…" : "Use my location"}
+        {locating === "finding" ? t("Finding you…") : locale === "es" ? "Usar mi ubicación" : "Use my location"}
       </Button>
       <Typography variant="body2" sx={{ color: color.text.muted, mt: 1 }}>
-        Only used on this device to sort nights by distance. We never save it.
+        {t("Only used on this device to sort nights by distance. We never save it.")}
       </Typography>
       {locating === "denied" || locating === "failed" ? (
-        <Alert severity="info" role="alert" sx={{ mt: 2 }}>
-          {locating === "denied"
-            ? "Location is turned off for this site. Pick a city instead, or allow location in your browser settings."
-            : "Couldn't find where you are. Pick a city instead."}
-        </Alert>
+        <Box sx={{ mt: 2 }}><LocationError denied={locating === "denied"} /></Box>
       ) : null}
 
       <Typography component="h3" sx={{ fontWeight: 600, mt: 3, mb: 1.5 }} id="city-choice">
-        Or pick a city
+        {t("Or pick a city")}
       </Typography>
       <Box role="group" aria-labelledby="city-choice" sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-        {CITY_CHOICES.map((c) => {
-          const on = value?.kind === "city" && value.city === c;
+        {[null, ...CITY_CHOICES].map((c) => {
+          const on = c ? value?.kind === "city" && value.city === c : !value;
           return (
             <Button
-              key={c}
+              key={c ?? "all"}
               variant="outlined"
               aria-pressed={on}
-              onClick={() => onChoose({ kind: "city", city: c })}
+              onClick={() => { cancel(); onChoose(c ? { kind: "city", city: c } : null); }}
               sx={{ borderRadius: `${radius.full}px`, px: 2.5, ...(on ? pillOn : null) }}
             >
-              {cityLabel(c)}
+              {c ? cityLabel(c) : t("All cities")}
             </Button>
           );
         })}
@@ -93,6 +122,7 @@ export function placeLabel(place: Place | null): string {
 
 /** The "Edinburgh ▾" button at the top of the feed, with its dialog. */
 export function PlaceButton({ value, onChoose }: { value: Place | null; onChoose: (p: Place | null) => void }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -108,9 +138,9 @@ export function PlaceButton({ value, onChoose }: { value: Place | null; onChoose
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs" aria-labelledby="place-title">
         <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", pr: 1, pt: 1 }}>
           <DialogTitle id="place-title" component="h2" variant="h2" sx={{ pt: 2 }}>
-            Where are you dancing?
+            {t("Where are you dancing?")}
           </DialogTitle>
-          <IconButton aria-label="Close" onClick={() => setOpen(false)} sx={{ width: 48, height: 48 }}>
+          <IconButton aria-label={t("Close")} onClick={() => setOpen(false)} sx={{ width: 48, height: 48 }}>
             <Close />
           </IconButton>
         </Box>
@@ -122,18 +152,6 @@ export function PlaceButton({ value, onChoose }: { value: Place | null; onChoose
               setOpen(false);
             }}
           />
-          {value ? (
-            <Button
-              variant="text"
-              onClick={() => {
-                onChoose(null);
-                setOpen(false);
-              }}
-              sx={{ mt: 2, ml: -1.5 }}
-            >
-              Show all cities
-            </Button>
-          ) : null}
         </DialogContent>
       </Dialog>
     </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 // "My nights". Dancers: Going and Saved tabs. Organisers: their own nights (posting comes later).
 // Preferences and organiser details live on the Profile page (/account).
 import { useCallback, useEffect, useState } from "react";
@@ -25,15 +27,16 @@ import { color, radius } from "@/theme/tokens";
 type TabKey = "going" | "saved";
 
 function Empty({ icon: Icon, title, body }: { icon: typeof FavoriteBorder; title: string; body: string }) {
+  const { t } = useLanguage();
   return (
-    <Box sx={{ textAlign: "center", py: 6, px: 3, borderRadius: `${radius.card}px`, bgcolor: color.surface.soft }}>
+    <Box sx={{ textAlign: "center", py: 6, px: 3, borderRadius: `${radius.card}px`, bgcolor: color.surface.canvas, border: 1, borderColor: "divider" }}>
       <Icon aria-hidden="true" sx={{ fontSize: 40, color: color.text.muted }} />
       <Typography variant="h2" sx={{ mt: 1, mb: 1 }}>
         {title}
       </Typography>
       <Typography sx={{ color: color.text.secondary, mb: 3, maxWidth: 420, mx: "auto" }}>{body}</Typography>
       <Button variant="contained" component={NextLink} href="/">
-        Find nights
+        {t("Find nights")}
       </Button>
     </Box>
   );
@@ -52,7 +55,8 @@ function NightGrid({ nights, label }: { nights: Night[]; label: string }) {
 }
 
 function DancerNights() {
-  const { isSaved, isGoing } = useNightActions();
+  const { t } = useLanguage();
+  const { isSaved, isGoing, loading, failed: plansFailed, retry } = useNightActions();
   const [nights, setNights] = useState<Night[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<TabKey>("going");
@@ -79,16 +83,16 @@ function DancerNights() {
 
   // Open on Saved if there is nothing in Going yet.
   useEffect(() => {
-    if (nights && going.length === 0 && saved.length > 0) setTab("saved");
+    if (nights && !loading && going.length === 0 && saved.length > 0) setTab("saved");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nights]);
+  }, [nights, loading]);
 
   return (
     <>
       <Tabs
         value={tab}
         onChange={(_, v: TabKey) => setTab(v)}
-        aria-label="My nights"
+        aria-label={t("My nights")}
         sx={{
           mb: 3,
           borderBottom: `1px solid ${color.border.hairline}`,
@@ -97,56 +101,63 @@ function DancerNights() {
           "& .MuiTabs-indicator": { bgcolor: color.text.primary, height: 3 },
         }}
       >
-        <Tab value="going" id="tab-going" aria-controls="panel-going" label={nights ? `Going (${going.length})` : "Going"} />
-        <Tab value="saved" id="tab-saved" aria-controls="panel-saved" label={nights ? `Saved (${saved.length})` : "Saved"} />
+        <Tab value="going" id="tab-going" aria-controls="panel-going" label={nights ? `${t("Going")} (${going.length})` : t("Going")} />
+        <Tab value="saved" id="tab-saved" aria-controls="panel-saved" label={nights ? `${t("Saved")} (${saved.length})` : t("Saved")} />
       </Tabs>
 
       <Box role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {failed ? (
+        {plansFailed ? (
+          <FeedError onRetry={retry} />
+        ) : failed ? (
           <FeedError onRetry={load} />
-        ) : !nights ? (
+        ) : !nights || loading ? (
           <FeedSkeleton count={3} />
         ) : tab === "going" ? (
           going.length ? (
-            <NightGrid nights={going} label="Nights you're going to" />
+            <NightGrid nights={going} label={t("Nights you're going to")} />
           ) : (
             <Empty
               icon={EventAvailable}
-              title="You're not going to any nights yet"
-              body="Open a night and tap “I'm going”. It will show here, so you can find it again."
+              title={t("You're not going to any nights yet")}
+              body={t("Choose a night and tap “I’m going” to add it to your plans.")}
             />
           )
         ) : saved.length ? (
-          <NightGrid nights={saved} label="Saved nights" />
+          <NightGrid nights={saved} label={t("Saved nights")} />
         ) : (
-          <Empty icon={FavoriteBorder} title="No saved nights yet" body="Tap the heart on any night to keep it here for later." />
+          <Empty icon={FavoriteBorder} title={t("No saved nights yet")} body={t("Tap the heart on any night to keep it here for later.")} />
         )}
       </Box>
     </>
   );
 }
 
-function MyNights({ account }: { account: Account }) {
+function MyNights({ account, personal }: { account: Account; personal: boolean }) {
+  const { t } = useLanguage();
   const dancer = account.profile.account_type === "dancer";
-  if (!dancer)
+  if (!dancer && !personal)
     return (
       <ContentPage>
+        <Button component={NextLink} href="/my-nights/plans" variant="outlined" startIcon={<FavoriteBorder />} sx={{ mb: 3 }}>
+          {t("My plans")}
+        </Button>
         <OrganiserNights account={account} />
       </ContentPage>
     );
   return (
     <ContentPage>
-      <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
-        My nights
+      {!dancer && <Button component={NextLink} href="/my-nights" sx={{ mb: 2 }}>← {t("Your nights")}</Button>}
+      <Typography variant="h1" sx={{ mb: 1 }}>
+        {t("My nights")}
       </Typography>
       <Typography sx={{ color: color.text.secondary, mb: 3 }}>
-        Nights you&rsquo;re going to, and nights you saved for later.
+        {t("Nights you’re going to, and nights you saved for later.")}
       </Typography>
       <DancerNights />
     </ContentPage>
   );
 }
 
-export function HomeView() {
-  return <SignedInOnly need="onboarded">{(account) => <MyNights account={account} />}</SignedInOnly>;
+export function HomeView({ personal = false }: { personal?: boolean }) {
+  return <SignedInOnly need="onboarded">{(account) => <MyNights account={account} personal={personal} />}</SignedInOnly>;
 }

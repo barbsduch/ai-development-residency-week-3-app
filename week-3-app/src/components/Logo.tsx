@@ -39,7 +39,9 @@ export function Logo({ size = 32 }: { size?: number }) {
       <LogoMark size={size} />
       <Box
         component="span"
-        sx={{ fontWeight: 700, fontSize: size >= 32 ? "1.1875rem" : "1rem", letterSpacing: "-0.01em", color: color.text.primary, whiteSpace: "nowrap" }}
+        sx={{ fontWeight: 800, fontSize: size >= 32 ? "1.1875rem" : "1rem", letterSpacing: "-0.04em", color: color.text.primary, whiteSpace: "nowrap",
+          "@media (max-width: 374px)": { whiteSpace: "normal", width: "4.1em", fontSize: "0.95rem", lineHeight: 1.02 }
+        }}
       >
         Dance Tonight
       </Box>

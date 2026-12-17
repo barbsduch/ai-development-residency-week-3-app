@@ -1,8 +1,10 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useRef, useState } from "react";
 import NextLink from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -16,21 +18,24 @@ import ArrowBack from "@mui/icons-material/ArrowBack";
 import { FormAlert, FormPage, PageTitle, PasswordField } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AuthError, PRIVACY_VERSION, type AccountType } from "@/lib/auth/types";
-import { emailError, passwordError, setPendingEmail, track } from "@/lib/helpers";
+import { bindNightToAccount, emailError, nightQuery, passwordError, setPendingEmail, track } from "@/lib/helpers";
 
 type Field = "email" | "password" | "adult" | "privacy";
 const TICK = "Tick this box to continue.";
 
 // FR-3
 export function SignupFormView({ type }: { type: AccountType }) {
-  const { backend } = useAuth();
+  const { t, locale } = useLanguage();
+  const { backend, refresh } = useAuth();
+  const destination = useSearchParams().get("next");
+  const query = nightQuery(destination);
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [adult, setAdult] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [formError, setFormError] = useState<"email_taken" | "network" | null>(null);
+  const [formError, setFormError] = useState<"email_taken" | "email_delivery" | "too_many_requests" | "network" | null>(null);
   const [busy, setBusy] = useState(false);
   const refs = {
     email: useRef<HTMLInputElement>(null),
@@ -41,7 +46,7 @@ export function SignupFormView({ type }: { type: AccountType }) {
   const alertRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
-  const title = type === "dancer" ? "Join as a dancer" : "Join as an organiser";
+  const title = type === "dancer" ? t("Join as a dancer") : t("Join as an organiser");
 
   function markStarted() {
     if (!started.current) {
@@ -74,8 +79,15 @@ export function SignupFormView({ type }: { type: AccountType }) {
     setBusy(true);
     setFormError(null);
     try {
-      await backend.signUp({ email, password, accountType: type, confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
+      const { userId, signedIn } = await backend.signUp({ email, password, accountType: type, confirmed18Plus: true, privacyVersion: PRIVACY_VERSION });
       track("signup_completed", { type });
+      bindNightToAccount(destination, userId, !signedIn);
+      if (signedIn) {
+        // Supabase can create a session immediately when email confirmation is off.
+        await refresh();
+        router.replace(`/welcome/${type}`);
+        return;
+      }
       setPendingEmail(email.trim());
       router.push("/check-email");
     } catch (err) {
@@ -86,7 +98,7 @@ export function SignupFormView({ type }: { type: AccountType }) {
         return;
       }
       setPassword("");
-      setFormError(err instanceof AuthError && err.code === "email_taken" ? "email_taken" : "network");
+      setFormError(err instanceof AuthError && ["email_taken", "email_delivery", "too_many_requests"].includes(err.code) ? err.code as "email_taken" | "email_delivery" | "too_many_requests" : "network");
       setBusy(false);
       setTimeout(() => alertRef.current?.focus(), 0);
     }
@@ -94,31 +106,37 @@ export function SignupFormView({ type }: { type: AccountType }) {
 
   return (
     <FormPage>
-      <Button component={NextLink} href="/signup" variant="text" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 2 }}>
-        Back
+      <Button component={NextLink} href={`/signup${query}`} variant="text" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 2 }}>
+        {t("Back")}
       </Button>
       <PageTitle>{title}</PageTitle>
 
       {formError === "email_taken" && (
         <FormAlert ref={alertRef}>
-          This email already has an account.{" "}
-          <Link component={NextLink} href="/login" sx={{ color: "inherit" }}>
-            Log in
+          {t("This email already has an account.")}{" "}
+          <Link component={NextLink} href={`/login${query}`} sx={{ color: "inherit" }}>
+            {t("Log in")}
           </Link>{" "}
-          or{" "}
+          {t("or")}{" "}
           <Link component={NextLink} href="/forgot-password" sx={{ color: "inherit" }}>
-            reset your password
+            {t("reset your password")}
           </Link>
           .
         </FormAlert>
       )}
+      {formError === "email_delivery" && (
+        <FormAlert ref={alertRef}>{locale === "es" ? "No podemos enviar correos de confirmación a esta dirección por ahora. Puedes seguir explorando sin una cuenta." : "We can’t deliver a confirmation email to this address right now. You can still browse without an account."} <Link component={NextLink} href="/">{t("Find nights")}</Link></FormAlert>
+      )}
+      {formError === "too_many_requests" && (
+        <FormAlert ref={alertRef}>{locale === "es" ? "Espera unos minutos antes de volver a intentarlo." : "Please wait a few minutes before trying again."}</FormAlert>
+      )}
       {formError === "network" && (
-        <FormAlert ref={alertRef}>Couldn&rsquo;t create your account. Check your connection and try again.</FormAlert>
+        <FormAlert ref={alertRef}>{t("Couldn’t create your account. Check your connection and try again.")}</FormAlert>
       )}
 
       <Box component="form" noValidate onSubmit={onSubmit} onChange={markStarted} sx={{ display: "grid", gap: 2.5 }}>
         <TextField
-          label="Email"
+          label={t("Email")}
           type="email"
           autoComplete="email"
           value={email}
@@ -126,18 +144,18 @@ export function SignupFormView({ type }: { type: AccountType }) {
           onChange={(e) => setEmail(e.target.value)}
           onBlur={() => email && setErrors((x) => ({ ...x, email: emailError(email) ?? undefined }))}
           error={!!errors.email}
-          helperText={errors.email}
+          helperText={errors.email && t(errors.email)}
           required
         />
         <PasswordField
-          label="Password"
+          label={t("Password")}
           autoComplete="new-password"
           value={password}
           inputRef={refs.password}
           onChange={(e) => setPassword(e.target.value)}
           onBlur={() => password && setErrors((x) => ({ ...x, password: passwordError(password) ?? undefined }))}
           error={!!errors.password}
-          helperText={errors.password ?? "At least 8 characters."}
+          helperText={t(errors.password ?? "At least 8 characters.")}
           required
         />
 
@@ -153,9 +171,9 @@ export function SignupFormView({ type }: { type: AccountType }) {
                 slotProps={{ input: { ref: refs.adult, "aria-describedby": errors.adult ? "adult-error" : undefined, "aria-invalid": !!errors.adult } as React.InputHTMLAttributes<HTMLInputElement> & { ref: React.Ref<HTMLInputElement> } }}
               />
             }
-            label="I'm 18 or over"
+            label={t("I'm 18 or over")}
           />
-          {errors.adult && <FormHelperText id="adult-error">{errors.adult}</FormHelperText>}
+          {errors.adult && <FormHelperText id="adult-error">{t(errors.adult)}</FormHelperText>}
         </FormControl>
 
         <FormControl error={!!errors.privacy} sx={{ mt: -1.5 }}>
@@ -172,25 +190,25 @@ export function SignupFormView({ type }: { type: AccountType }) {
             }
             label={
               <span>
-                I&rsquo;ve read the{" "}
+                {t("I’ve read the")}{" "}
                 <Link href="/privacy" target="_blank" rel="noopener">
-                  privacy notice<span className="visually-hidden"> (opens in a new tab)</span>
+                  {t("privacy notice")}<span className="visually-hidden"> {t("(opens in a new tab)")}</span>
                 </Link>
               </span>
             }
           />
-          {errors.privacy && <FormHelperText id="privacy-error">{errors.privacy}</FormHelperText>}
+          {errors.privacy && <FormHelperText id="privacy-error">{t(errors.privacy)}</FormHelperText>}
         </FormControl>
 
         <Button type="submit" variant="contained" fullWidth disabled={busy} aria-disabled={busy}>
-          {busy ? "Creating account…" : "Create account"}
+          {busy ? t("Creating account…") : t("Create account")}
         </Button>
       </Box>
 
       <Typography sx={{ mt: 4 }}>
-        Already have an account?{" "}
-        <Link component={NextLink} href="/login">
-          Log in
+        {t("Already have an account?")}{" "}
+        <Link component={NextLink} href={`/login${query}`}>
+          {t("Log in")}
         </Link>
       </Typography>
     </FormPage>

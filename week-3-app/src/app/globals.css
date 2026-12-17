@@ -44,3 +44,24 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+:root { --dt-control: #8a8397; }
+html.dark { --dt-control: #938aa8; }
+
+.entry-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  background: var(--mui-palette-background-paper);
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 28px;
+  box-shadow: 0 20px 64px #2914520a;
+  overflow: hidden;
+}
+.entry-art {
+  min-height: 560px;
+  background: #32146e url("/flyers/social.webp") 52% center / cover no-repeat;
+}
+@media (max-width: 849px) {
+  .entry-layout { grid-template-columns: 1fr; max-width: 600px; margin: auto; }
+  .entry-art { min-height: clamp(116px, 36vw, 210px); background-position: 50% 34%; }
+}

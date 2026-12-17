@@ -11,25 +11,31 @@ const focusRing = {
 };
 
 export const theme = createTheme({
-  palette: {
-    mode: "light",
-    primary: { main: color.action.primaryBg, dark: color.action.primaryBgHover, contrastText: color.action.primaryText },
-    error: { main: color.feedback.error, contrastText: "#FFFFFF" },
-    success: { main: color.feedback.success },
-    text: { primary: color.text.primary, secondary: color.text.muted },
-    background: { default: color.surface.canvas, paper: color.surface.canvas },
-    divider: color.border.hairline,
+  cssVariables: { colorSchemeSelector: "class" },
+  colorSchemes: {
+    light: { palette: {
+      primary: { main: "#6028cf", dark: "#4915aa", contrastText: "#fff" },
+      text: { primary: "#1b1727", secondary: "#635e70" },
+      background: { default: "#f8f7fb", paper: "#ffffff" },
+      divider: "#e3dfeb",
+    } },
+    dark: { palette: {
+      primary: { main: "#c2a6ff", dark: "#dac7ff", contrastText: "#1e1037" },
+      text: { primary: "#faf8ff", secondary: "#c1bbce" },
+      background: { default: "#100e16", paper: "#1c1925" },
+      divider: "#393544",
+    } },
   },
   shape: { borderRadius: radius.control },
   spacing: 8,
   typography: {
     fontFamily,
-    h1: { fontSize: "1.75rem", fontWeight: 600, lineHeight: 1.3, letterSpacing: 0 },
+    h1: { fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 800, lineHeight: 1.1, letterSpacing: "-0.05em" },
     h2: { fontSize: "1.25rem", fontWeight: 600, lineHeight: 1.3 },
     h3: { fontSize: "1rem", fontWeight: 600, lineHeight: 1.4 },
     body1: { fontSize: "1rem", lineHeight: 1.5 },
     body2: { fontSize: "0.875rem", lineHeight: 1.45 },
-    button: { fontSize: "1rem", fontWeight: 500, textTransform: "none" },
+    button: { fontSize: "1rem", fontWeight: 650, textTransform: "none" },
   },
   transitions: {
     // Respect "reduce motion": keep everything short; globals.css removes motion entirely when reduced.
@@ -38,7 +44,7 @@ export const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        body: { color: color.text.primary, backgroundColor: color.surface.canvas },
+        body: { color: color.text.primary, backgroundColor: color.surface.soft },
         "*:focus-visible": focusRing,
       },
     },
@@ -46,7 +52,7 @@ export const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { minHeight: 48, paddingLeft: 24, paddingRight: 24, borderRadius: radius.control, "&.Mui-focusVisible": focusRing },
+        root: { minHeight: 48, paddingLeft: 24, paddingRight: 24, borderRadius: 999, "&.Mui-focusVisible": focusRing },
         outlined: {
           color: color.text.primary,
           borderColor: color.border.control,

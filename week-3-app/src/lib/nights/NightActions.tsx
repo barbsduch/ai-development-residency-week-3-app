@@ -1,78 +1,108 @@
 "use client";
 
-// Save and "I'm going". Visitors without an account get the join popup instead.
-// Today the lists live in this browser (dummy data mode). Later: Supabase tables.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useToast } from "@/components/Toast";
+import { useLanguage } from "@/components/Language";
 import { JoinDialog, type JoinReason } from "@/components/feed/JoinDialog";
+import { readPlans, writePlan, type Kind, type Plan } from "./plans";
 import type { Night } from "./types";
-
-type Kind = "saved" | "going";
 
 interface NightActionsValue {
   isSaved: (id: string) => boolean;
   isGoing: (id: string) => boolean;
   toggleSave: (night: Night) => void;
   toggleGoing: (night: Night) => void;
-  /** Nights saved or going (each counted once): shown on "My nights" in the nav. */
   count: number;
+  loading: boolean;
+  failed: boolean;
+  retry: () => void;
+  pending: (id: string) => boolean;
 }
 
 const Ctx = createContext<NightActionsValue | null>(null);
 
-const key = (kind: Kind, email: string) => `dt-${kind}-${email}`;
-function read(kind: Kind, email: string): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(key(kind, email)) ?? "[]");
-  } catch {
-    return [];
-  }
-}
-
 export function NightActionsProvider({ children }: { children: React.ReactNode }) {
-  const { account } = useAuth();
+  const { account, status } = useAuth();
   const toast = useToast();
-  const email = account?.email ?? null;
-  const [saved, setSaved] = useState<string[]>([]);
-  const [going, setGoing] = useState<string[]>([]);
+  const { locale } = useLanguage();
+  const es = locale === "es";
+  const user = account?.profile.id;
+  const email = account?.email;
+  const [state, setState] = useState<{ owner?: string; rows: Plan[]; failed?: boolean }>({ rows: [] });
+  const [busy, setBusy] = useState<string[]>([]);
+  const locks = useRef(new Set<string>());
+  const revision = useRef(0);
   const [join, setJoin] = useState<{ reason: JoinReason; night: Night } | null>(null);
 
+  const refresh = useCallback(async () => {
+    const version = ++revision.current;
+    if (!user || !email) {
+      setState({ rows: [] });
+      return;
+    }
+    try {
+      const rows = await readPlans(user, email);
+      if (version === revision.current) setState({ owner: user, rows });
+    } catch {
+      if (version === revision.current) setState(prev => ({ owner: user, rows: prev.owner === user ? prev.rows : [], failed: true }));
+    }
+  }, [user, email]);
+
   useEffect(() => {
-    setSaved(email ? read("saved", email) : []);
-    setGoing(email ? read("going", email) : []);
-  }, [email]);
+    refresh();
+    const focus = () => { if (!locks.current.size) refresh(); };
+    window.addEventListener("focus", focus);
+    return () => { window.removeEventListener("focus", focus); };
+  }, [refresh]);
 
-  const toggle = useCallback(
-    (kind: Kind, night: Night) => {
-      if (!email) {
-        setJoin({ reason: kind === "saved" ? "save" : "going", night });
-        return;
-      }
-      const list = read(kind, email);
-      const on = !list.includes(night.id);
-      const next = on ? [...list, night.id] : list.filter((x) => x !== night.id);
-      localStorage.setItem(key(kind, email), JSON.stringify(next));
-      (kind === "saved" ? setSaved : setGoing)(next);
-      if (kind === "saved") toast(on ? `Saved ${night.name}.` : `Removed ${night.name} from saved.`);
-      else toast(on ? `You're going to ${night.name}.` : `You're no longer going to ${night.name}.`);
-    },
-    [email, toast],
-  );
+  const rows = state.owner === user ? state.rows : [];
+  const loading = status === "loading" || state.owner !== user;
+  const has = (id: string, kind: Kind) => rows.some(row => row.night_id === id && row.kind === kind);
 
-  const value = useMemo<NightActionsValue>(
-    () => ({
-      isSaved: (id) => saved.includes(id),
-      isGoing: (id) => going.includes(id),
-      toggleSave: (n) => toggle("saved", n),
-      toggleGoing: (n) => toggle("going", n),
-      count: new Set([...saved, ...going]).size,
-    }),
-    [saved, going, toggle],
-  );
+  async function toggle(kind: Kind, night: Night) {
+    if (loading || locks.current.has(night.id)) return;
+    if (night.status === "cancelled" || Date.parse(night.ends_at) <= Date.now()) return;
+    if (!user) {
+      setJoin({ reason: kind === "saved" ? "save" : "going", night });
+      return;
+    }
+    if (state.failed) {
+      await refresh();
+      toast(es ? "Comprueba tus planes y vuelve a intentarlo." : "Check your plans and try again.", "warning");
+      return;
+    }
+    const add = !has(night.id, kind);
+    const plan = { kind, night_id: night.id };
+    revision.current++;
+    locks.current.add(night.id);
+    setBusy([...locks.current]);
+    try {
+      await writePlan(user, plan, add);
+      setState(prev => prev.owner !== user ? prev : {
+        owner: user,
+        rows: add ? [...prev.rows, plan] : prev.rows.filter(row => row.kind !== kind || row.night_id !== night.id),
+      });
+      const label = kind === "saved"
+        ? (add ? (es ? "Guardado" : "Saved") : (es ? "Quitado de guardados" : "Removed from saved"))
+        : (add ? (es ? "Asistirás" : "You’re going") : (es ? "Ya no asistirás" : "No longer going"));
+      toast(`${label} · ${night.name}`);
+    } catch {
+      toast(es ? "No se pudo actualizar el plan. Vuelve a intentarlo." : "Couldn’t update your plans. Please try again.", "error");
+    } finally {
+      locks.current.delete(night.id);
+      setBusy([...locks.current]);
+    }
+  }
 
   return (
-    <Ctx.Provider value={value}>
+    <Ctx.Provider value={{
+      isSaved: id => has(id, "saved"), isGoing: id => has(id, "going"),
+      toggleSave: night => toggle("saved", night), toggleGoing: night => toggle("going", night),
+      count: new Set(rows.map(row => row.night_id)).size,
+      loading, failed: state.owner === user && !!state.failed, retry: refresh,
+      pending: id => loading || busy.includes(id),
+    }}>
       {children}
       <JoinDialog open={!!join} reason={join?.reason ?? "save"} night={join?.night ?? null} onClose={() => setJoin(null)} />
     </Ctx.Provider>

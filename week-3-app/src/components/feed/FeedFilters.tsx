@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useState } from "react";
 import Badge from "@mui/material/Badge";
 import Box from "@mui/material/Box";
@@ -44,10 +46,11 @@ export function WhenChips({
   /** Wrap onto more lines instead of scrolling sideways. */
   wrap?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <Box
       role="group"
-      aria-label="When"
+      aria-label={t("When")}
       sx={{
         display: "flex",
         gap: 1,
@@ -64,7 +67,7 @@ export function WhenChips({
         const on = value === o.value;
         return (
           <Button key={o.value} variant="outlined" aria-pressed={on} onClick={() => onChange(o.value)} sx={{ ...pill, ...(on ? pillOn : null) }}>
-            {o.label}
+            {t(o.label)}
           </Button>
         );
       })}
@@ -74,6 +77,7 @@ export function WhenChips({
 
 /** "Filters" button + dialog: dance styles, level, free entry. */
 export function FiltersButton({ value, onChange }: { value: Filters; onChange: (f: Filters) => void }) {
+  const { t } = useLanguage();
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down("sm"));
   const [open, setOpen] = useState(false);
@@ -95,32 +99,32 @@ export function FiltersButton({ value, onChange }: { value: Filters; onChange: (
           variant="outlined"
           onClick={openDialog}
           startIcon={<Tune />}
-          aria-label={count ? `Filters, ${count} on` : "Filters"}
+          aria-label={count ? `Filters, ${count} on` : t("Filters")}
           sx={pill}
         >
-          Filters
+          {t("Filters")}
         </Button>
       </Badge>
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm" fullScreen={phone} aria-labelledby="filters-title">
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pr: 1, pt: 1, borderBottom: `1px solid ${color.border.hairline}` }}>
           <DialogTitle id="filters-title" component="h2" variant="h2">
-            Filters
+            {t("Filters")}
           </DialogTitle>
-          <IconButton aria-label="Close" onClick={() => setOpen(false)} sx={{ width: 48, height: 48 }}>
+          <IconButton aria-label={t("Close")} onClick={() => setOpen(false)} sx={{ width: 48, height: 48 }}>
             <Close />
           </IconButton>
         </Box>
         <DialogContent sx={{ py: 3 }}>
           <Box component="fieldset" sx={{ border: 0, p: 0, m: 0, mb: 3 }}>
             <Typography component="legend" sx={{ fontWeight: 600, mb: 1 }}>
-              Dance styles
+              {t("Dance styles")}
             </Typography>
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", sm: "1fr 1fr 1fr" }, columnGap: 1 }}>
-              {DANCE_STYLES.filter((s) => s.value !== "other").map((s) => (
+              {DANCE_STYLES.map((s) => (
                 <FormControlLabel
                   key={s.value}
                   control={<Checkbox checked={draft.styles.includes(s.value)} onChange={() => toggleStyle(s.value)} />}
-                  label={s.label}
+                  label={t(s.label)}
                 />
               ))}
             </Box>
@@ -128,33 +132,33 @@ export function FiltersButton({ value, onChange }: { value: Filters; onChange: (
 
           <Box component="fieldset" sx={{ border: 0, p: 0, m: 0, mb: 3 }}>
             <Typography component="legend" sx={{ fontWeight: 600, mb: 1 }}>
-              Level
+              {t("Level")}
             </Typography>
             <RadioGroup
               value={draft.level ?? "any"}
               onChange={(e) => setDraft((d) => ({ ...d, level: e.target.value === "any" ? null : (e.target.value as Filters["level"]) }))}
               sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", sm: "1fr 1fr 1fr" }, columnGap: 1 }}
             >
-              <FormControlLabel value="any" control={<Radio />} label="Any level" />
+              <FormControlLabel value="any" control={<Radio />} label={t("Any level")} />
               {DANCE_LEVELS.map((l) => (
-                <FormControlLabel key={l.value} value={l.value} control={<Radio />} label={l.label} />
+                <FormControlLabel key={l.value} value={l.value} control={<Radio />} label={t(l.label)} />
               ))}
             </RadioGroup>
           </Box>
 
           <Box component="fieldset" sx={{ border: 0, p: 0, m: 0 }}>
             <Typography component="legend" sx={{ fontWeight: 600, mb: 1 }}>
-              Price
+              {t("Price")}
             </Typography>
             <FormControlLabel
               control={<Checkbox checked={draft.freeOnly} onChange={(e) => setDraft((d) => ({ ...d, freeOnly: e.target.checked }))} />}
-              label="Free entry only"
+              label={t("Free entry only")}
             />
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2, borderTop: `1px solid ${color.border.hairline}`, justifyContent: "space-between" }}>
-          <Button variant="text" onClick={() => setDraft({ ...EMPTY_FILTERS, when: draft.when })}>
-            Clear all
+          <Button variant="text" onClick={() => setDraft({ ...EMPTY_FILTERS, when: draft.when, query: draft.query })}>
+            {t("Clear all")}
           </Button>
           <Button
             variant="contained"
@@ -163,7 +167,7 @@ export function FiltersButton({ value, onChange }: { value: Filters; onChange: (
               setOpen(false);
             }}
           >
-            Show nights
+            {t("Show nights")}
           </Button>
         </DialogActions>
       </Dialog>

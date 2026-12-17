@@ -7,20 +7,23 @@ import { theme } from "@/theme/theme";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { NightActionsProvider } from "@/lib/nights/NightActions";
 import { SearchProvider } from "@/lib/nights/SearchContext";
+import { LanguageProvider } from "./Language";
 import { ToastProvider } from "./Toast";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ children, locale }: { children: React.ReactNode; locale: "en" | "es" }) {
   return (
     <AppRouterCacheProvider>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <AuthProvider>
-          <ToastProvider>
-            <NightActionsProvider>
-              <SearchProvider>{children}</SearchProvider>
-            </NightActionsProvider>
-          </ToastProvider>
-        </AuthProvider>
+        <LanguageProvider initial={locale}>
+          <AuthProvider>
+            <ToastProvider>
+              <NightActionsProvider>
+                <SearchProvider>{children}</SearchProvider>
+              </NightActionsProvider>
+            </ToastProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </AppRouterCacheProvider>
   );

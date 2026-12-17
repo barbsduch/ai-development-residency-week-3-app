@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 // What the person told us in onboarding, shown on their Profile page with an Edit button.
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
@@ -31,6 +33,7 @@ function Rows({ rows }: { rows: { term: string; value: React.ReactNode }[] }) {
 }
 
 export function ProfileSummary({ account }: { account: Account }) {
+  const { t } = useLanguage();
   if (account.profile.account_type === "dancer") {
     const p = account.dancer!;
     const nothing = p.styles.length === 0 && !p.level && !p.city;
@@ -38,10 +41,10 @@ export function ProfileSummary({ account }: { account: Account }) {
       return (
         <>
           <Typography sx={{ color: color.text.secondary, mb: 2 }}>
-            Add your dances, level and city so we can show nights that suit you.
+            {t("Add your dances, level and city so we can show nights that suit you.")}
           </Typography>
           <Button variant="contained" component={NextLink} href="/account/edit">
-            Add your preferences
+            {t("Add your preferences")}
           </Button>
         </>
       );
@@ -49,13 +52,13 @@ export function ProfileSummary({ account }: { account: Account }) {
       <>
         <Rows
           rows={[
-            { term: "Dances", value: labelsFor(DANCE_STYLES, p.styles) || NOT_ADDED },
-            { term: "Level", value: labelFor(DANCE_LEVELS, p.level) ?? NOT_ADDED },
-            { term: "City", value: labelFor(CITIES, p.city) ?? NOT_ADDED },
+            { term: t("Dances"), value: labelsFor(DANCE_STYLES.map(r => ({ ...r, label: t(r.label) })), p.styles) || NOT_ADDED },
+            { term: t("Level"), value: t(labelFor(DANCE_LEVELS, p.level) ?? NOT_ADDED) },
+            { term: t("City"), value: labelFor(CITIES, p.city) ?? NOT_ADDED },
           ]}
         />
         <Button variant="outlined" component={NextLink} href="/account/edit" sx={{ mt: 3 }}>
-          Edit preferences
+          {t("Edit preferences")}
         </Button>
       </>
     );
@@ -65,15 +68,15 @@ export function ProfileSummary({ account }: { account: Account }) {
     <>
       <Rows
         rows={[
-          { term: "Public name", value: o.public_name || NOT_ADDED },
-          { term: "What you do", value: labelsFor(ORGANISER_ROLES, o.roles) || NOT_ADDED },
-          { term: "City", value: labelFor(CITIES, o.city) ?? NOT_ADDED },
+          { term: t("Public name"), value: o.public_name || NOT_ADDED },
+          { term: t("What you do"), value: labelsFor(ORGANISER_ROLES.map(r => ({ ...r, label: t(r.label) })), o.roles) || NOT_ADDED },
+          { term: t("City"), value: labelFor(CITIES, o.city) ?? NOT_ADDED },
           {
-            term: "Link",
+            term: t("Link"),
             value: o.public_link ? (
               <Link href={linkHref(o.public_link)} target="_blank" rel="noopener noreferrer" sx={{ overflowWrap: "anywhere" }}>
                 {linkLabel(o.public_link)}
-                <span className="visually-hidden"> (opens in a new tab)</span>
+                <span className="visually-hidden"> {t("(opens in a new tab)")}</span>
               </Link>
             ) : (
               NOT_ADDED
@@ -82,7 +85,7 @@ export function ProfileSummary({ account }: { account: Account }) {
         ]}
       />
       <Button variant="outlined" component={NextLink} href="/account/edit" sx={{ mt: 3 }}>
-        Edit profile
+        {t("Edit profile")}
       </Button>
     </>
   );

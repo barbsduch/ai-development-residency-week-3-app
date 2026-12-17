@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 // Post a night / Edit a night (organisers only). Sections: photo, link, basics, where, dancing, price.
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -24,8 +26,9 @@ import { useToast } from "@/components/Toast";
 import { ContentPage, FormAlert } from "@/components/ui";
 import { pillOn } from "@/components/feed/FeedFilters";
 import type { City } from "@/lib/auth/types";
+import { EMPTY, fromNight, parseNight, type Draft, type Errors } from "@/lib/nights/nightForm";
 import { CITY_CENTRES } from "@/lib/nights/format";
-import { createNight, findAddress, getMyNight, updateNight, uploadNightImage, type NightInput, type OwnNight } from "@/lib/nights/organiser";
+import { createNight, findAddress, getMyNight, saveError, updateNight, uploadNightImage, type NightInput, type OwnNight } from "@/lib/nights/organiser";
 import { CITIES, DANCE_LEVELS, DANCE_STYLES } from "@/lib/options";
 import { color, radius } from "@/theme/tokens";
 
@@ -33,131 +36,6 @@ const PinPicker = dynamic(() => import("@/components/organiser/PinPicker"), {
   ssr: false,
   loading: () => <Skeleton variant="rectangular" sx={{ width: "100%", height: "100%" }} />,
 });
-
-// ---------- date and time helpers (the organiser's own clock) ----------
-const pad = (n: number) => String(n).padStart(2, "0");
-const toDate = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-const toTime = (iso: string) => {
-  const d = new Date(iso);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-function combine(date: string, time: string, nextDay = false) {
-  const [y, m, d] = date.split("-").map(Number);
-  const [h, min] = time.split(":").map(Number);
-  return new Date(y, m - 1, d + (nextDay ? 1 : 0), h, min).toISOString();
-}
-
-interface Draft {
-  image_url: string | null;
-  source_url: string;
-  name: string;
-  date: string;
-  start: string;
-  end: string;
-  venue_name: string;
-  address: string;
-  city: City | "";
-  latitude: number | null;
-  longitude: number | null;
-  styles: NightInput["styles"];
-  level: NightInput["level"];
-  class_before: string;
-  description: string;
-  free: boolean;
-  price: string;
-  price_note: string;
-}
-
-const EMPTY: Draft = {
-  image_url: null,
-  source_url: "",
-  name: "",
-  date: "",
-  start: "21:00",
-  end: "01:00",
-  venue_name: "",
-  address: "",
-  city: "",
-  latitude: null,
-  longitude: null,
-  styles: [],
-  level: null,
-  class_before: "",
-  description: "",
-  free: false,
-  price: "",
-  price_note: "",
-};
-
-function fromNight(n: OwnNight): Draft {
-  return {
-    image_url: n.image_url,
-    source_url: n.source_url ?? "",
-    name: n.name,
-    date: toDate(n.starts_at),
-    start: toTime(n.starts_at),
-    end: toTime(n.ends_at),
-    venue_name: n.venue_name,
-    address: n.address,
-    city: n.city,
-    latitude: n.latitude,
-    longitude: n.longitude,
-    styles: n.styles,
-    level: n.level,
-    class_before: n.class_before ?? "",
-    description: n.description ?? "",
-    free: n.price_pence === 0,
-    price: n.price_pence ? (n.price_pence / 100).toFixed(2).replace(/\.00$/, "") : "",
-    price_note: n.price_note ?? "",
-  };
-}
-
-type Errors = Partial<Record<"name" | "date" | "start" | "end" | "venue_name" | "address" | "city" | "pin" | "styles" | "price" | "source_url", string>>;
-
-function validate(d: Draft): Errors {
-  const e: Errors = {};
-  if (!d.name.trim()) e.name = "Enter the name of the night.";
-  if (!d.date) e.date = "Choose the date.";
-  else if (new Date(`${d.date}T23:59`) < new Date(new Date().toDateString())) e.date = "Choose today or a later date.";
-  if (!d.start) e.start = "Enter the start time.";
-  if (!d.end) e.end = "Enter the end time.";
-  if (!d.venue_name.trim()) e.venue_name = "Enter the venue name.";
-  if (!d.address.trim()) e.address = "Enter the address.";
-  if (!d.city) e.city = "Choose the city.";
-  if (d.latitude === null) e.pin = "Find the address on the map, so dancers can see where it is.";
-  if (d.styles.length === 0) e.styles = "Pick at least one dance.";
-  if (!d.free) {
-    const p = Number(d.price);
-    if (!d.price || Number.isNaN(p) || p < 0) e.price = "Enter the price in pounds, for example 6 or 6.50. Or tick “Free entry”.";
-  }
-  if (d.source_url && !/^https?:\/\/\S+\.\S+/.test(d.source_url.trim())) e.source_url = "Enter a full link starting with https://";
-  return e;
-}
-
-function toInput(d: Draft): NightInput {
-  const nextDay = d.end <= d.start; // e.g. 21:00 to 01:00
-  return {
-    name: d.name.trim(),
-    starts_at: combine(d.date, d.start),
-    ends_at: combine(d.date, d.end, nextDay),
-    venue_name: d.venue_name.trim(),
-    address: d.address.trim(),
-    city: d.city as City,
-    latitude: Number(d.latitude!.toFixed(6)),
-    longitude: Number(d.longitude!.toFixed(6)),
-    price_pence: d.free ? 0 : Math.round(Number(d.price) * 100),
-    price_note: d.price_note.trim() || null,
-    styles: d.styles,
-    level: d.level,
-    class_before: d.class_before.trim() || null,
-    description: d.description.trim() || null,
-    image_url: d.image_url,
-    source_url: d.source_url.trim() || null,
-  };
-}
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   const id = `sec-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
@@ -173,9 +51,12 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 function Form({ existing }: { existing: OwnNight | null }) {
+  const { t, locale } = useLanguage();
+  const es = locale === "es";
   const router = useRouter();
   const toast = useToast();
-  const [d, setD] = useState<Draft>(existing ? fromNight(existing) : EMPTY);
+  const [initial] = useState(() => existing ? fromNight(existing) : EMPTY);
+  const [d, setD] = useState<Draft>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState<null | "draft" | "publish">(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -184,8 +65,52 @@ function Form({ existing }: { existing: OwnNight | null }) {
   const [finding, setFinding] = useState<"idle" | "busy" | "notfound">("idle");
   const fileRef = useRef<HTMLInputElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
-  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
+  const lookup = useRef<AbortController | null>(null);
+  const submitted = useRef(false);
   const published = existing?.published ?? false;
+  const disabled = !!saving || uploading || finding === "busy";
+  const dirty = uploading || JSON.stringify(d) !== JSON.stringify(initial);
+  const fallback = d.city && d.city !== "other" ? CITY_CENTRES[d.city] : CITY_CENTRES.edinburgh;
+  const pin = d.latitude !== null && d.longitude !== null
+    ? { latitude: d.latitude, longitude: d.longitude }
+    : finding === "notfound" ? fallback : null;
+  const back = existing && !published ? "/my-nights?tab=drafts" : "/my-nights";
+
+  useEffect(() => () => lookup.current?.abort(), []);
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event: BeforeUnloadEvent) {
+      if (!submitted.current) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function set<K extends keyof Draft>(k: K, v: Draft[K]) {
+    const moved = k === "address" || k === "city";
+    if (moved) {
+      lookup.current?.abort();
+      setFinding("idle");
+    }
+    setD((x) => ({ ...x, [k]: v, ...(moved ? { latitude: null, longitude: null } : {}) }));
+    setErrors((x) => ({
+      ...x, [k]: undefined,
+      ...(moved ? { pin: undefined } : {}),
+      ...(k === "free" ? { price: undefined } : {}),
+      ...(k === "date" || k === "start" || k === "end" ? { date: undefined, start: undefined, end: undefined } : {}),
+    }));
+  }
+
+  function movePin(latitude: number, longitude: number) {
+    if (saving) return;
+    lookup.current?.abort();
+    setFinding("idle");
+    setD((x) => ({ ...x, latitude, longitude }));
+    setErrors((x) => ({ ...x, pin: undefined }));
+  }
 
   async function pickPhoto(file: File | undefined) {
     if (!file) return;
@@ -202,79 +127,97 @@ function Form({ existing }: { existing: OwnNight | null }) {
   }
 
   async function locate() {
-    const q = [d.venue_name, d.address, d.city && d.city !== "other" ? CITIES.find((c) => c.value === d.city)?.label : ""].filter(Boolean).join(", ");
     if (!d.address.trim()) return setErrors((x) => ({ ...x, address: "Enter the address first." }));
+    if (!d.city) return setErrors((x) => ({ ...x, city: "Choose the city." }));
+    const city = d.city === "other" ? "" : CITIES.find((c) => c.value === d.city)?.label;
+    const q = [d.address.trim(), city].filter(Boolean).join(", ");
+    lookup.current?.abort();
+    const request = new AbortController();
+    lookup.current = request;
     setFinding("busy");
+    const timer = window.setTimeout(() => request.abort(), 8000);
     try {
-      const hit = (await findAddress(q)) ?? (await findAddress(d.address));
-      if (hit) {
-        setD((x) => ({ ...x, latitude: hit.latitude, longitude: hit.longitude }));
-        setErrors((x) => ({ ...x, pin: undefined }));
-        setFinding("idle");
-      } else {
-        // Not found: drop the pin in the city centre so they can drag it.
-        const c = d.city && d.city !== "other" ? CITY_CENTRES[d.city] : CITY_CENTRES.edinburgh;
-        setD((x) => ({ ...x, latitude: c.latitude, longitude: c.longitude }));
-        setFinding("notfound");
-      }
-    } catch {
-      setFinding("notfound");
+      const hit = await findAddress(q, request.signal).catch(() => null);
+      // Ignore stale results. A city centre is only a map starting point, never a saved pin.
+      if (lookup.current !== request) return;
+      if (hit) movePin(hit.latitude, hit.longitude);
+      else setFinding("notfound");
+    } finally {
+      window.clearTimeout(timer);
     }
   }
 
   async function save(publish: boolean) {
-    const e = validate(d);
+    if (disabled) return;
+    const { errors: e, input } = parseNight(d, existing, es);
     setErrors(e);
     setFormError(null);
-    const first = Object.keys(e)[0];
-    if (first) {
+    if (!input) {
+      const first = Object.keys(e)[0];
       document.getElementById(`f-${first}`)?.focus();
       return;
     }
     setSaving(publish ? "publish" : "draft");
     try {
-      const input = toInput(d);
       if (existing) {
-        await updateNight(existing.id, { ...input, published: publish });
-        toast(publish ? (published ? "Changes saved." : "Published. Dancers can see it now.") : "Saved as a draft.");
+        const reset = !publish || existing.starts_at !== input.starts_at || existing.ends_at !== input.ends_at ||
+          existing.address !== input.address || existing.city !== input.city || existing.venue_name !== input.venue_name ||
+          existing.latitude !== input.latitude || existing.longitude !== input.longitude;
+        await updateNight(existing.id, { ...input, published: publish, ...(reset ? { confirmed_at: null } : {}) }, existing.updated_at);
+        if (publish && existing.status === "cancelled") {
+          toast(es ? "Cambios guardados. El evento sigue cancelado." : "Changes saved. This night is still cancelled.", "warning");
+        } else {
+          toast(publish ? (published ? "Changes saved." : "Published. Dancers can see it now.") : "Saved as a draft.");
+        }
       } else {
         await createNight(input, publish);
         toast(publish ? "Published. Dancers can see it now." : "Saved as a draft. Only you can see it.");
       }
-      router.push("/my-nights");
-    } catch {
+      submitted.current = true;
+      router.replace(publish ? "/my-nights" : "/my-nights?tab=drafts");
+    } catch (error) {
       setSaving(null);
-      setFormError("Couldn't save. Check your connection and try again.");
+      setFormError(saveError(error, es));
       setTimeout(() => alertRef.current?.focus(), 0);
     }
   }
 
-  const err = (k: keyof Errors) => ({ error: !!errors[k], helperText: errors[k] });
+  const err = (k: keyof Errors) => ({ error: !!errors[k], helperText: errors[k] && t(errors[k]) });
 
   return (
     <ContentPage width={760}>
-      <Button variant="text" component={NextLink} href="/my-nights" startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 1 }}>
-        Your nights
+      <Button variant="text" component={NextLink} href={back} startIcon={<ArrowBack />} sx={{ ml: -1.5, mb: 1 }}
+        disabled={!!saving}
+        onNavigate={(event: { preventDefault(): void }) => {
+          if (dirty && !window.confirm(es ? "¿Quieres descartar los cambios sin guardar?" : "Discard your unsaved changes?")) event.preventDefault();
+        }}>
+        {t("Your nights")}
       </Button>
       <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
-        {existing ? "Edit night" : "Post a night"}
+        {existing ? t("Edit night") : t("Post a night")}
       </Typography>
       <Typography sx={{ color: color.text.secondary }}>
         {existing
           ? published
-            ? "This night is live. Changes show to dancers as soon as you save."
-            : "This night is a draft. Only you can see it until you publish."
-          : "Fill in what dancers need to decide. You can save a draft and publish later."}
+            ? t("This night is live. Changes show to dancers as soon as you save.")
+            : t("This night is a draft. Only you can see it until you publish.")
+          : t("Fill in what dancers need to decide. You can save a draft and publish later.")}
       </Typography>
 
+      {existing?.status === "cancelled" ? (
+        <Alert severity="warning" sx={{ mt: 2 }}>
+          {es ? "El evento seguirá cancelado al guardar. Para reactivarlo, ve al menú de Tus eventos después de publicar."
+            : "Saving keeps this night cancelled. To put it back on, use the menu in Your nights after publishing."}
+        </Alert>
+      ) : null}
       {formError ? (
         <Box sx={{ mt: 3 }}>
-          <FormAlert ref={alertRef}>{formError}</FormAlert>
+          <FormAlert ref={alertRef}>{t(formError)}</FormAlert>
         </Box>
       ) : null}
 
-      <Box component="form" noValidate onSubmit={(e) => e.preventDefault()}>
-        <Section title="Photo" hint="A photo of the night or the venue. Dancers judge the vibe from it.">
+      <Box component="form" noValidate onSubmit={(e) => e.preventDefault()} inert={!!saving} aria-busy={!!saving}>
+        <Section title={t("Photo")}>
           <Box
             sx={{
               position: "relative",
@@ -291,78 +234,75 @@ function Form({ existing }: { existing: OwnNight | null }) {
           >
             {d.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={d.image_url} alt="Your night's photo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <img src={d.image_url} alt={t("Your night's photo")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : uploading ? (
-              <CircularProgress aria-label="Uploading photo" />
+              <CircularProgress aria-label={t("Uploading photo")} />
             ) : (
               <Box sx={{ textAlign: "center", color: color.text.muted, p: 2 }}>
                 <AddPhotoAlternate sx={{ fontSize: 40 }} aria-hidden="true" />
-                <Typography variant="body2">No photo yet. Nights without one show a plain placeholder.</Typography>
+                <Typography variant="body2">{t("Add a flyer or a photo of the venue.")}</Typography>
               </Box>
             )}
           </Box>
           <input ref={fileRef} id="f-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => pickPhoto(e.target.files?.[0])} />
           <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
             <Button variant="outlined" startIcon={<AddPhotoAlternate />} onClick={() => fileRef.current?.click()} disabled={uploading}>
-              {d.image_url ? "Change photo" : "Add a photo"}
+              {d.image_url ? t("Change photo") : t("Add a photo")}
             </Button>
             {d.image_url ? (
-              <Button variant="text" startIcon={<DeleteOutline />} onClick={() => set("image_url", null)}>
-                Remove photo
+              <Button variant="text" startIcon={<DeleteOutline />} disabled={uploading} onClick={() => set("image_url", null)}>
+                {t("Remove photo")}
               </Button>
             ) : null}
           </Box>
           <Typography variant="body2" sx={{ color: color.text.muted, mt: -1 }}>
-            JPG, PNG or WebP, up to 5 MB.
+            {t("JPG, PNG or WebP, up to 5 MB.")}
           </Typography>
           {photoError ? (
             <Alert severity="error" role="alert">
-              {photoError}
+              {t(photoError)}
             </Alert>
           ) : null}
         </Section>
 
-        <Section title="Your post" hint="Link to where you already posted this night, for example on Instagram or Facebook.">
+        <Section title={t("Your post")} hint={t("Link to where you already posted this night, for example on Instagram or Facebook.")}>
           <TextField
             id="f-source_url"
-            label="Link to your post (optional)"
+            label={t("Link to your post (optional)")}
             placeholder="https://instagram.com/p/…"
             value={d.source_url}
             onChange={(e) => set("source_url", e.target.value)}
             inputMode="url"
             {...err("source_url")}
           />
-          <Alert severity="info" variant="outlined">
-            Filling in the details from your link is coming soon. For now, add them below.
-          </Alert>
         </Section>
 
-        <Section title="The basics">
-          <TextField id="f-name" label="Name of the night" required value={d.name} onChange={(e) => set("name", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} {...err("name")} />
+        <Section title={t("The basics")} hint={es ? "Indica la hora local del Reino Unido." : "Enter dates and times in UK local time."}>
+          <TextField id="f-name" label={t("Name of the night")} required value={d.name} onChange={(e) => set("name", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} {...err("name")} />
           <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "2fr 1fr 1fr" } }}>
-            <TextField id="f-date" label="Date" type="date" required value={d.date} onChange={(e) => set("date", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...err("date")} />
-            <TextField id="f-start" label="Starts" type="time" required value={d.start} onChange={(e) => set("start", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...err("start")} />
+            <TextField id="f-date" label={t("Date")} type="date" required value={d.date} onChange={(e) => set("date", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...err("date")} />
+            <TextField id="f-start" label={t("Starts")} type="time" required value={d.start} onChange={(e) => set("start", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...err("start")} />
             <TextField
               id="f-end"
-              label="Ends"
+              label={t("Ends")}
               type="time"
               required
               value={d.end}
               onChange={(e) => set("end", e.target.value)}
               slotProps={{ inputLabel: { shrink: true } }}
               {...err("end")}
-              helperText={errors.end ?? (d.end && d.start && d.end <= d.start ? "Ends the next morning." : " ")}
+              helperText={errors.end ? t(errors.end) : (d.end && d.start && d.end < d.start ? t("Ends the next morning.") : " ")}
             />
           </Box>
         </Section>
 
-        <Section title="Where">
-          <TextField id="f-venue_name" label="Venue name" required value={d.venue_name} onChange={(e) => set("venue_name", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} {...err("venue_name")} />
-          <TextField id="f-address" label="Address" required value={d.address} onChange={(e) => set("address", e.target.value)} slotProps={{ htmlInput: { maxLength: 200 } }} {...err("address")} />
-          <TextField id="f-city" select label="City" required value={d.city} onChange={(e) => set("city", e.target.value as City)} {...err("city")}>
+        <Section title={t("Where")}>
+          <TextField id="f-venue_name" label={t("Venue name")} required value={d.venue_name} onChange={(e) => set("venue_name", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} {...err("venue_name")} />
+          <TextField id="f-address" label={t("Address")} required value={d.address} onChange={(e) => set("address", e.target.value)} slotProps={{ htmlInput: { maxLength: 200 } }} {...err("address")} />
+          <TextField id="f-city" select label={t("City")} required value={d.city} onChange={(e) => set("city", e.target.value as City)} {...err("city")}>
             {CITIES.map((c) => (
               <MenuItem key={c.value} value={c.value}>
-                {c.label}
+                {t(c.label)}
               </MenuItem>
             ))}
           </TextField>
@@ -374,35 +314,36 @@ function Form({ existing }: { existing: OwnNight | null }) {
               onClick={locate}
               disabled={finding === "busy"}
             >
-              {d.latitude === null ? "Find on the map" : "Find again"}
+              {d.latitude === null ? t("Find on the map") : t("Find again")}
             </Button>
             {errors.pin ? (
               <Typography role="alert" variant="body2" sx={{ color: color.feedback.error, mt: 1 }}>
-                {errors.pin}
+                {t(errors.pin)}
               </Typography>
             ) : null}
             {finding === "notfound" ? (
               <Typography role="status" variant="body2" sx={{ mt: 1 }}>
-                Couldn&rsquo;t find that address. Drag the pin to the venue, or tap the map.
+                {t("Couldn’t find that address. Drag the pin to the venue, or tap the map.")}
               </Typography>
             ) : null}
           </Box>
-          {d.latitude !== null && d.longitude !== null ? (
+          {pin ? (
             <Box>
               <Box sx={{ height: { xs: 240, sm: 300 }, borderRadius: `${radius.card}px`, overflow: "hidden", border: `1px solid ${color.border.hairline}`, position: "relative", zIndex: 0 }}>
-                <PinPicker latitude={d.latitude} longitude={d.longitude} onMove={(lat, lng) => setD((x) => ({ ...x, latitude: lat, longitude: lng }))} />
+                <PinPicker latitude={pin.latitude} longitude={pin.longitude} onMove={movePin} />
               </Box>
               <Typography variant="body2" sx={{ color: color.text.muted, mt: 1 }}>
-                Not quite right? Drag the pin, or tap the map where the venue is.
+                {es ? "Usa las flechas para mover el mapa y pulsa Intro para colocar el marcador en el centro."
+                  : "You can also use the arrow keys to pan the map and press Enter to place the pin in the centre."}
               </Typography>
             </Box>
           ) : null}
         </Section>
 
-        <Section title="The dancing">
+        <Section title={t("The dancing")}>
           <Box component="fieldset" sx={{ border: 0, p: 0, m: 0 }}>
             <Typography component="legend" id="f-styles" tabIndex={-1} sx={{ fontWeight: 600, mb: 1 }}>
-              Dances *
+              {t("Dances *")}
             </Typography>
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
               {DANCE_STYLES.map((s) => {
@@ -415,66 +356,66 @@ function Form({ existing }: { existing: OwnNight | null }) {
                     onClick={() => set("styles", on ? d.styles.filter((x) => x !== s.value) : [...d.styles, s.value])}
                     sx={{ borderRadius: `${radius.full}px`, px: 2, minHeight: 44, ...(on ? pillOn : null) }}
                   >
-                    {s.label}
+                    {t(s.label)}
                   </Button>
                 );
               })}
             </Box>
             {errors.styles ? (
               <Typography role="alert" variant="body2" sx={{ color: color.feedback.error, mt: 1 }}>
-                {errors.styles}
+                {t(errors.styles)}
               </Typography>
             ) : null}
           </Box>
-          <TextField select label="Level" value={d.level ?? ""} onChange={(e) => set("level", (e.target.value || null) as NightInput["level"])}>
-            <MenuItem value="">Not listed (all levels)</MenuItem>
+          <TextField select label={t("Level")} value={d.level ?? ""} onChange={(e) => set("level", (e.target.value || null) as NightInput["level"])}>
+            <MenuItem value="">{t("Not listed (all levels)")}</MenuItem>
             {DANCE_LEVELS.map((l) => (
               <MenuItem key={l.value} value={l.value}>
-                {l.label}
+                {t(l.label)}
               </MenuItem>
             ))}
           </TextField>
-          <TextField label="Class before (optional)" placeholder="Beginner class 8pm" value={d.class_before} onChange={(e) => set("class_before", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+          <TextField label={t("Class before (optional)")} placeholder={t("Beginner class 8pm")} value={d.class_before} onChange={(e) => set("class_before", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
           <TextField
-            label="What it's like (optional)"
-            placeholder="Friendly social, mostly Cuban salsa, new dancers welcome, no partner needed."
+            label={t("What it's like (optional)")}
+            placeholder={t("Friendly social, mostly Cuban salsa, new dancers welcome, no partner needed.")}
             multiline
             minRows={3}
             value={d.description}
             onChange={(e) => set("description", e.target.value)}
             slotProps={{ htmlInput: { maxLength: 1000 } }}
-            helperText={`${d.description.length} of 1000 characters`}
+            helperText={`${d.description.length} / 1000`}
           />
         </Section>
 
-        <Section title="Price">
-          <FormControlLabel control={<Checkbox checked={d.free} onChange={(e) => set("free", e.target.checked)} />} label="Free entry" />
+        <Section title={t("Price")}>
+          <FormControlLabel control={<Checkbox checked={d.free} onChange={(e) => set("free", e.target.checked)} />} label={t("Free entry")} />
           {!d.free ? (
             <TextField
               id="f-price"
-              label="Price (£)"
+              label={t("Price (£)")}
               inputMode="decimal"
               value={d.price}
-              onChange={(e) => set("price", e.target.value.replace(/[^0-9.]/g, ""))}
+              onChange={(e) => set("price", e.target.value)}
               sx={{ maxWidth: 220 }}
               {...err("price")}
             />
           ) : null}
-          <TextField label="Price note (optional)" placeholder="£4 before 9:30pm" value={d.price_note} onChange={(e) => set("price_note", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
+          <TextField label={t("Price note (optional)")} placeholder={t("£4 before 9:30pm")} value={d.price_note} onChange={(e) => set("price_note", e.target.value)} slotProps={{ htmlInput: { maxLength: 120 } }} />
         </Section>
 
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, justifyContent: "flex-end", pt: 3 }}>
           {!published ? (
             <Button variant="outlined" onClick={() => save(false)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-              {saving === "draft" ? "Saving…" : "Save draft"}
+              {saving === "draft" ? t("Saving…") : t("Save draft")}
             </Button>
           ) : (
             <Button variant="outlined" onClick={() => save(false)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-              {saving === "draft" ? "Saving…" : "Unpublish (back to draft)"}
+              {saving === "draft" ? t("Saving…") : t("Unpublish (back to draft)")}
             </Button>
           )}
           <Button variant="contained" onClick={() => save(true)} disabled={!!saving || uploading} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-            {saving === "publish" ? "Saving…" : published ? "Save changes" : "Publish"}
+            {saving === "publish" ? t("Saving…") : published ? t("Save changes") : t("Publish")}
           </Button>
         </Box>
       </Box>
@@ -483,6 +424,7 @@ function Form({ existing }: { existing: OwnNight | null }) {
 }
 
 function EditLoader({ id }: { id: string }) {
+  const { t } = useLanguage();
   const [night, setNight] = useState<OwnNight | null | "missing" | "error">(null);
   useEffect(() => {
     getMyNight(id)
@@ -500,10 +442,10 @@ function EditLoader({ id }: { id: string }) {
     return (
       <ContentPage width={760}>
         <Alert severity={night === "error" ? "error" : "info"} role="alert">
-          {night === "error" ? "Couldn't load this night. Check your connection and try again." : "We can't find this night. It may have been deleted."}
+          {night === "error" ? t("Couldn't load this night. Check your connection and try again.") : t("We can't find this night. It may have been deleted.")}
         </Alert>
         <Button variant="outlined" component={NextLink} href="/my-nights" sx={{ mt: 2 }}>
-          Back to your nights
+          {t("Back to your nights")}
         </Button>
       </ContentPage>
     );
@@ -514,7 +456,7 @@ function EditLoader({ id }: { id: string }) {
 export function NightFormView({ id }: { id?: string }) {
   return (
     <SignedInOnly type="organiser" need="onboarded" skeleton="form">
-      {() => (id ? <EditLoader id={id} /> : <Form existing={null} />)}
+      {({ profile }) => (id ? <EditLoader key={`${profile.id}:${id}`} id={id} /> : <Form key={profile.id} existing={null} />)}
     </SignedInOnly>
   );
 }

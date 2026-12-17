@@ -19,26 +19,41 @@ export const WHEN_OPTIONS: { value: When; label: string }[] = [
   { value: "week", label: "Next 7 days" },
 ];
 
-function startOfDay(d: Date) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
+// All venues are in Britain. Use the venue's calendar even if a visitor is
+// travelling, and count dates rather than 24-hour periods across clock changes.
+const timeZone = "Europe/London";
+const calendar = new Intl.DateTimeFormat("sv-SE", { timeZone });
+const time = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const dateOptions = { timeZone, weekday: "short", day: "numeric", month: "short" } as const;
+const shortDates = { en: new Intl.DateTimeFormat("en-GB", dateOptions), es: new Intl.DateTimeFormat("es-ES", dateOptions) };
+
+/** YYYY-MM-DD for a UK venue. */
+export function venueDate(iso: string | Date): string {
+  return calendar.format(new Date(iso));
 }
+
+/** HH:mm for a UK venue. */
+export function venueTime(iso: string): string {
+  return time.format(new Date(iso));
+}
+
+function venueDay(iso: string | Date) {
+  return Date.parse(venueDate(iso)) / 86_400_000;
+}
+
 function daysFromToday(iso: string, now = new Date()) {
-  return Math.round((startOfDay(new Date(iso)).getTime() - startOfDay(now).getTime()) / 86_400_000);
+  return venueDay(iso) - venueDay(now);
 }
 
 export function dayLabel(iso: string, now = new Date()): string {
   const diff = daysFromToday(iso, now);
-  if (diff === 0) return new Date(iso).getHours() >= 17 ? "Tonight" : "Today";
+  if (diff === 0) return venueTime(iso) >= "17:00" ? "Tonight" : "Today";
   if (diff === 1) return "Tomorrow";
-  return new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return shortDates.en.format(new Date(iso));
 }
 
 function clock(iso: string): string {
-  const d = new Date(iso);
-  const h = d.getHours();
-  const m = d.getMinutes();
+  const [h, m] = venueTime(iso).split(":").map(Number);
   const suffix = h >= 12 ? "pm" : "am";
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return m === 0 ? `${h12}${suffix}` : `${h12}:${String(m).padStart(2, "0")}${suffix}`;
@@ -48,7 +63,13 @@ export function timeRange(n: Pick<Night, "starts_at" | "ends_at">): string {
   return `${clock(n.starts_at)} to ${clock(n.ends_at)}`;
 }
 
-export function whenLabel(n: Night, now = new Date()): string {
+export function whenLabel(n: Night, now = new Date(), locale = "en"): string {
+  if (locale === "es") {
+    const days = daysFromToday(n.starts_at, now);
+    const day = days === 0 ? "Hoy" : days === 1 ? "Mañana" :
+      shortDates.es.format(new Date(n.starts_at));
+    return `${day} · ${venueTime(n.starts_at)} – ${venueTime(n.ends_at)}`;
+  }
   return `${dayLabel(n.starts_at, now)} · ${timeRange(n)}`;
 }
 
@@ -95,9 +116,9 @@ export function statusInfo(n: Night, now = new Date()): StatusInfo {
   return { tone: "waiting", label: "Not confirmed yet" };
 }
 
-function matchesWhen(n: Night, when: When, now: Date): boolean {
-  const diff = daysFromToday(n.starts_at, now);
-  if (diff < 0) return false;
+function matchesWhen(when: When, day: number, today: number): boolean {
+  // A social that started yesterday can still be running after midnight.
+  const diff = Math.max(0, day - today);
   switch (when) {
     case "any":
       return true;
@@ -109,22 +130,22 @@ function matchesWhen(n: Night, when: When, now: Date): boolean {
       return diff <= 6;
     case "weekend": {
       // Friday to Sunday of this week (today counts if it's already the weekend).
-      const today = now.getDay(); // 0 Sun … 6 Sat
-      const toFri = today === 0 ? -2 : 5 - today;
-      const from = Math.max(0, toFri);
-      const toSun = today === 0 ? 0 : 7 - today;
-      return diff >= from && diff <= toSun;
+      const weekday = new Date(today * 86_400_000).getUTCDay();
+      const toSun = (7 - weekday) % 7;
+      return diff >= toSun - 2 && diff <= toSun;
     }
   }
 }
 
+function searchText(text: string) {
+  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/['’]/g, "").replace(/[\p{Pd}_]/gu, " ");
+}
+
 /** Every word typed must appear somewhere: name, venue, address, area, organiser or dance style. */
 export function matchesQuery(n: Night, query: string): boolean {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchText(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return true;
-  const text = [n.name, n.venue_name, n.address, cityLabel(n.city), n.organiser_name, stylesLabel(n), n.description ?? ""]
-    .join(" ")
-    .toLowerCase();
+  const text = searchText([n.name, n.venue_name, n.address, cityLabel(n.city), n.organiser_name, stylesLabel(n), n.description ?? ""].join(" "));
   return words.every((w) => text.includes(w));
 }
 
@@ -137,24 +158,25 @@ export interface NightView {
 export function applyFilters(nights: Night[], place: Place | null, f: Filters, now = new Date()): NightView[] {
   const origin =
     place?.kind === "near" ? { latitude: place.latitude, longitude: place.longitude } : null;
-  const typed = f.query.trim().length > 0;
+  const typed = searchText(f.query).trim().length > 0;
+  const today = venueDay(now);
   return nights
-    .filter((n) => new Date(n.ends_at) > now)
+    .filter((n) => Date.parse(n.ends_at) > now.getTime() && Number.isFinite(Date.parse(n.starts_at)))
     // A typed search looks in every city (typing "Glasgow" should work even if Edinburgh is picked).
     .filter((n) => (place?.kind === "city" && !typed ? n.city === place.city : true))
-    .map((n) => ({ night: n, miles: origin ? milesBetween(origin, n) : null }))
-    .filter((v) => (v.miles === null || typed ? true : v.miles <= NEAR_RADIUS_MILES))
-    .filter(({ night: n }) => matchesWhen(n, f.when, now))
-    .filter(({ night: n }) => matchesQuery(n, f.query))
-    .filter(({ night: n }) => (f.styles.length ? n.styles.some((s) => f.styles.includes(s)) : true))
-    .filter(({ night: n }) => (f.level ? n.level === f.level : true))
-    .filter(({ night: n }) => (f.freeOnly ? n.price_pence === 0 : true))
+    .filter((n) => !f.styles.length || n.styles.some((s) => f.styles.includes(s)))
+    .filter((n) => !f.level || n.level === f.level)
+    .filter((n) => !f.freeOnly || n.price_pence === 0)
+    .filter((n) => !typed || matchesQuery(n, f.query))
+    .map((n) => ({ night: n, miles: origin ? milesBetween(origin, n) : null, day: venueDay(n.starts_at) }))
+    .filter(({ miles }) => miles === null || typed || miles <= NEAR_RADIUS_MILES)
+    .filter(({ day }) => matchesWhen(f.when, day, today))
     .sort((a, b) => {
-      const day = daysFromToday(a.night.starts_at, now) - daysFromToday(b.night.starts_at, now);
-      if (day !== 0) return day;
-      if (a.miles !== null && b.miles !== null) return a.miles - b.miles;
-      return a.night.starts_at.localeCompare(b.night.starts_at);
-    });
+      if (a.day !== b.day) return a.day - b.day;
+      if (a.miles !== null && b.miles !== null && a.miles !== b.miles) return a.miles - b.miles;
+      return Date.parse(a.night.starts_at) - Date.parse(b.night.starts_at);
+    })
+    .map(({ night, miles }) => ({ night, miles }));
 }
 
 /** Number of filters set inside the "Filters" dialog (not counting "when"). */

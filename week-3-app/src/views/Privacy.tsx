@@ -1,45 +1,42 @@
-import Box from "@mui/material/Box";
-import Container from "@mui/material/Container";
-import Typography from "@mui/material/Typography";
+"use client";
 
-// FR-13. DRAFT wording for Barbara to approve. Not legal advice (FR-13.3).
-const SECTIONS: { title: string; body: string }[] = [
-  {
-    title: "What we collect",
-    body: "Your email and password, your account type, and that you confirmed you're 18 or over and read this notice. Dancers: your dance styles, level and city, if you add them. Organisers: your public name, what you do, your city and a link, if you add one.",
-  },
-  { title: "Why", body: "To give you your account and a home page that fits you." },
-  {
-    title: "What we never collect",
-    body: "Your location, phone number, real name, date of birth or payment details. No tracking cookies.",
-  },
-  { title: "How long we keep it", body: "Until you delete your account, or after 24 months without use." },
-  { title: "Who processes it", body: "Supabase stores your data in the EU or UK. Vercel hosts the site." },
-  {
-    title: "Delete your account or ask a question",
-    body: "Go to Account and select Delete account. Questions: Support email: TBD.",
-  },
-];
+import NextLink from "next/link";
+import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
+import { useLanguage } from "@/components/Language";
+import { ContentPage, PageTitle } from "@/components/ui";
+import { PRIVACY_VERSION } from "@/lib/auth/types";
 
 export function PrivacyView() {
+  const { locale } = useLanguage();
+  const es = locale === "es";
+  const sections = es ? [
+    ["Cuenta y perfil", "Supabase gestiona tu correo y contraseña. Guardamos tu tipo de cuenta, la confirmación de que tienes al menos 18 años y la versión del aviso que leíste. Tu perfil puede incluir estilos, nivel, actividad y ciudad."],
+    ["Tu actividad", "Los eventos que guardas y a los que indicas que asistirás se sincronizan con tu cuenta. Al iniciar sesión, importamos tus selecciones anteriores de este navegador. Los demás ven el número de asistentes, no tu lista personal."],
+    ["Eventos públicos", "Al publicar un evento, tu nombre público, los datos del evento y la ubicación del local aparecen en la web. Las imágenes subidas se guardan en un espacio público. Cualquier persona con el enlace puede verlas, incluso antes de publicar."],
+    ["Ubicación y servicios externos", "Si das permiso, usamos tu ubicación en este dispositivo para ordenar eventos. OpenStreetMap proporciona el mapa y recibe búsquedas de direcciones de locales. Al pedir indicaciones, Google Maps recibe las coordenadas del local. Vercel aloja la aplicación."],
+    ["Preferencias y eliminación", "El navegador guarda tu sesión, idioma, tema y ciudad elegida. Puedes editar el perfil y eliminar la cuenta, los planes y los eventos desde tu perfil. Las imágenes subidas se almacenan por separado."],
+  ] : [
+    ["Account and profile", "Supabase handles your email and password. We store your account type, confirmation that you’re at least 18 and the version of this notice you read. Your profile can include dance styles, level, organiser roles and city."],
+    ["Your activity", "Saved events and attendance choices sync with your account. When you sign in, we import earlier selections from this browser. Other people can see attendance totals. Your personal list stays private."],
+    ["Public events", "Publishing makes your organiser name, listing and venue location public. Uploaded images use public storage. Anyone with an image link can view it, even before you publish."],
+    ["Location and other services", "With your permission, we use your location on this device to sort events. OpenStreetMap supplies the map and receives venue address searches. When you ask for directions, Google Maps receives the venue coordinates. Vercel hosts the app."],
+    ["Preferences and deletion", "Your browser remembers your session, language, theme and chosen city. From your profile you can edit your details or delete your account, plans and listings. Uploaded images are stored separately."],
+  ];
   return (
-    <Container maxWidth={false} sx={{ maxWidth: 720 + 32, px: 2, py: { xs: 4, sm: 6 } }}>
-      <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 1 }}>
-        Privacy notice
-      </Typography>
-      <Typography variant="body2" sx={{ color: "text.secondary", mb: 4 }}>
-        Version 2026-12-v1 · Draft
-      </Typography>
-      <Box sx={{ display: "grid", gap: 3 }}>
-        {SECTIONS.map((s) => (
-          <Box component="section" key={s.title}>
-            <Typography variant="h2" sx={{ mb: 1 }}>
-              {s.title}
-            </Typography>
-            <Typography>{s.body}</Typography>
+    <ContentPage width={760}>
+      <PageTitle>{es ? "Aviso de privacidad" : "Privacy notice"}</PageTitle>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>{es ? "Versión" : "Version"} {PRIVACY_VERSION}</Typography>
+      <Box sx={{ bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: "24px", px: { xs: 2.5, sm: 4 } }}>
+        {sections.map(([title, body], i) => (
+          <Box component="section" key={title} sx={{ py: 3, borderTop: i ? 1 : 0, borderColor: "divider" }}>
+            <Typography variant="h2" sx={{ mb: 1 }}>{title}</Typography>
+            <Typography color="text.secondary">{body}</Typography>
           </Box>
         ))}
       </Box>
-    </Container>
+      <Link component={NextLink} href="/account" sx={{ display: "inline-block", py: 2 }}>{es ? "Gestionar mi cuenta" : "Manage my account"}</Link>
+    </ContentPage>
   );
 }

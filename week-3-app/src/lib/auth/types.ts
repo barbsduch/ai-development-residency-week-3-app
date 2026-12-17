@@ -16,7 +16,7 @@ export type DanceStyle =
 export type DanceLevel = "new_to_it" | "beginner" | "improver" | "intermediate" | "advanced";
 export type OrganiserRole = "host" | "teacher" | "dj" | "promoter";
 
-export const PRIVACY_VERSION = "2026-12-v1";
+export const PRIVACY_VERSION = "2026-12-v2";
 
 export interface Profile {
   id: string;
@@ -51,9 +51,11 @@ export type AuthErrorCode =
   | "email_taken"
   /** Supabase won't send to this address (made-up, or outside the team on the free email sender). */
   | "email_invalid"
+  | "email_delivery"
   | "invalid_credentials"
   | "email_not_confirmed"
   | "too_many_requests"
+  | "wrong_browser"
   | "link_expired"
   | "weak_password"
   | "network"
@@ -80,14 +82,15 @@ export interface AuthBackend {
   /** Returns the signed-in account, or null when signed out. */
   getAccount(): Promise<Account | null>;
   /** Called whenever sign-in state changes. Returns an unsubscribe function. */
-  onChange(listener: () => void): () => void;
+  onChange(listener: (userId: string | null) => void): () => void;
 
-  signUp(input: SignUpInput): Promise<void>;
+  signUp(input: SignUpInput): Promise<{ userId: string; signedIn: boolean }>;
   resendConfirmation(email: string): Promise<void>;
   /** Handles the link in the confirm or reset email. Throws link_expired. */
   handleEmailLink(params: URLSearchParams): Promise<"signup" | "recovery">;
 
-  signIn(email: string, password: string): Promise<Account>;
+  /** Returns the authenticated user ID. The caller refreshes the account once. */
+  signIn(email: string, password: string): Promise<string>;
   /** Ends the session on this device only (FR-6). */
   signOut(): Promise<void>;
 
@@ -100,4 +103,12 @@ export interface AuthBackend {
   setOnboarding(status: OnboardingStatus, step: number): Promise<void>;
 
   deleteAccount(): Promise<void>;
+}
+
+export function emailFailure(error: unknown): string {
+  if (error instanceof AuthError) {
+    if (error.code === "too_many_requests") return "Too many requests. Wait a few minutes before trying again.";
+    if (error.code === "email_delivery" || error.code === "email_invalid") return "We can’t deliver a link to this address right now. Check the email address or try again later.";
+  }
+  return "Couldn’t send the link. Check your connection and try again.";
 }

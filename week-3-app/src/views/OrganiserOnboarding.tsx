@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import TextField from "@mui/material/TextField";
@@ -8,7 +10,7 @@ import { SignedInOnly } from "@/components/Guards";
 import { CheckboxChoices, RadioChoices, StepLayout } from "@/components/Onboarding";
 import { useAuth } from "@/lib/auth/AuthContext";
 import type { Account, City, OrganiserRole } from "@/lib/auth/types";
-import { linkError, track } from "@/lib/helpers";
+import { linkError, takeNight, track } from "@/lib/helpers";
 import { CITIES, ORGANISER_ROLES } from "@/lib/options";
 import { FinishedGuard } from "./DancerOnboarding";
 
@@ -21,6 +23,7 @@ const QUESTIONS = [
 ];
 
 function OrganiserSteps({ account }: { account: Account }) {
+  const { t } = useLanguage();
   const { backend, refresh } = useAuth();
   const router = useRouter();
   const saved = account.organiser!;
@@ -64,7 +67,7 @@ function OrganiserSteps({ account }: { account: Account }) {
       if (done) {
         track("onboarding_completed", { type: "organiser" });
         await refresh();
-        router.replace("/");
+        router.replace(takeNight(account.profile.id) ?? "/");
         return;
       }
       setStep(step + 1);
@@ -94,7 +97,7 @@ function OrganiserSteps({ account }: { account: Account }) {
       {step === 1 && (
         <>
           <Typography id="name-hint" sx={{ color: "text.secondary", mb: 2 }}>
-            Your name, your school or your night. Dancers will see this.
+            {t("Your name, your school or your night. Dancers will see this.")}
           </Typography>
           <TextField
             value={name}
@@ -119,7 +122,7 @@ function OrganiserSteps({ account }: { account: Account }) {
             setRoles(v);
             if (v.length) setError(undefined);
           }}
-          hint="Pick any."
+          hint={t("Pick any.")}
           error={error}
           errorId="roles-error"
           firstRef={fieldRef}
@@ -135,7 +138,7 @@ function OrganiserSteps({ account }: { account: Account }) {
             setCity(v);
             setError(undefined);
           }}
-          hint="Pick one."
+          hint={t("Pick one.")}
           error={error}
           errorId="city-error"
           firstRef={fieldRef}
@@ -144,7 +147,7 @@ function OrganiserSteps({ account }: { account: Account }) {
       {step === 4 && (
         <>
           <Typography id="link-hint" sx={{ color: "text.secondary", mb: 2 }}>
-            Optional. Your Instagram, Facebook or website link.
+            {t("Optional. Your Instagram, Facebook or website link.")}
           </Typography>
           <TextField
             value={link}

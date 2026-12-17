@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
+
 import { forwardRef, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -17,8 +19,11 @@ import { layout } from "@/theme/tokens";
 /** Centred narrow column for forms (sign up, log in, passwords). */
 export function FormPage({ children, width = layout.formMax }: { children: React.ReactNode; width?: number }) {
   return (
-    <Container maxWidth={false} sx={{ maxWidth: width + 32, px: 2, py: { xs: 4, sm: 8 } }}>
-      {children}
+    <Container maxWidth={false} sx={{ maxWidth: width + 560, px: 2, py: { xs: 2, sm: 5 } }}>
+      <Box className="entry-layout">
+        <Box className="entry-art" aria-hidden="true" />
+        <Box sx={{ minWidth: 0, alignSelf: "center", p: { xs: 2.5, sm: 5, lg: 6 } }}>{children}</Box>
+      </Box>
     </Container>
   );
 }
@@ -34,7 +39,7 @@ export function ContentPage({ children, width = layout.contentMax }: { children:
 
 export function PageTitle({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
-    <Typography variant="h1" id={id} sx={{ fontSize: { xs: "1.5rem", sm: "1.75rem" }, mb: 3 }}>
+    <Typography variant="h1" id={id} sx={{ mb: 3 }}>
       {children}
     </Typography>
   );
@@ -52,6 +57,7 @@ export const FormAlert = forwardRef<HTMLDivElement, { children: React.ReactNode;
 );
 
 export function PasswordField(props: TextFieldProps) {
+  const { t } = useLanguage();
   const [show, setShow] = useState(false);
   return (
     <TextField
@@ -63,7 +69,7 @@ export function PasswordField(props: TextFieldProps) {
           endAdornment: (
             <InputAdornment position="end">
               <IconButton
-                aria-label={show ? "Hide password" : "Show password"}
+                aria-label={show ? t("Hide password") : t("Show password")}
                 aria-pressed={show}
                 onClick={() => setShow((s) => !s)}
                 edge="end"
@@ -81,6 +87,7 @@ export function PasswordField(props: TextFieldProps) {
 
 /** Full-page error with a retry button (FR-10.5). */
 export function LoadError({ onRetry, message = "Couldn't load your home page. Try again." }: { onRetry: () => void; message?: string }) {
+  const { t } = useLanguage();
   return (
     <ContentPage width={640}>
       <Alert
@@ -88,7 +95,7 @@ export function LoadError({ onRetry, message = "Couldn't load your home page. Tr
         role="alert"
         action={
           <Button color="inherit" onClick={onRetry} sx={{ minHeight: 40 }}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       >
@@ -100,10 +107,11 @@ export function LoadError({ onRetry, message = "Couldn't load your home page. Tr
 
 /** Skeleton that keeps the home layout while data loads (FR-10.5). */
 export function HomeSkeleton() {
+  const { t } = useLanguage();
   return (
     <ContentPage>
       <Box aria-busy="true" aria-live="polite">
-        <span className="visually-hidden">Loading…</span>
+        <span className="visually-hidden">{t("Loading…")}</span>
         <Skeleton variant="text" width="50%" height={48} sx={{ mb: 3 }} />
         <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", md: "7fr 5fr" } }}>
           <Skeleton variant="rounded" height={260} />
@@ -115,10 +123,11 @@ export function HomeSkeleton() {
 }
 
 export function FormSkeleton() {
+  const { t } = useLanguage();
   return (
     <FormPage>
       <Box aria-busy="true">
-        <span className="visually-hidden">Loading…</span>
+        <span className="visually-hidden">{t("Loading…")}</span>
         <Skeleton variant="text" width="60%" height={44} sx={{ mb: 3 }} />
         <Skeleton variant="rounded" height={56} sx={{ mb: 2 }} />
         <Skeleton variant="rounded" height={56} sx={{ mb: 2 }} />

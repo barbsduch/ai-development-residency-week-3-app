@@ -5,9 +5,20 @@ import type { City, DanceLevel, DanceStyle } from "@/lib/auth/types";
 import type { NightStatus } from "./types";
 
 export class OrganiserError extends Error {}
+export class StaleNightError extends OrganiserError {}
+
+export function saveError(error: unknown, es: boolean) {
+  if (error instanceof StaleNightError) {
+    return es
+      ? "El evento ha cambiado o se ha eliminado. Copia los cambios que quieras conservar y vuelve a cargar la página."
+      : "This night was changed or deleted. Copy any edits you want to keep, then reload the page.";
+  }
+  return "Couldn't save. Check your connection and try again.";
+}
 
 export interface OwnNight {
   id: string;
+  updated_at: string;
   name: string;
   starts_at: string;
   ends_at: string;
@@ -32,10 +43,10 @@ export interface OwnNight {
 }
 
 /** What the night form saves. */
-export type NightInput = Omit<OwnNight, "id" | "status" | "status_note" | "confirmed_at" | "going_count" | "published">;
+export type NightInput = Omit<OwnNight, "id" | "updated_at" | "status" | "status_note" | "confirmed_at" | "going_count" | "published">;
 
 const COLUMNS =
-  "id, name, starts_at, ends_at, venue_name, address, city, latitude, longitude, price_pence, price_note, styles, level, class_before, description, image_url, source_url, status, status_note, confirmed_at, going_count, published";
+  "id, updated_at, name, starts_at, ends_at, venue_name, address, city, latitude, longitude, price_pence, price_note, styles, level, class_before, description, image_url, source_url, status, status_note, confirmed_at, going_count, published";
 
 function toOwn(row: Record<string, unknown>): OwnNight {
   return { ...(row as unknown as OwnNight), latitude: Number(row.latitude), longitude: Number(row.longitude) };
@@ -59,6 +70,8 @@ export async function listMyNights(): Promise<OwnNight[]> {
 }
 
 export async function getMyNight(nightId: string): Promise<OwnNight | null> {
+  // A typo in the address isn't an id, so it can't be one of your nights.
+  if (!/^[0-9a-f-]{36}$/i.test(nightId)) return null;
   const id = await myId();
   const { data, error } = await getSupabase().from("nights").select(COLUMNS).eq("id", nightId).eq("organiser_id", id).maybeSingle();
   if (error) fail(error);
@@ -76,23 +89,32 @@ export async function createNight(input: NightInput, publish: boolean): Promise<
   return data.id as string;
 }
 
-export async function updateNight(nightId: string, patch: Partial<NightInput> & Partial<Pick<OwnNight, "published" | "status" | "status_note" | "confirmed_at">>) {
-  const { error } = await getSupabase().from("nights").update(patch).eq("id", nightId);
+// Use the database's last modification time so a stale form cannot undo a cancellation
+// or overwrite changes from another tab.
+type NightPatch = Partial<NightInput & Pick<OwnNight, "published" | "status" | "status_note" | "confirmed_at">>;
+export async function updateNight(nightId: string, patch: NightPatch, updatedAt?: string) {
+  const query = getSupabase().from("nights").update(patch).eq("id", nightId);
+  if (updatedAt) query.eq("updated_at", updatedAt);
+  const { error } = await query.select("id").single();
+  if (updatedAt && error?.code === "PGRST116") throw new StaleNightError(error.message);
   if (error) fail(error);
 }
 
-export async function deleteNight(nightId: string) {
-  const { error } = await getSupabase().from("nights").delete().eq("id", nightId);
+export async function deleteNight(nightId: string, updatedAt?: string) {
+  const query = getSupabase().from("nights").delete().eq("id", nightId);
+  if (updatedAt) query.eq("updated_at", updatedAt);
+  const { error } = await query.select("id").single();
+  if (updatedAt && error?.code === "PGRST116") throw new StaleNightError(error.message);
   if (error) fail(error);
 }
 
 /** The daily one tap: "Yes, it's on tonight". Clears any earlier change note. */
-export async function confirmTonight(nightId: string) {
-  await updateNight(nightId, { status: "on", status_note: null, confirmed_at: new Date().toISOString() });
+export async function confirmTonight(nightId: string, updatedAt?: string) {
+  await updateNight(nightId, { status: "on", status_note: null, confirmed_at: new Date().toISOString() }, updatedAt);
 }
 
-export async function setNightStatus(nightId: string, status: NightStatus, note: string | null) {
-  await updateNight(nightId, { status, status_note: note });
+export async function setNightStatus(nightId: string, status: NightStatus, note: string | null, updatedAt?: string) {
+  await updateNight(nightId, { status, status_note: note, confirmed_at: null }, updatedAt);
 }
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -115,9 +137,9 @@ export async function uploadNightImage(file: File): Promise<string> {
  * Finds a venue address on the map (OpenStreetMap's free address search).
  * Sends only the venue address the organiser typed. Returns null if nothing matched.
  */
-export async function findAddress(query: string): Promise<{ latitude: number; longitude: number } | null> {
+export async function findAddress(query: string, signal?: AbortSignal): Promise<{ latitude: number; longitude: number } | null> {
   const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gb&q=${encodeURIComponent(query)}`;
-  const res = await fetch(url, { headers: { Accept: "application/json" } });
+  const res = await fetch(url, { headers: { Accept: "application/json" }, signal });
   if (!res.ok) return null;
   const list = (await res.json()) as { lat: string; lon: string }[];
   if (!list.length) return null;

@@ -1,21 +1,22 @@
-import type { Metadata } from "next";
+"use client";
+
 import NextLink from "next/link";
 import Button from "@mui/material/Button";
-import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
-
-export const metadata: Metadata = { title: "Page not found" };
+import { FormPage, PageTitle } from "@/components/ui";
+import { useLanguage } from "@/components/Language";
 
 export default function NotFound() {
+  const { locale, t } = useLanguage();
+  const es = locale === "es";
   return (
-    <Container maxWidth={false} sx={{ maxWidth: 472, px: 2, py: 8 }}>
-      <Typography variant="h1" sx={{ mb: 2 }}>
-        Page not found
+    <FormPage>
+      <Typography color="primary" sx={{ fontWeight: 800, mb: 1 }}>404</Typography>
+      <PageTitle>{es ? "Página no encontrada" : "Page not found"}</PageTitle>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>
+        {es ? "Es posible que el enlace haya cambiado o que el evento ya no esté disponible." : "The link may have changed or the event may no longer be available."}
       </Typography>
-      <Typography sx={{ mb: 3 }}>This page doesn&rsquo;t exist or has moved.</Typography>
-      <Button variant="contained" component={NextLink} href="/">
-        Go to the home page
-      </Button>
-    </Container>
+      <Button variant="contained" component={NextLink} href="/">{t("Find nights")}</Button>
+    </FormPage>
   );
 }

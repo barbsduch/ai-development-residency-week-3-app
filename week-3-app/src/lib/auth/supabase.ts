@@ -16,7 +16,8 @@ import {
 } from "./types";
 
 function siteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  return configured ? new URL(configured).origin : window.location.origin;
 }
 
 function mapError(error: SbAuthError | { message?: string; code?: string; status?: number } | null): AuthError {
@@ -27,7 +28,9 @@ function mapError(error: SbAuthError | { message?: string; code?: string; status
   if (code === "invalid_credentials") return new AuthError("invalid_credentials");
   if (code === "weak_password") return new AuthError("weak_password");
   if (code === "user_already_exists" || code === "email_exists") return new AuthError("email_taken");
-  if (code === "email_address_invalid" || code === "email_address_not_authorized") return new AuthError("email_invalid");
+  if (code === "email_address_not_authorized" || /email address not authorized/i.test(error.message ?? "")) return new AuthError("email_delivery");
+  if (code === "email_address_invalid") return new AuthError("email_invalid");
+  if (code === "pkce_code_verifier_not_found" || code === "bad_code_verifier") return new AuthError("wrong_browser");
   if (code === "otp_expired" || code === "flow_state_expired" || code === "flow_state_not_found") {
     return new AuthError("link_expired");
   }
@@ -45,13 +48,16 @@ export class SupabaseAuthBackend implements AuthBackend {
     this.client = getSupabase();
   }
 
-  onChange(listener: () => void) {
-    const { data } = this.client.auth.onAuthStateChange(() => listener());
+  onChange(listener: (userId: string | null) => void) {
+    const { data } = this.client.auth.onAuthStateChange((event, session) => {
+      if (event !== "INITIAL_SESSION") listener(session?.user.id ?? null);
+    });
     return () => data.subscription.unsubscribe();
   }
 
   async getAccount(): Promise<Account | null> {
-    const { data: userData } = await this.client.auth.getUser();
+    const { data: userData, error: userError } = await this.client.auth.getUser();
+    if (userError && userError.name !== "AuthSessionMissingError") throw mapError(userError);
     const user = userData.user;
     if (!user) return null;
     const { data: profile, error } = await this.client
@@ -62,19 +68,21 @@ export class SupabaseAuthBackend implements AuthBackend {
     if (error || !profile) throw mapError(error);
     const account: Account = { email: user.email ?? "", profile };
     if (profile.account_type === "dancer") {
-      const { data } = await this.client
+      const { data, error } = await this.client
         .from("dancer_preferences")
         .select("styles, level, city")
         .eq("user_id", user.id)
         .single();
-      account.dancer = data ?? { styles: [], level: null, city: null };
+      if (error || !data) throw mapError(error);
+      account.dancer = data;
     } else {
-      const { data } = await this.client
+      const { data, error } = await this.client
         .from("organiser_profiles")
         .select("public_name, roles, city, public_link")
         .eq("user_id", user.id)
         .single();
-      account.organiser = data ?? { public_name: null, roles: [], city: null, public_link: null };
+      if (error || !data) throw mapError(error);
+      account.organiser = data;
     }
     return account;
   }
@@ -96,6 +104,8 @@ export class SupabaseAuthBackend implements AuthBackend {
     if (error) throw mapError(error);
     // Supabase hides existing emails by answering with a user that has no identities (D10).
     if (data.user && data.user.identities && data.user.identities.length === 0) throw new AuthError("email_taken");
+    if (!data.user) throw new AuthError("network");
+    return { userId: data.user.id, signedIn: !!data.session };
   }
 
   async resendConfirmation(email: string) {
@@ -116,33 +126,26 @@ export class SupabaseAuthBackend implements AuthBackend {
     const code = params.get("code");
     if (tokenHash) {
       const otpType = type === "recovery" ? "recovery" : "signup";
-      const { error } = await this.client.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
+      const { data, error } = await this.client.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
       if (error) throw mapError(error);
+      if (!data.session) throw new AuthError("link_expired");
       return otpType;
     }
     if (code) {
-      const kind = params.get("next") === "/reset-password" ? "recovery" : "signup";
-      // The Supabase browser client may already have swapped the code for a session on page load.
-      // So: if a session exists, the link worked; only then try the swap ourselves.
-      const before = await this.client.auth.getSession();
-      if (before.data.session) return kind;
-      const { error } = await this.client.auth.exchangeCodeForSession(code);
-      if (error) {
-        const after = await this.client.auth.getSession();
-        if (after.data.session) return kind;
-        throw mapError(error);
-      }
-      return kind;
+      // A pre-existing session can belong to another person on this device.
+      // Only the response to this particular exchange proves the link worked.
+      const { data, error } = await this.client.auth.exchangeCodeForSession(code);
+      if (error) throw mapError(error);
+      if (!data.session) throw new AuthError("link_expired");
+      return params.get("next") === "/reset-password" ? "recovery" : "signup";
     }
     throw new AuthError("link_expired");
   }
 
   async signIn(email: string, password: string) {
-    const { error } = await this.client.auth.signInWithPassword({ email: email.trim(), password });
+    const { data, error } = await this.client.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw mapError(error);
-    const account = await this.getAccount();
-    if (!account) throw new AuthError("network");
-    return account;
+    return data.user.id;
   }
 
   async signOut() {
@@ -171,13 +174,13 @@ export class SupabaseAuthBackend implements AuthBackend {
 
   async saveDancerPreferences(patch: Partial<DancerPreferences>) {
     const id = await this.userId();
-    const { error } = await this.client.from("dancer_preferences").update(patch).eq("user_id", id);
+    const { error } = await this.client.from("dancer_preferences").update(patch).eq("user_id", id).select("user_id").single();
     if (error) throw mapError(error);
   }
 
   async saveOrganiserProfile(patch: Partial<OrganiserProfile>) {
     const id = await this.userId();
-    const { error } = await this.client.from("organiser_profiles").update(patch).eq("user_id", id);
+    const { error } = await this.client.from("organiser_profiles").update(patch).eq("user_id", id).select("user_id").single();
     if (error) throw mapError(error);
   }
 
@@ -186,7 +189,9 @@ export class SupabaseAuthBackend implements AuthBackend {
     const { error } = await this.client
       .from("profiles")
       .update({ onboarding_status: status, onboarding_step: step })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id")
+      .single();
     if (error) throw mapError(error);
   }
 

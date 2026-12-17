@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Providers } from "@/components/Providers";
@@ -13,13 +15,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = (await cookies()).get("dt-language")?.value === "es" ? "es" : "en";
   return (
     // suppressHydrationWarning: browser extensions (e.g. ColorZilla) add attributes to <html>/<body>
     // before React loads; this stops that harmless change showing as an error. Only affects these two tags.
-    <html lang="en-GB" className={inter.variable} suppressHydrationWarning>
+    <html lang={locale === "es" ? "es" : "en-GB"} className={inter.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
-        <Providers>
+        <InitColorSchemeScript attribute="class" />
+        <Providers locale={locale}>
           <PageShell>{children}</PageShell>
         </Providers>
       </body>
