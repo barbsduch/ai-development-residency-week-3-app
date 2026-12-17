@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/Language";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Box from "@mui/material/Box";
@@ -13,7 +13,7 @@ import Typography from "@mui/material/Typography";
 import { FormAlert, FormPage, PageTitle, PasswordField } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AuthError, emailFailure } from "@/lib/auth/types";
-import { emailError, landingPathFor, rememberNight, safeNext, track } from "@/lib/helpers";
+import { emailError, landingPathFor, pendingSaveName, takeNight, safeNext, track } from "@/lib/helpers";
 
 type LoginProblem = "invalid" | "too_many" | "unconfirmed" | "network";
 
@@ -32,6 +32,8 @@ export function LoginView() {
   const { backend, refresh } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
+  const [saveName, setSaveName] = useState<string | null>(null);
+  useEffect(() => setSaveName(pendingSaveName(params.get("next"))), [params]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -60,8 +62,7 @@ export function LoginView() {
       await refresh();
       const onboarding = landingPathFor(account);
       const destination = safeNext(params.get("next"));
-      rememberNight(onboarding === "/" ? null : destination);
-      router.replace(onboarding !== "/" ? onboarding : destination ?? "/");
+      router.replace(onboarding !== "/" ? onboarding : takeNight(destination) ?? destination ?? "/");
     } catch (err) {
       track("login_failed");
       const code = err instanceof AuthError ? err.code : "network";
@@ -95,7 +96,7 @@ export function LoginView() {
   return (
     <FormPage>
       <PageTitle>{t("Welcome back")}</PageTitle>
-      <Typography color="text.secondary" sx={{ mt: -1, mb: 4 }}>{t("Log in to manage your nights and find your next dance.")}</Typography>
+      <Typography color="text.secondary" sx={{ mt: -1, mb: 4 }}>{saveName ? <>{t("Log in to save")} <strong>{saveName}</strong></> : t("Log in to manage your nights and find your next dance.")}</Typography>
 
       {problem === "invalid" && (
         <FormAlert ref={alertRef}>{t("Email or password is wrong. Try again or")} <ResetLink />.</FormAlert>
@@ -159,7 +160,7 @@ export function LoginView() {
 
       <Typography sx={{ mt: 4 }}>
         {t("New here?")}{" "}
-        <Link component={NextLink} href="/signup" onClick={() => rememberNight(params.get("next"))}>
+        <Link component={NextLink} href="/signup">
           {t("Join Dance Tonight")}
         </Link>
       </Typography>

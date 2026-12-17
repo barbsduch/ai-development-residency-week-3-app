@@ -28,7 +28,7 @@ export const NightCard = forwardRef<
   const { t, locale } = useLanguage();
   const cancelled = night.status === "cancelled";
   const { isGoing } = useNightActions();
-  const going = isGoing(night.id);
+  const going = !cancelled && isGoing(night.id);
   return (
     <Box
       component="article"
@@ -58,6 +58,9 @@ export const NightCard = forwardRef<
       </Box>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 0.5, px: 1 }}>
         <StatusBadge night={night} />
+        {night.description?.startsWith("Demo event · ") && (
+          <Typography sx={{ ml: "auto", fontSize: ".75rem", color: "text.secondary", fontWeight: 600 }}>Demo</Typography>
+        )}
         <Box sx={{ position: "relative", zIndex: 2 }}>
           <SaveButton night={night} />
         </Box>
@@ -71,11 +74,12 @@ export const NightCard = forwardRef<
           </Box>
         ) : null}
         <Typography variant="body2" sx={{ fontWeight: 600, color: cancelled ? color.feedback.error : color.text.secondary }}>
-          {cancelled ? `Cancelled · was ${whenLabel(night, new Date(), locale).toLowerCase()}` : whenLabel(night, new Date(), locale)}
+          {cancelled ? `${locale === "es" ? "Cancelado" : "Cancelled"} · ${whenLabel(night, new Date(), locale).toLowerCase()}` : whenLabel(night, new Date(), locale)}
         </Typography>
         <Typography variant="h3" component={headingLevel} id={`night-${night.id}-name`} sx={{ fontSize: "1.3rem", fontWeight: 750, letterSpacing: "-0.035em", overflowWrap: "anywhere" }}>
           <Link
             component={NextLink}
+            prefetch={false}
             href={`/nights/${night.id}`}
             underline="hover"
             sx={{
@@ -96,7 +100,7 @@ export const NightCard = forwardRef<
         <Typography variant="body2" sx={{ color: color.text.secondary, display: "flex", gap: 0.5, alignItems: "flex-start" }}>
           <PlaceOutlined aria-hidden="true" sx={{ fontSize: 18, mt: "1px", flexShrink: 0 }} />
           <span>
-            {night.venue_name}
+            {night.venue_name} · {night.city.charAt(0).toUpperCase() + night.city.slice(1)}
             {miles !== null ? ` · ${distanceLabel(miles)}` : ""}
           </span>
         </Typography>

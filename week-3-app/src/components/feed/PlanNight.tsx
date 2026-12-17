@@ -11,7 +11,7 @@ import { useToast } from "@/components/Toast";
 import { calendarFile } from "@/lib/nights/calendar";
 import type { Night } from "@/lib/nights/types";
 
-export function PlanNight({ night, available }: { night: Night; available: boolean }) {
+export function PlanNight({ night }: { night: Night }) {
   const { t } = useLanguage();
   const toast = useToast();
   const [link, setLink] = useState("");
@@ -48,7 +48,7 @@ export function PlanNight({ night, available }: { night: Night; available: boole
 
   return (
     <>
-      {available && <Button onClick={download} startIcon={<EventAvailable />}>{t("Add to calendar")}</Button>}
+      <Button onClick={download} startIcon={<EventAvailable />}>{t("Add to calendar")}</Button>
       <Button onClick={share} startIcon={<ShareOutlined />}>{t("Share")}</Button>
       {link && <TextField label={t("Copy event link")} value={link} onFocus={e => e.target.select()} slotProps={{ htmlInput: { readOnly: true } }} />}
     </>

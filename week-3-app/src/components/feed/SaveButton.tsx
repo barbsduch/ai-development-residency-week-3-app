@@ -17,7 +17,7 @@ export function SaveButton({ night }: { night: Night }) {
     <IconButton
       aria-label={`${t("Save")} ${night.name}`}
       aria-pressed={saved}
-      disabled={pending(night.id)}
+      disabled={pending(night.id) || night.status === "cancelled" || Date.parse(night.ends_at) <= Date.now()}
       onClick={() => toggleSave(night)}
       sx={{
         width: 48,
@@ -25,6 +25,7 @@ export function SaveButton({ night }: { night: Night }) {
         bgcolor: color.surface.canvas,
         border: `1px solid ${color.border.hairline}`,
         color: saved ? color.action.primaryBg : color.text.primary,
+        "&.Mui-disabled": { pointerEvents: "auto", cursor: "not-allowed" },
         "&:hover": { bgcolor: color.surface.strong },
       }}
     >

@@ -22,7 +22,7 @@ export type JoinReason = "save" | "going";
 const COPY: Record<JoinReason, { title: string; body: string }> = {
   save: {
     title: "Join to save this night",
-    body: "Keep your favourites together in My nights. Joining is free.",
+    body: "Log in or join and we’ll save this event for you.",
   },
   going: {
     title: "Join to say you're going",
@@ -47,7 +47,7 @@ export function JoinDialog({
   const phone = useMediaQuery(theme.breakpoints.down("sm"));
   const copy = COPY[reason];
   function join() {
-    rememberNight(back);
+    rememberNight(back, reason === "save", night?.name);
     onClose();
   }
   const back = night ? `/nights/${night.id}` : "/";
@@ -87,7 +87,7 @@ export function JoinDialog({
         </Box>
         <Typography sx={{ mt: 3, textAlign: "center" }}>
           {t("Already have an account?")}{" "}
-          <Link component={NextLink} href={`/login?next=${encodeURIComponent(back)}`} onClick={onClose}>
+          <Link component={NextLink} href={`/login?next=${encodeURIComponent(back)}`} onClick={join}>
             {t("Log in")}
           </Link>
         </Typography>

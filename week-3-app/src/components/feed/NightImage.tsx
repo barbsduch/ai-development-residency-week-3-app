@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoFlyer } from "./DemoFlyer";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
@@ -51,6 +52,8 @@ export function NightImage({
       {image && image !== failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} onError={() => setFailed(image)} decoding="async" loading="lazy" alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      ) : night.description?.startsWith("Demo event · ") ? (
+        <DemoFlyer night={night} />
       ) : (
         <Box sx={{ position: "absolute", inset: 0, containerType: "inline-size", bgcolor: base, color: ink, display: "grid", alignContent: "center", p: "7%", isolation: "isolate" }}>
           <Box aria-hidden sx={{ position: "absolute", inset: "-50% -65% -50% 24%", borderRadius: "50%", background: `repeating-radial-gradient(circle, transparent 0 4%, ${accent} 4% 5%)`, zIndex: -1 }} />

@@ -18,6 +18,9 @@ import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import Favorite from "@mui/icons-material/Favorite";
 import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
 import { directionsUrl, levelLabel, priceLabel, stylesLabel, whenLabel } from "@/lib/nights/format";
+import { takeSaveRequest } from "@/lib/helpers";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { useToast } from "@/components/Toast";
 import { useNightActions } from "@/lib/nights/NightActions";
 import { getSupabase } from "@/lib/supabase/client";
 import { getNight } from "@/lib/nights/repository";
@@ -55,7 +58,9 @@ function BackLink() {
 export function NightDetailsView({ id }: { id: string }) {
   const { t, locale } = useLanguage();
   const [load, setLoad] = useState<Load>({ state: "loading" });
-  const { isSaved, isGoing, toggleSave, toggleGoing, pending } = useNightActions();
+  const { account } = useAuth();
+  const toast = useToast();
+  const { isSaved, isGoing, toggleSave, toggleGoing, pending, failed } = useNightActions();
 
   const [total, setTotal] = useState<number | null>(null);
   const attending = isGoing(id);
@@ -68,6 +73,21 @@ export function NightDetailsView({ id }: { id: string }) {
     });
     return () => { current = false; };
   }, [id, attending, syncing, load.state]);
+
+  useEffect(() => {
+    if (!account || syncing || load.state !== "ready" || load.night.id !== id) return;
+    if (!takeSaveRequest(id)) return;
+    const night = load.night;
+    if (night.status === "cancelled" || Date.parse(night.ends_at) <= Date.now()) {
+      toast(t("This event is no longer available to save."), "warning");
+    } else if (failed) {
+      toast(t("We couldn’t check your plans. Please try saving again."), "error");
+    } else if (isSaved(id)) {
+      toast(`${t("Already saved")} · ${night.name}`);
+    } else {
+      toggleSave(night);
+    }
+  }, [account, failed, id, isSaved, load, syncing, t, toast, toggleSave]);
 
   const fetchNight = useCallback(async () => {
     setLoad({ state: "loading" });
@@ -126,6 +146,7 @@ export function NightDetailsView({ id }: { id: string }) {
   const going = isGoing(n.id);
   const cancelled = n.status === "cancelled";
   const ended = Date.parse(n.ends_at) <= Date.now();
+  const unavailable = cancelled || ended;
   const goingCount = total ?? n.going_count;
 
   return wrap(
@@ -147,10 +168,11 @@ export function NightDetailsView({ id }: { id: string }) {
           </Typography>
           <Typography sx={{ color: color.text.secondary }}>{t("By")} {n.organiser_name}</Typography>
 
-          {n.status !== "on" && n.status_note ? (
+          {cancelled || (n.status === "changed" && n.status_note) ? (
             <Alert severity={cancelled ? "error" : "warning"} sx={{ mt: 3 }}>
-              <strong>{cancelled ? "Cancelled: " : "Changed: "}</strong>
+              <strong>{cancelled ? t("This event has been cancelled.") : t("Changed")}</strong>{" "}
               {n.status_note}
+              {cancelled && <Box><Button component={NextLink} href="/" color="inherit">{t("Find another night")}</Button></Box>}
             </Alert>
           ) : null}
 
@@ -159,17 +181,17 @@ export function NightDetailsView({ id }: { id: string }) {
             <Button
               variant={going ? "outlined" : "contained"}
               onClick={() => toggleGoing(n)}
-              disabled={syncing || (!going && (cancelled || ended))}
+              disabled={syncing || unavailable}
               aria-pressed={going}
               startIcon={going ? <CheckCircle /> : undefined}
               sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}
             >
-              {going ? t("You're going") : t("I'm going")}
+              {going && !unavailable ? t("You're going") : t("I'm going")}
             </Button>
             <Button
               variant="outlined"
               onClick={() => toggleSave(n)}
-              disabled={syncing || (ended && !saved)}
+              disabled={syncing || unavailable}
               aria-pressed={saved}
               startIcon={saved ? <Favorite sx={{ color: color.action.primaryBg }} /> : <FavoriteBorder />}
               sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
@@ -178,18 +200,22 @@ export function NightDetailsView({ id }: { id: string }) {
             </Button>
             <Button
               variant="outlined"
-              component="a"
-              href={directionsUrl(n)}
-              target="_blank"
-              rel="noopener noreferrer"
+              disabled={unavailable}
+              {...(unavailable ? {} : { href: directionsUrl(n), target: "_blank", rel: "noopener noreferrer" })}
               startIcon={<DirectionsOutlined />}
               sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
             >
               {t("Directions")}
               <span className="visually-hidden"> {t("(opens in a new tab)")}</span>
             </Button>
-            <PlanNight night={n} available={!cancelled && !ended} />
+            {!unavailable && <PlanNight night={n} />}
           </Box>
+          {saved && !unavailable && (
+            <Alert severity="success" role="status" sx={{ mt: 2 }}
+              action={<Button color="inherit" component={NextLink} href="/my-nights/plans">{t("My plans")}</Button>}>
+              {t("Saved to My nights.")}
+            </Alert>
+          )}
           {going && !cancelled && !ended ? (
             <Alert
               severity="success"
@@ -238,7 +264,7 @@ export function NightDetailsView({ id }: { id: string }) {
               {n.venue_name}, {n.address}
             </Row>
           </Box>
-          {n.source_url ? (
+          {n.source_url && !unavailable ? (
             <Typography sx={{ mt: 2 }}>
               <Link href={n.source_url} target="_blank" rel="noopener noreferrer">
                 {t("See the organiser’s post")}
@@ -246,13 +272,13 @@ export function NightDetailsView({ id }: { id: string }) {
               </Link>
             </Typography>
           ) : null}
-        <Box
+        {!unavailable && <Box
           component="section"
           aria-label={`Map showing ${n.venue_name}`}
           sx={{ height: { xs: 260, md: 360 }, borderRadius: `${radius.card}px`, overflow: "hidden", border: `1px solid ${color.border.hairline}`, mt: 3, position: "relative", zIndex: 0 }}
         >
           <NightsMapLazy nights={[n]} place={null} selectedId={n.id} onSelect={() => {}} interactive={false} />
-        </Box>
+        </Box>}
         </Box>
       </Box>
     </Box>,

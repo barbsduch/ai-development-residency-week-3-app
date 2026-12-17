@@ -9,18 +9,18 @@
 // - A selected pin turns dark and comes to the front; the map pans to it if it is off screen.
 // - "Show all" fits every pin in view. With "near me", a blue dot marks where you are.
 import "leaflet/dist/leaflet.css";
-import { useEffect } from "react";
+import { useLanguage } from "@/components/Language";
+import { groupMarkers } from "@/lib/nights/markers";
+import { useEffect, useState } from "react";
 import L from "leaflet";
 import { CircleMarker, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { CITY_CENTRES, priceLabel, timeRange } from "@/lib/nights/format";
 import type { Night, Place } from "@/lib/nights/types";
 import { color } from "@/theme/tokens";
 
-function pinIcon(night: Night, selected: boolean) {
-  const cancelled = night.status === "cancelled";
+function pinIcon(label: string, selected: boolean, cancelled: boolean) {
   const bg = selected ? color.text.primary : color.surface.canvas;
   const fg = selected ? color.surface.canvas : color.text.primary;
-  const label = cancelled ? "Cancelled" : priceLabel(night);
   const scale = selected ? "transform:scale(1.12);" : "";
   return L.divIcon({
     className: "dt-pin",
@@ -133,19 +133,50 @@ export default function NightsMap({
           interactive={false}
         />
       ) : null}
-      {nights.map((n) => (
-        <Marker
-          key={n.id}
-          position={[n.latitude, n.longitude]}
-          icon={pinIcon(n, n.id === selectedId)}
-          title={`${n.name}, ${timeRange(n)}, ${priceLabel(n)}`}
-          alt={`${n.name}, ${timeRange(n)}, ${priceLabel(n)}`}
-          keyboard={interactive}
-          interactive={interactive}
-          zIndexOffset={n.id === selectedId ? 1000 : 0}
-          eventHandlers={{ click: () => onSelect(n.id) }}
-        />
-      ))}
+      <Pins nights={nights} selectedId={selectedId} onSelect={onSelect} interactive={interactive} />
     </MapContainer>
   );
+}
+
+function Pins({ nights, selectedId, onSelect, interactive }: {
+  nights: Night[]; selectedId: string | null; onSelect: (id: string) => void; interactive: boolean;
+}) {
+  const { t, locale } = useLanguage();
+  const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  const groups = groupMarkers(nights, n => map.project([n.latitude, n.longitude], zoom));
+  return groups.map(events => {
+    const index = events.findIndex(n => n.id === selectedId);
+    const first = events[0];
+    const multiple = events.length > 1;
+    const split = events.some(n => n.latitude !== first.latitude || n.longitude !== first.longitude);
+    const cancelled = !multiple && first.status === "cancelled";
+    const label = multiple ? String(events.length) : cancelled ? t("Cancelled") : t(priceLabel(first));
+    const title = multiple
+      ? `${label} ${locale === "es" ? "eventos" : "events"} · ${split ? t("Map") : first.venue_name}`
+      : `${first.name}, ${timeRange(first)}, ${label}`;
+    function select() {
+      if (split && zoom < map.getMaxZoom()) {
+        const bounds = L.latLngBounds(events.map(n => [n.latitude, n.longitude] as [number, number]));
+        map.setView(bounds.getCenter(), Math.min(map.getMaxZoom(), Math.max(zoom + 1, map.getBoundsZoom(bounds, false, L.point(110, 110)))));
+      } else {
+        // Repeated taps cycle through nights at exactly the same venue.
+        onSelect(events[(index + 1) % events.length].id);
+      }
+    }
+    return (
+      <Marker
+        key={events.map(n => n.id).join(",")}
+        position={[first.latitude, first.longitude]}
+        icon={pinIcon(label, index >= 0, cancelled)}
+        title={title}
+        alt={title}
+        keyboard={interactive}
+        interactive={interactive}
+        zIndexOffset={index >= 0 ? 1000 : 0}
+        eventHandlers={{ click: select }}
+      />
+    );
+  });
 }

@@ -71,3 +71,11 @@ test("plans keep saving and attending independent and scoped to the account", as
   assert.equal(query.get("nights.published"), "eq.true");
   assert.match(query.get("nights.ends_at"), /^gt\./);
 });
+
+test("map groups keep every matching date and separate nearby venues when zoomed", async () => {
+  const { groupMarkers } = await import("@/lib/nights/markers");
+  const nights = [{ id: "one", x: 10 }, { id: "two", x: 10 }, { id: "three", x: 30 }];
+  const groups = zoom => groupMarkers(nights, n => ({ x: n.x * zoom, y: 0 }));
+  assert.deepEqual(groups(1), [nights]);
+  assert.deepEqual(groups(5), [nights.slice(0, 2), nights.slice(2)]);
+});

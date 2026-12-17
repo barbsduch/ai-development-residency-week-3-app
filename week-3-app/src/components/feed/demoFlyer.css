@@ -1,0 +1,50 @@
+.dt-flyer {
+  --paper: #1c0a40;
+  --ink: #e1ff70;
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  color: white;
+  isolation: isolate;
+}
+.dt-flyer.variant-1 { --paper: #460825; --ink: #ffc7b1; }
+.dt-flyer.variant-2 { --paper: #002b2e; --ink: #90ffe1; }
+.dt-flyer.variant-3 { --paper: #241101; --ink: #ffda7a; }
+.dt-flyer img, .dt-flyer::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.dt-flyer::before {
+  content: "";
+  background: linear-gradient(75deg, var(--paper) 4%, color-mix(in srgb, var(--paper) 77%, transparent) 35%, transparent 84%);
+  z-index: -1;
+}
+.dt-flyer-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 100%;
+  padding: 6cqw;
+  text-transform: uppercase;
+  text-shadow: 0 .3cqw 1.6cqw #0008;
+  font: 800 3.1cqw/1.1 var(--font-inter), sans-serif;
+  letter-spacing: .13em;
+}
+.dt-flyer-copy strong {
+  font-size: 9.4cqw;
+  font-weight: 900;
+  letter-spacing: -.055em;
+  line-height: .95;
+  max-width: 75%;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.dt-flyer.variant-1 strong { font: italic bold 10cqw/.94 Georgia, serif; text-transform: none; }
+.dt-flyer.variant-2 strong { transform: rotate(-4deg); transform-origin: left; font-style: italic; }
+.dt-flyer-copy small { font-size: 2.8cqw; border-top: .5cqw solid var(--ink); padding-top: 1.7cqw; }

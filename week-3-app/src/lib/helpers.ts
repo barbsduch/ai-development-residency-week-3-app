@@ -119,28 +119,56 @@ export function isLeavingSession() {
 }
 
 // Email confirmation can open another tab. Keep only a public event path,
-// never a credential or a pending attendance action.
+// never a credential or a pending attendance action. A Save request is
+// handed to the destination tab once, only after login or onboarding.
 const RETURN_NIGHT = "dt-return-night";
 const nightPath = /^\/nights\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-export function rememberNight(path: string | null) {
+const SAVE_ON_RETURN = "dt-save-on-return";
+
+export function rememberNight(path: string | null, save = false, name?: string) {
   try {
     if (path && nightPath.test(path)) {
-      localStorage.setItem(RETURN_NIGHT, JSON.stringify({ path, expires: Date.now() + 3600000 }));
+      localStorage.setItem(RETURN_NIGHT, JSON.stringify({ path, save, name, expires: Date.now() + 3600000 }));
     } else {
       localStorage.removeItem(RETURN_NIGHT);
     }
   } catch { /* Storage may be disabled. */ }
 }
 
-export function takeNight(): string | null {
+export function pendingSaveName(expected: string | null): string | null {
+  try {
+    const { path, save, name, expires } = JSON.parse(localStorage.getItem(RETURN_NIGHT) ?? "{}");
+    if (expected && expected !== path) return null;
+    return save === true && expires > Date.now() && typeof name === "string" && nightPath.test(path) ? name : null;
+  } catch {
+    return null;
+  }
+}
+
+export function takeNight(expected?: string | null): string | null {
   try {
     const raw = localStorage.getItem(RETURN_NIGHT);
     localStorage.removeItem(RETURN_NIGHT);
     if (!raw) return null;
-    const { path, expires } = JSON.parse(raw);
-    return typeof path === "string" && nightPath.test(path) && expires > Date.now() ? path : null;
+    const { path, expires, save } = JSON.parse(raw);
+    if (typeof path !== "string" || !nightPath.test(path) || !(expires > Date.now())) return null;
+    if (expected && path !== expected) return null;
+    if (save === true) sessionStorage.setItem(SAVE_ON_RETURN, JSON.stringify({ path, expires }));
+    return path;
   } catch {
     return null;
+  }
+}
+
+export function takeSaveRequest(id: string): boolean {
+  try {
+    const raw = sessionStorage.getItem(SAVE_ON_RETURN);
+    if (!raw) return false;
+    sessionStorage.removeItem(SAVE_ON_RETURN);
+    const { path, expires } = JSON.parse(raw);
+    return path === `/nights/${id}` && expires > Date.now();
+  } catch {
+    return false;
   }
 }

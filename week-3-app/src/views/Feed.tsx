@@ -58,6 +58,7 @@ export function FeedView() {
   const [view, setView] = useState<"list" | "map">("list");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** Card under the mouse or keyboard focus: its pin is highlighted, no card opens. */
+  const [visibleCount, setVisibleCount] = useState(18);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const cardRefs = useRef(new Map<string, HTMLElement>());
   const [fitSignal, setFitSignal] = useState(0);
@@ -77,7 +78,11 @@ export function FeedView() {
     fetchNights();
   }, [fetchNights]);
 
-  useEffect(() => setSelectedId(null), [place, filters]);
+  useEffect(() => {
+    setSelectedId(null);
+    setHoverId(null);
+    setVisibleCount(18);
+  }, [place, filters]);
 
   function choosePlace(p: Place | null) {
     setPlace(p);
@@ -93,7 +98,11 @@ export function FeedView() {
 
   function selectFromMap(id: string | null) {
     setSelectedId(id);
-    if (id && wide) cardRefs.current.get(id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (id && wide) {
+      const index = views.findIndex(v => v.night.id === id);
+      setVisibleCount(count => Math.max(count, index + 1));
+      requestAnimationFrame(() => cardRefs.current.get(id)?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    }
   }
 
   /** Previous / Next in the map card: follows the list order, wraps round. */
@@ -150,23 +159,32 @@ export function FeedView() {
     );
   else
     results = (
-      <Box component="ul" sx={{ ...CARD_GRID, gridTemplateColumns: { ...CARD_GRID.gridTemplateColumns, md: wide && view === "map" ? "repeat(2,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))" }, listStyle: "none", p: 0, m: 0 }} aria-label={t("Nights")}>
-        {views.map(({ night, miles }) => (
-          <li key={night.id}>
-            <NightCard
-              ref={(el) => {
-                if (el) cardRefs.current.set(night.id, el);
-                else cardRefs.current.delete(night.id);
-              }}
-              night={night}
-              miles={miles}
-              selected={night.id === selectedId || night.id === hoverId}
-              onFocusCard={wide ? () => setHoverId(night.id) : undefined}
-              onLeaveCard={wide ? () => setHoverId(null) : undefined}
-            />
-          </li>
-        ))}
-      </Box>
+      <>
+        <Box component="ul" sx={{ ...CARD_GRID, gridTemplateColumns: { ...CARD_GRID.gridTemplateColumns, md: wide && view === "map" ? "repeat(2,minmax(0,1fr))" : "repeat(3,minmax(0,1fr))" }, listStyle: "none", p: 0, m: 0 }} aria-label={t("Nights")}>
+          {views.slice(0, visibleCount).map(({ night, miles }) => (
+            <li key={night.id}>
+              <NightCard
+                ref={(el) => {
+                  if (el) cardRefs.current.set(night.id, el);
+                  else cardRefs.current.delete(night.id);
+                }}
+                night={night}
+                miles={miles}
+                selected={night.id === selectedId || night.id === hoverId}
+                onFocusCard={wide ? () => setHoverId(night.id) : undefined}
+                onLeaveCard={wide ? () => setHoverId(null) : undefined}
+              />
+            </li>
+          ))}
+        </Box>
+        {visibleCount < views.length && (
+          <Box sx={{ textAlign: "center", mt: 3 }}>
+            <Button variant="outlined" onClick={() => setVisibleCount(n => n + 18)}>
+              {t("Show more events")} ({views.length - visibleCount})
+            </Button>
+          </Box>
+        )}
+      </>
     );
 
   return (
@@ -292,7 +310,7 @@ export function FeedView() {
                     aria-hidden="true"
                     sx={{ position: "absolute", left: "50%", bottom: 16, transform: "translateX(-50%)", zIndex: 1000, px: 2, py: 1, borderRadius: `${radius.full}px`, bgcolor: color.text.primary, color: color.surface.canvas, fontSize: "0.875rem", fontWeight: 500, whiteSpace: "nowrap", pointerEvents: "none" }}
                   >
-                    {t("Tap a price to see the night")}
+                    {t("Tap a number to explore events")}
                   </Box>
                 ) : null}
               </>

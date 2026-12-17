@@ -62,6 +62,7 @@ export function NightActionsProvider({ children }: { children: React.ReactNode }
 
   async function toggle(kind: Kind, night: Night) {
     if (loading || locks.current.has(night.id)) return;
+    if (night.status === "cancelled" || Date.parse(night.ends_at) <= Date.now()) return;
     if (!user) {
       setJoin({ reason: kind === "saved" ? "save" : "going", night });
       return;

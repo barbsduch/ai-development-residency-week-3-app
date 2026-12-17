@@ -25,7 +25,7 @@ async function importLegacy(user: string, email: string) {
         .in("id", valid.slice(i, i + 50)).gt("ends_at", new Date().toISOString());
       if (error) throw error;
       for (const night of data) {
-        if (kind === "going" && night.status === "cancelled") continue;
+        if (night.status === "cancelled") continue;
         await writePlan(user, { night_id: night.id, kind }, true);
       }
     }
