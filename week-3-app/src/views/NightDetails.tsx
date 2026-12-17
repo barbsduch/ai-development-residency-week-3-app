@@ -16,6 +16,7 @@ import ArrowBack from "@mui/icons-material/ArrowBack";
 import CheckCircle from "@mui/icons-material/CheckCircle";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import Favorite from "@mui/icons-material/Favorite";
+import ConfirmationNumberOutlined from "@mui/icons-material/ConfirmationNumberOutlined";
 import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
 import { directionsUrl, levelLabel, priceLabel, stylesLabel, whenLabel } from "@/lib/nights/format";
 import { takePlanRequest } from "@/lib/helpers";
@@ -238,6 +239,19 @@ export function NightDetailsView({ id }: { id: string }) {
             >
               {saved ? t("Saved") : t("Save")}
             </Button>
+            {n.ticket_url && !unavailable ? (
+              <Button
+                variant="outlined"
+                href={n.ticket_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                startIcon={<ConfirmationNumberOutlined />}
+                sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}
+              >
+                {t("Get tickets")}
+                <span className="visually-hidden"> {t("(opens in a new tab)")}</span>
+              </Button>
+            ) : null}
           </Box>
           {/* Tertiary actions: smaller, quieter. */}
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 1.5, ml: -1.5 }}>

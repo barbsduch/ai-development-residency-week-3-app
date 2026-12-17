@@ -30,11 +30,17 @@ const dates = {
   es: new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", weekday: "short", timeZone: "Europe/London" }),
 };
 
+/** A photo that suits the night's main dance, so no night is ever shown without a picture. */
+export function flyerPhoto(night: Pick<Night, "id" | "name" | "styles">) {
+  const hash = Array.from(night.id).reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const choices = photos[night.styles[0]] ?? ["floor-0", "solo", "parquet"];
+  return `/flyers/${special[night.name] ?? choices[hash % choices.length]}.webp`;
+}
+
 export function DemoFlyer({ night }: { night: Night }) {
   const { locale } = useLanguage();
   const hash = Array.from(night.id).reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  const choices = photos[night.styles[0]] ?? ["floor-0", "solo", "parquet"];
-  const image = special[night.name] ?? choices[hash % choices.length];
+  const image = flyerPhoto(night).slice("/flyers/".length, -".webp".length);
   const date = dates[locale].format(new Date(night.starts_at));
   return (
     <div className={`dt-flyer variant-${hash % 4}`}>

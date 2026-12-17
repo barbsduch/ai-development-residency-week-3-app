@@ -30,10 +30,10 @@ import Typography from "@mui/material/Typography";
 import Add from "@mui/icons-material/Add";
 import CheckCircle from "@mui/icons-material/CheckCircle";
 import MoreVert from "@mui/icons-material/MoreVert";
-import MusicNote from "@mui/icons-material/MusicNoteOutlined";
 import PostAdd from "@mui/icons-material/PostAddOutlined";
 import { useToast } from "@/components/Toast";
 import { StatusBadge } from "@/components/feed/StatusBadge";
+import { flyerPhoto } from "@/components/feed/DemoFlyer";
 import type { Account } from "@/lib/auth/types";
 import { priceLabel, statusInfo, venueDate, whenLabel } from "@/lib/nights/format";
 import { confirmTonight, deleteNight, listMyNights, saveError, setNightStatus, type OwnNight } from "@/lib/nights/organiser";
@@ -48,12 +48,8 @@ const ended = (n: OwnNight) => Date.parse(n.ends_at) <= Date.now();
 function Thumb({ n }: { n: OwnNight }) {
   return (
     <Box sx={{ width: { xs: 72, sm: 112 }, aspectRatio: "3 / 2", flexShrink: 0, borderRadius: "10px", overflow: "hidden", bgcolor: color.surface.strong, display: "flex", alignItems: "center", justifyContent: "center", color: color.text.muted }}>
-      {artwork(n) ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={artwork(n) ?? undefined} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      ) : (
-        <MusicNote aria-hidden="true" />
-      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={artwork(n) ?? flyerPhoto(n)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
     </Box>
   );
 }
@@ -315,6 +311,14 @@ export function OrganiserNights({ account }: { account: Account }) {
     past: all.filter((n) => ended(n)).reverse(),
   };
   const list = groups[tab];
+  // Upcoming is split so the organiser sees at a glance what needs a tap today.
+  const confirmedToday = (n: OwnNight) => n.status === "on" && !!n.confirmed_at && isToday(n.confirmed_at);
+  const toConfirm = groups.upcoming.filter((n) => isToday(n.starts_at) && n.status === "on" && !confirmedToday(n));
+  const sections = [
+    { key: "confirm", title: "Confirm today", hint: "Tap “Yes, it’s on tonight” so dancers know.", items: toConfirm },
+    { key: "confirmed", title: "Confirmed", hint: "Dancers see these as on.", items: groups.upcoming.filter(confirmedToday) },
+    { key: "later", title: "Coming up", hint: "You confirm these on the day.", items: groups.upcoming.filter((n) => !toConfirm.includes(n) && !confirmedToday(n)) },
+  ].filter((x) => x.items.length > 0);
 
   return (
     <>
@@ -346,7 +350,21 @@ export function OrganiserNights({ account }: { account: Account }) {
           "& .MuiTabs-indicator": { bgcolor: color.text.primary, height: 3 },
         }}
       >
-        <Tab value="upcoming" id="otab-upcoming" aria-controls="opanel" label={nights ? `${t("Upcoming")} (${groups.upcoming.length})` : t("Upcoming")} />
+        <Tab
+          value="upcoming"
+          id="otab-upcoming"
+          aria-controls="opanel"
+          label={
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
+              {nights ? `${t("Upcoming")} (${groups.upcoming.length})` : t("Upcoming")}
+              {toConfirm.length > 0 ? (
+                <Box component="span" sx={{ px: 1, py: 0.125, borderRadius: `${radius.full}px`, bgcolor: color.selected.bg, color: color.selected.text, fontSize: "0.75rem", fontWeight: 700 }}>
+                  {toConfirm.length} {t("to confirm")}
+                </Box>
+              ) : null}
+            </Box>
+          }
+        />
         <Tab value="drafts" id="otab-drafts" aria-controls="opanel" label={nights ? `${t("Drafts")} (${groups.drafts.length})` : t("Drafts")} />
         <Tab value="past" id="otab-past" aria-controls="opanel" label={nights ? `${t("Past")} (${groups.past.length})` : t("Past")} />
       </Tabs>
@@ -364,11 +382,31 @@ export function OrganiserNights({ account }: { account: Account }) {
         ) : list.length === 0 ? (
           <Empty tab={tab} />
         ) : (
+          tab === "upcoming" ? (
+            <Box sx={{ display: "grid", gap: 4 }}>
+              {sections.map((sec) => (
+                <Box component="section" key={sec.key} aria-labelledby={`sec-${sec.key}`}>
+                  <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, flexWrap: "wrap", mb: 1.5 }}>
+                    <Typography variant="h2" id={`sec-${sec.key}`} sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
+                      {t(sec.title)} ({sec.items.length})
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: color.text.secondary }}>{t(sec.hint)}</Typography>
+                  </Box>
+                  <Box component="ul" sx={{ p: 0, m: 0, display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" } }}>
+                    {sec.items.map((n) => (
+                      <NightRow key={n.id} n={n} onChanged={load} />
+                    ))}
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          ) : (
           <Box component="ul" sx={{ p: 0, m: 0, display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" } }}>
             {list.map((n) => (
               <NightRow key={n.id} n={n} onChanged={load} />
             ))}
           </Box>
+          )
         )}
       </Box>
     </>

@@ -35,6 +35,8 @@ export interface Night {
   /** When the organiser last said "Yes, it's on". */
   confirmed_at: string | null;
   source_url: string | null;
+  /** Organiser's own ticket page, if any. */
+  ticket_url: string | null;
   going_count: number;
 }
 
