@@ -6,6 +6,7 @@ import { useState } from "react";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import ShareOutlined from "@mui/icons-material/ShareOutlined";
+import Check from "@mui/icons-material/Check";
 import EventAvailable from "@mui/icons-material/EventAvailable";
 import { useToast } from "@/components/Toast";
 import { calendarFile } from "@/lib/nights/calendar";
@@ -15,13 +16,15 @@ export function PlanNight({ night }: { night: Night }) {
   const { t } = useLanguage();
   const toast = useToast();
   const [link, setLink] = useState("");
+  const [copied, setCopied] = useState(false);
   const eventUrl = () => new URL(`/nights/${night.id}`, window.location.origin).href;
 
   async function share() {
     const url = eventUrl();
     if (navigator.share) {
       try {
-        await navigator.share({ title: night.name, url });
+        await navigator.share({ title: night.isDemo ? `[Demo] ${night.name}` : night.name, url });
+        toast(t("Shared"));
         return;
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;
@@ -30,6 +33,8 @@ export function PlanNight({ night }: { night: Night }) {
     try {
       await navigator.clipboard.writeText(url);
       toast(t("Event link copied."));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
     } catch {
       setLink(url);
     }
@@ -48,8 +53,8 @@ export function PlanNight({ night }: { night: Night }) {
 
   return (
     <>
-      <Button onClick={download} startIcon={<EventAvailable />}>{t("Add to calendar")}</Button>
-      <Button onClick={share} startIcon={<ShareOutlined />}>{t("Share")}</Button>
+      <Button size="small" onClick={download} startIcon={<EventAvailable />}>{t("Add to calendar")}</Button>
+      <Button size="small" onClick={share} startIcon={copied ? <Check /> : <ShareOutlined />} aria-live="polite">{copied ? t("Link copied") : t("Share")}</Button>
       {link && <TextField label={t("Copy event link")} value={link} onFocus={e => e.target.select()} slotProps={{ htmlInput: { readOnly: true } }} />}
     </>
   );

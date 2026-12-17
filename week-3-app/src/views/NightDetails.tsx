@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/Language";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -18,7 +18,7 @@ import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import Favorite from "@mui/icons-material/Favorite";
 import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
 import { directionsUrl, levelLabel, priceLabel, stylesLabel, whenLabel } from "@/lib/nights/format";
-import { takeSaveRequest } from "@/lib/helpers";
+import { takePlanRequest } from "@/lib/helpers";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useToast } from "@/components/Toast";
 import { useNightActions } from "@/lib/nights/NightActions";
@@ -76,32 +76,55 @@ export function NightDetailsView({ id }: { id: string }) {
 
   useEffect(() => {
     if (!account || syncing || load.state !== "ready" || load.night.id !== id) return;
-    if (!takeSaveRequest(id, account.profile.id)) return;
+    const kind = takePlanRequest(id, account.profile.id);
+    if (!kind) return;
     const night = load.night;
     if (night.status === "cancelled" || Date.parse(night.ends_at) <= Date.now()) {
-      toast(t("This event is no longer available to save."), "warning");
+      toast(t("This event is no longer available."), "warning");
     } else if (failed) {
-      toast(t("We couldn’t check your plans. Please try saving again."), "error");
+      toast(t("We couldn’t check your plans. Please try again."), "error");
+    } else if (kind === "going") {
+      if (attending) toast(`${t("You're going")} · ${night.name}`);
+      else toggleGoing(night);
     } else if (isSaved(id)) {
       toast(`${t("Already saved")} · ${night.name}`);
     } else {
       toggleSave(night);
     }
-  }, [account, failed, id, isSaved, load, syncing, t, toast, toggleSave]);
+  }, [account, attending, failed, id, isSaved, load, syncing, t, toast, toggleGoing, toggleSave]);
 
-  const fetchNight = useCallback(async () => {
-    setLoad({ state: "loading" });
+  const revision = useRef(0);
+  const fetchNight = useCallback(async (background = false) => {
+    const current = ++revision.current;
+    if (!background) setLoad({ state: "loading" });
     try {
       const night = await getNight(id);
+      if (current !== revision.current) return;
       setLoad(night ? { state: "ready", night } : { state: "missing" });
     } catch {
-      setLoad({ state: "error" });
+      if (current === revision.current) setLoad({ state: "error" });
     }
   }, [id]);
 
   useEffect(() => {
     fetchNight();
+    const resume = () => { if (!document.hidden) fetchNight(true); };
+    document.addEventListener("visibilitychange", resume);
+    const counter = revision;
+    return () => {
+      counter.current++;
+      document.removeEventListener("visibilitychange", resume);
+    };
   }, [fetchNight]);
+
+  // A tab can stay open past closing time. Retire actions as soon as it ends.
+  useEffect(() => {
+    if (load.state !== "ready") return;
+    const delay = Date.parse(load.night.ends_at) - Date.now();
+    if (delay <= 0) return;
+    const timer = window.setTimeout(() => setLoad({ ...load }), Math.min(delay + 1, 2_147_483_647));
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   useEffect(() => {
     if (load.state === "ready") document.title = `${load.night.name} · Dance Tonight`;
@@ -127,7 +150,7 @@ export function NightDetailsView({ id }: { id: string }) {
     );
   if (load.state === "error")
     return wrap(
-      <Alert severity="error" role="alert" action={<Button color="inherit" onClick={fetchNight}>{t("Try again")}</Button>}>
+      <Alert severity="error" role="alert" action={<Button color="inherit" onClick={() => fetchNight()}>{t("Try again")}</Button>}>
         {t("Couldn’t load this night. Check your connection and try again.")}
       </Alert>,
     );
@@ -150,7 +173,7 @@ export function NightDetailsView({ id }: { id: string }) {
   const goingCount = total ?? n.going_count;
 
   return wrap(
-    <Box component="article" aria-labelledby="night-title">
+    <Box component="article" aria-labelledby="night-title" sx={{ overflowWrap: "anywhere" }}>
       <Box sx={{ display: "grid", gap: { xs: 2, md: 4 }, gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1fr) minmax(0, 1fr)" }, alignItems: "start" }}>
         <Box sx={{ opacity: cancelled ? 0.65 : 1, position: { md: "sticky" }, top: 96 }}>
           <NightImage night={n} />
@@ -167,6 +190,11 @@ export function NightDetailsView({ id }: { id: string }) {
             {whenLabel(n, new Date(), locale)}
           </Typography>
           <Typography sx={{ color: color.text.secondary }}>{t("By")} {n.organiser_name}</Typography>
+          {n.isDemo && (
+            <Alert severity="info" role="note" sx={{ mt: 2 }}>
+              {t("Demo event. This is a sample listing. Please don’t travel to this venue.")}
+            </Alert>
+          )}
 
           {cancelled || (n.status === "changed" && n.status_note) ? (
             <Alert severity={cancelled ? "error" : "warning"} sx={{ mt: 3 }}>
@@ -179,57 +207,52 @@ export function NightDetailsView({ id }: { id: string }) {
           {/* Actions: in one row on wider screens. */}
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mt: 3 }}>
             <Button
-              variant={going ? "outlined" : "contained"}
+              variant="contained"
               onClick={() => toggleGoing(n)}
               disabled={syncing || unavailable}
               aria-pressed={going}
-              startIcon={going ? <CheckCircle /> : undefined}
-              sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}
+              startIcon={going && !unavailable ? <CheckCircle /> : undefined}
+              sx={{
+                flex: { xs: "1 1 100%", sm: "0 0 auto" },
+                ...(going && !unavailable ? {
+                  bgcolor: color.going.bg, color: color.going.text, boxShadow: "none",
+                  "&:hover": { bgcolor: color.going.hover, boxShadow: "none" },
+                } : null),
+              }}
             >
               {going && !unavailable ? t("You're going") : t("I'm going")}
             </Button>
             <Button
-              variant="outlined"
+              variant={saved ? "contained" : "outlined"}
               onClick={() => toggleSave(n)}
               disabled={syncing || unavailable}
               aria-pressed={saved}
-              startIcon={saved ? <Favorite sx={{ color: color.action.primaryBg }} /> : <FavoriteBorder />}
-              sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
+              startIcon={saved ? <Favorite /> : <FavoriteBorder />}
+              sx={{
+                flex: { xs: "1 1 0", sm: "0 0 auto" },
+                ...(saved ? {
+                  bgcolor: color.tonal.bg, color: color.tonal.text, boxShadow: "none",
+                  "&:hover": { bgcolor: color.tonal.hover, boxShadow: "none" },
+                } : null),
+              }}
             >
               {saved ? t("Saved") : t("Save")}
             </Button>
+          </Box>
+          {/* Tertiary actions: smaller, quieter. */}
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 1.5, ml: -1.5 }}>
             <Button
-              variant="outlined"
+              variant="text"
+              size="small"
               disabled={unavailable}
               {...(unavailable ? {} : { href: directionsUrl(n), target: "_blank", rel: "noopener noreferrer" })}
               startIcon={<DirectionsOutlined />}
-              sx={{ flex: { xs: "1 1 0", sm: "0 0 auto" } }}
             >
               {t("Directions")}
               <span className="visually-hidden"> {t("(opens in a new tab)")}</span>
             </Button>
             {!unavailable && <PlanNight night={n} />}
           </Box>
-          {saved && !unavailable && (
-            <Alert severity="success" role="status" sx={{ mt: 2 }}
-              action={<Button color="inherit" component={NextLink} href="/my-nights/plans">{t("My plans")}</Button>}>
-              {t("Saved to My nights.")}
-            </Alert>
-          )}
-          {going && !cancelled && !ended ? (
-            <Alert
-              severity="success"
-              role="status"
-              sx={{ mt: 2 }}
-              action={
-                <Button color="inherit" component={NextLink} href="/my-nights/plans" sx={{ minHeight: 40, whiteSpace: "nowrap" }}>
-                  {t("See My nights")}
-                </Button>
-              }
-            >
-              <strong>{t("You’re going.")}</strong> {t("It’s saved in My nights, under Going.")}
-            </Alert>
-          ) : null}
           {!cancelled && !ended ? (
             <Typography variant="body2" sx={{ color: color.text.muted, mt: 1.5 }}>
               {locale === "es" ? `${goingCount} ${goingCount === 1 ? "persona asistirá" : "personas asistirán"}` : `${goingCount} ${goingCount === 1 ? "dancer is" : "dancers are"} going`}
@@ -241,7 +264,7 @@ export function NightDetailsView({ id }: { id: string }) {
               <Typography variant="h2" sx={{ mt: 4, mb: 1 }}>
                 {t("What it’s like")}
               </Typography>
-              <Typography sx={{ color: color.text.secondary }}>{n.description}</Typography>
+              <Typography sx={{ color: color.text.secondary, whiteSpace: "pre-line" }}>{n.isDemo ? t(n.description.replace(/^Demo event · /, "")) : n.description}</Typography>
             </>
           ) : null}
 
@@ -253,7 +276,7 @@ export function NightDetailsView({ id }: { id: string }) {
             <Divider />
             <Row label={t("Level")}>{t(levelLabel(n))}</Row>
             <Divider />
-            <Row label={t("Class before")}>{n.class_before ?? "Not listed"}</Row>
+            <Row label={t("Class before")}>{n.class_before ? (n.isDemo ? t(n.class_before) : n.class_before) : t("Not listed")}</Row>
             <Divider />
             <Row label={t("Price")}>
               {t(priceLabel(n))}
@@ -274,7 +297,7 @@ export function NightDetailsView({ id }: { id: string }) {
           ) : null}
         {!unavailable && <Box
           component="section"
-          aria-label={`Map showing ${n.venue_name}`}
+          aria-label={`${locale === "es" ? "Mapa de" : "Map showing"} ${n.venue_name}`}
           sx={{ height: { xs: 260, md: 360 }, borderRadius: `${radius.card}px`, overflow: "hidden", border: `1px solid ${color.border.hairline}`, mt: 3, position: "relative", zIndex: 0 }}
         >
           <NightsMapLazy nights={[n]} place={null} selectedId={n.id} onSelect={() => {}} interactive={false} />

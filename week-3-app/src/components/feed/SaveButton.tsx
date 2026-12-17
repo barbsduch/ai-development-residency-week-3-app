@@ -9,7 +9,7 @@ import type { Night } from "@/lib/nights/types";
 import { color } from "@/theme/tokens";
 
 /** Round heart button that sits on a night's photo. 48 px tap target. */
-export function SaveButton({ night }: { night: Night }) {
+export function SaveButton({ night, overlay = false }: { night: Night; overlay?: boolean }) {
   const { isSaved, toggleSave, pending } = useNightActions();
   const { t } = useLanguage();
   const saved = isSaved(night.id);
@@ -20,13 +20,15 @@ export function SaveButton({ night }: { night: Night }) {
       disabled={pending(night.id) || night.status === "cancelled" || Date.parse(night.ends_at) <= Date.now()}
       onClick={() => toggleSave(night)}
       sx={{
-        width: 48,
-        height: 48,
-        bgcolor: color.surface.canvas,
-        border: `1px solid ${color.border.hairline}`,
-        color: saved ? color.action.primaryBg : color.text.primary,
-        "&.Mui-disabled": { pointerEvents: "auto", cursor: "not-allowed" },
-        "&:hover": { bgcolor: color.surface.strong },
+        width: overlay ? 44 : 48,
+        height: overlay ? 44 : 48,
+        bgcolor: saved ? color.tonal.bg : color.surface.canvas,
+        border: `1px solid ${overlay ? "transparent" : color.border.hairline}`,
+        boxShadow: overlay ? "0 2px 8px rgba(0,0,0,.28)" : "none",
+        color: saved ? color.tonal.text : color.text.primary,
+        "&.Mui-disabled": { pointerEvents: "auto", cursor: "not-allowed", bgcolor: color.surface.canvas, opacity: 0.85 },
+        "&:hover": { bgcolor: saved ? color.tonal.hover : color.surface.canvas, transform: "scale(1.06)" },
+        transition: "transform 150ms, background-color 150ms",
       }}
     >
       {saved ? <Favorite /> : <FavoriteBorder />}

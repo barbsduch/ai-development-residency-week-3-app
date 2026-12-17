@@ -4,7 +4,7 @@ import { LanguageSwitch, useLanguage } from "@/components/Language";
 
 import { useEffect, useState } from "react";
 import NextLink from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -26,8 +26,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import Add from "@mui/icons-material/Add";
 import Favorite from "@mui/icons-material/Favorite";
 import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
-import { useAuth } from "@/lib/auth/AuthContext";
-import { setFlash, setLeavingSession } from "@/lib/helpers";
+import { useAuth, useLogOut } from "@/lib/auth/AuthContext";
 import { useNightActions } from "@/lib/nights/NightActions";
 import { color, layout, radius } from "@/theme/tokens";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -60,21 +59,6 @@ function isCurrent(pathname: string, href: string) {
   if (href === "/") return pathname === "/" || pathname.startsWith("/nights");
   if (href === "/my-nights" && pathname === "/my-nights/new") return false;
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function useLogOut() {
-  const { backend, refresh } = useAuth();
-  const router = useRouter();
-  return async () => {
-    setLeavingSession(true);
-    try {
-      await backend.signOut();
-    } finally {
-      await refresh();
-      setFlash("You're logged out.");
-      router.replace("/");
-    }
-  };
 }
 
 function HomeLogo() {

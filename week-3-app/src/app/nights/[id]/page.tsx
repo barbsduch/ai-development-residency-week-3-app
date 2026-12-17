@@ -5,5 +5,5 @@ export const metadata: Metadata = { title: "Night" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <NightDetailsView id={id} />;
+  return <NightDetailsView key={id} id={id} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
 import type { Account, AccountType } from "@/lib/auth/types";
@@ -45,7 +45,7 @@ export function SignedInOnly({
 
   if (status === "error") return <LoadError onRetry={() => refresh()} />;
   if (status === "loading" || redirect || !account) return skeleton === "home" ? <HomeSkeleton /> : <FormSkeleton />;
-  return <>{children(account)}</>;
+  return <Fragment key={account.profile.id}>{children(account)}</Fragment>;
 }
 
 /** Signed-in people go to the feed. */

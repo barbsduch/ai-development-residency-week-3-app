@@ -7,6 +7,8 @@ export type NightStatus = "on" | "changed" | "cancelled";
 
 export interface Night {
   id: string;
+  /** Set by the database for fictional listings used in the course demo. */
+  isDemo?: boolean;
   organiser_name: string;
   name: string;
   /** ISO date-time. */

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  safeNext, rememberNight, takeNight, bindNightToAccount, claimSignupNight, pendingSaveName, takeSaveRequest, nightQuery,
+  safeNext, rememberNight, takeNight, bindNightToAccount, claimSignupNight, pendingSaveName, takePlanRequest, nightQuery,
 } from "../src/lib/helpers.ts";
 
 const path = "/nights/00112233-4455-6677-8899-aabbccddeeff";
@@ -66,18 +66,52 @@ test("a guest save follows the right event through login exactly once", () => {
   assert.equal(pendingSaveName("/nights/other"), null);
   bindNightToAccount(path, "user-a");
   assert.equal(takeNight("user-a"), path);
-  assert.equal(takeSaveRequest(id, "user-b"), false);
+  assert.equal(takePlanRequest(id, "user-b"), null);
   rememberNight(path, true);
   bindNightToAccount(path, "user-a");
   takeNight("user-a");
-  assert.equal(takeSaveRequest(id, "user-a"), true);
-  assert.equal(takeSaveRequest(id, "user-a"), false);
+  assert.equal(takePlanRequest(id, "user-a"), "saved");
+  assert.equal(takePlanRequest(id, "user-a"), null);
   rememberNight(path, true);
   bindNightToAccount("/account", "user-a");
   assert.equal(takeNight("user-a"), null, "a different destination drops the save");
-  assert.equal(takeSaveRequest(id, "user-a"), false);
+  assert.equal(takePlanRequest(id, "user-a"), null);
   rememberNight(path, false);
   bindNightToAccount(path, "user-a");
   assert.equal(takeNight("user-a"), path);
-  assert.equal(takeSaveRequest(id, "user-a"), false);
+  assert.equal(takePlanRequest(id, "user-a"), null);
+});
+
+test("abandoned Save cannot affect a bare login or a login in another tab", () => {
+  const stores = fakeStorage();
+  rememberNight(path, true, "Rueda");
+  assert.equal(stores.localStorage.size, 0);
+  assert.equal(pendingSaveName(null), null);
+  bindNightToAccount(null, "user-a");
+  assert.equal(takeNight("user-a"), null);
+  assert.equal(takePlanRequest(id, "user-a"), null);
+  rememberNight(path, true, "Rueda");
+  bindNightToAccount(path, "user-a", true);
+  assert.equal(stores.sessionStorage.size, 0);
+  claimSignupNight("user-b");
+  assert.equal(takeNight("user-b"), null);
+  claimSignupNight("user-a");
+  assert.equal(takeNight("user-a"), path);
+  assert.equal(takePlanRequest(id, "user-a"), "saved");
+  claimSignupNight("user-a");
+  assert.equal(takeNight("user-a"), null);
+});
+
+test("Going is explicit, belongs to its account and runs once even after email confirmation", () => {
+  fakeStorage();
+  rememberNight(path, false, "Café Bachata", true);
+  bindNightToAccount(path, "visitor", true);
+  claimSignupNight("visitor");
+  assert.equal(takeNight("visitor"), path);
+  assert.equal(takePlanRequest(id, "visitor"), "going");
+  assert.equal(takePlanRequest(id, "visitor"), null);
+  rememberNight(path);
+  bindNightToAccount(path, "visitor");
+  takeNight("visitor");
+  assert.equal(takePlanRequest(id, "visitor"), null);
 });

@@ -8,7 +8,7 @@ const posters = new Map([
   ["manchester/Cha-cha & Salsa Brunch", "brunch"],
 ]);
 
-export function artwork(night: { city: string; name: string; image_url: string | null }) {
-  const poster = posters.get(`${night.city}/${night.name}`);
+export function artwork(night: { city: string; name: string; image_url: string | null; isDemo?: boolean }) {
+  const poster = night.isDemo && posters.get(`${night.city}/${night.name}`);
   return night.image_url || (poster ? `/flyers/${poster}.webp` : null);
 }

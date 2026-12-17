@@ -25,14 +25,15 @@ import { extraFilterCount, WHEN_OPTIONS } from "@/lib/nights/format";
 import { EMPTY_FILTERS, type Filters } from "@/lib/nights/types";
 import { color, radius } from "@/theme/tokens";
 
-const pill = { borderRadius: `${radius.full}px`, px: 2, minHeight: 44, whiteSpace: "nowrap", flexShrink: 0 } as const;
+/** Day chips are secondary to the city choice: smaller and lighter. */
+const pill = { borderRadius: `${radius.full}px`, px: 1.75, minHeight: 38, fontSize: "0.875rem", fontWeight: 600, whiteSpace: "nowrap", flexShrink: 0 } as const;
 
-/** Selected toggle pills are ink, not orange: orange is kept for the one main action (DESIGN.md). */
+/** Chosen pill: brand colour with readable text, in light and dark, also on hover. */
 export const pillOn = {
-  bgcolor: color.text.primary,
-  color: color.surface.canvas,
-  borderColor: color.text.primary,
-  "&:hover": { bgcolor: "#000", borderColor: "#000" },
+  bgcolor: color.selected.bg,
+  color: color.selected.text,
+  borderColor: color.selected.bg,
+  "&:hover": { bgcolor: color.selected.hover, borderColor: color.selected.hover, color: color.selected.text },
 } as const;
 
 /** Day chips. Scroll sideways on phones; every chip is a real button with aria-pressed. */

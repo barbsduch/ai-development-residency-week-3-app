@@ -17,8 +17,8 @@ import Typography from "@mui/material/Typography";
 import { SignedInOnly } from "@/components/Guards";
 import { ContentPage, PageTitle } from "@/components/ui";
 import { ProfileSummary } from "@/components/ProfileSummary";
-import { useAuth } from "@/lib/auth/AuthContext";
-import type { Account } from "@/lib/auth/types";
+import { useAuth, useLogOut } from "@/lib/auth/AuthContext";
+import { emailFailure, type Account } from "@/lib/auth/types";
 import { setFlash, setLeavingSession, track } from "@/lib/helpers";
 
 function Section({ title, children, first = false }: { title: string; children: React.ReactNode; first?: boolean }) {
@@ -38,6 +38,8 @@ function AccountDetails({ account }: { account: Account }) {
   const es = locale === "es";
   const { backend, refresh } = useAuth();
   const router = useRouter();
+  const logOut = useLogOut();
+  const [resetFailure, setResetFailure] = useState("");
   const isDancer = account.profile.account_type === "dancer";
   const [reset, setReset] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -50,19 +52,9 @@ function AccountDetails({ account }: { account: Account }) {
       await backend.requestPasswordReset(account.email);
       track("password_reset_requested");
       setReset("sent");
-    } catch {
+    } catch (error) {
+      setResetFailure(emailFailure(error));
       setReset("failed");
-    }
-  }
-
-  async function logOut() {
-    setLeavingSession(true);
-    try {
-      await backend.signOut();
-    } finally {
-      await refresh();
-      setFlash("You're logged out.");
-      router.replace("/");
     }
   }
 
@@ -116,7 +108,7 @@ function AccountDetails({ account }: { account: Account }) {
       </Section>
 
       <Section title={t("Password")}>
-        <Button variant="outlined" onClick={changePassword} disabled={reset === "sending"}>
+        <Button variant="outlined" size="small" onClick={changePassword} disabled={reset === "sending"}>
           {reset === "sending" ? t("Sending…") : t("Change password")}
         </Button>
         <Box role="status" aria-live="polite">
@@ -128,21 +120,21 @@ function AccountDetails({ account }: { account: Account }) {
         </Box>
         {reset === "failed" && (
           <Alert severity="error" role="alert" sx={{ mt: 2 }}>
-            {t("Couldn’t send the link. Check your connection and try again.")}
+            {t(resetFailure)}
           </Alert>
         )}
       </Section>
 
 
       <Section title={t("Log out")}>
-        <Button variant="outlined" onClick={logOut}>
+        <Button variant="outlined" size="small" onClick={logOut}>
           {t("Log out")}
         </Button>
       </Section>
 
       <Section title={t("Delete account")}>
         <Typography sx={{ mb: 2 }}>{es ? "Se eliminarán tu perfil, tus planes y tus eventos." : "This removes your profile, plans and event listings."}</Typography>
-        <Button variant="outlined" color="error" onClick={() => setDialogOpen(true)}>
+        <Button variant="text" size="small" color="error" onClick={() => setDialogOpen(true)} sx={{ color: "error.main" }}>
           {t("Delete account")}
         </Button>
       </Section>

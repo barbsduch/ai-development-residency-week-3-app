@@ -26,6 +26,7 @@ function mapError(error: SbAuthError | { message?: string; code?: string; status
   const status = "status" in error ? error.status : undefined;
   if (code === "email_not_confirmed") return new AuthError("email_not_confirmed");
   if (code === "invalid_credentials") return new AuthError("invalid_credentials");
+  if (code === "same_password") return new AuthError("same_password");
   if (code === "weak_password") return new AuthError("weak_password");
   if (code === "user_already_exists" || code === "email_exists") return new AuthError("email_taken");
   if (code === "email_address_not_authorized" || /email address not authorized/i.test(error.message ?? "")) return new AuthError("email_delivery");
@@ -151,7 +152,11 @@ export class SupabaseAuthBackend implements AuthBackend {
   async signOut() {
     // "local" = this device only. Supabase's default would log out every device (FR-6).
     const { error } = await this.client.auth.signOut({ scope: "local" });
-    if (error) throw mapError(error);
+    if (!error) return "confirmed" as const;
+    // This SDK clears the local session before attempting server revocation.
+    const current = await this.client.auth.getSession();
+    if (current.error || current.data.session) throw mapError(error);
+    return "local_only" as const;
   }
 
   async requestPasswordReset(email: string) {

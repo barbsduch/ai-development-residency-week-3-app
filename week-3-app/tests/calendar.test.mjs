@@ -21,3 +21,7 @@ test("line folding preserves multi-byte text", () => {
   for (const line of file.split("\r\n")) assert.ok(Buffer.byteLength(line) <= 75);
   assert.ok(file.replaceAll("\r\n ", "").includes("💃".repeat(50)));
 });
+
+test("a sample night is identified as a demo in calendar reminders", () => {
+  assert.match(calendarFile({ ...night, isDemo: true }, "https://example.org/nights/123"), /SUMMARY:\[Demo\] Salsa/);
+});

@@ -45,6 +45,8 @@
   text-wrap: balance;
   color: var(--ink);
 }
+.dt-flyer-copy span { max-width: 86%; }
+.dt-flyer-copy strong { overflow-wrap: anywhere; }
 .dt-flyer.variant-1 strong { font: italic bold 10cqw/.94 Georgia, serif; text-transform: none; }
 .dt-flyer.variant-2 strong { transform: rotate(-4deg); transform-origin: left; font-style: italic; }
 .dt-flyer-copy small { font-size: 2.8cqw; border-top: .5cqw solid var(--ink); padding-top: 1.7cqw; }

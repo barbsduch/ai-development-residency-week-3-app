@@ -21,7 +21,6 @@ import { AuthError, PRIVACY_VERSION, type AccountType } from "@/lib/auth/types";
 import { bindNightToAccount, emailError, nightQuery, passwordError, setPendingEmail, track } from "@/lib/helpers";
 
 type Field = "email" | "password" | "adult" | "privacy";
-const TICK = "Tick this box to continue.";
 
 // FR-3
 export function SignupFormView({ type }: { type: AccountType }) {
@@ -61,8 +60,8 @@ export function SignupFormView({ type }: { type: AccountType }) {
     const pw = passwordError(password);
     if (em) e.email = em;
     if (pw) e.password = pw;
-    if (!adult) e.adult = TICK;
-    if (!privacy) e.privacy = TICK;
+    if (!adult) e.adult = "Confirm you’re 18 or over.";
+    if (!privacy) e.privacy = "Confirm you’ve read the privacy notice.";
     return e;
   }
 

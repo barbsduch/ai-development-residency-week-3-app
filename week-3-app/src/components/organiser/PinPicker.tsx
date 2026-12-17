@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
 import L from "leaflet";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { useLanguage } from "@/components/Language";
 import { color } from "@/theme/tokens";
 
 const pin = L.divIcon({
@@ -23,7 +24,15 @@ function Follow({ lat, lng }: { lat: number; lng: number }) {
 }
 
 function ClickToMove({ onMove }: { onMove: (lat: number, lng: number) => void }) {
-  useMapEvents({ click: (e) => onMove(e.latlng.lat, e.latlng.lng) });
+  const map = useMapEvents({
+    click: (e) => onMove(e.latlng.lat, e.latlng.lng),
+    keydown: (e) => {
+      if (e.originalEvent.key !== "Enter" || e.originalEvent.target !== map.getContainer()) return;
+      e.originalEvent.preventDefault();
+      const centre = map.getCenter().wrap();
+      onMove(centre.lat, centre.lng);
+    },
+  });
   return null;
 }
 
@@ -36,6 +45,8 @@ export default function PinPicker({
   longitude: number;
   onMove: (lat: number, lng: number) => void;
 }) {
+  const { locale } = useLanguage();
+  const es = locale === "es";
   return (
     <MapContainer center={[latitude, longitude]} zoom={15} scrollWheelZoom={false} style={{ width: "100%", height: "100%" }}>
       <TileLayer
@@ -48,8 +59,8 @@ export default function PinPicker({
         position={[latitude, longitude]}
         icon={pin}
         draggable
-        title="Venue pin. Drag it, or tap the map, to move it."
-        alt="Venue pin"
+        title={es ? "Marcador del local. Arrástralo o toca el mapa para moverlo." : "Venue pin. Drag it, or tap the map, to move it."}
+        alt={es ? "Marcador del local" : "Venue pin"}
         eventHandlers={{
           dragend: (e) => {
             const ll = (e.target as L.Marker).getLatLng();

@@ -23,9 +23,9 @@ interface NightActionsValue {
 const Ctx = createContext<NightActionsValue | null>(null);
 
 export function NightActionsProvider({ children }: { children: React.ReactNode }) {
-  const { account, status } = useAuth();
+  const { account, status, refresh: refreshAccount } = useAuth();
   const toast = useToast();
-  const { locale } = useLanguage();
+  const { locale, t } = useLanguage();
   const es = locale === "es";
   const user = account?.profile.id;
   const email = account?.email;
@@ -62,7 +62,16 @@ export function NightActionsProvider({ children }: { children: React.ReactNode }
 
   async function toggle(kind: Kind, night: Night) {
     if (loading || locks.current.has(night.id)) return;
-    if (night.status === "cancelled" || Date.parse(night.ends_at) <= Date.now()) return;
+    const add = !has(night.id, kind);
+    if (add && (night.status === "cancelled" || Date.parse(night.ends_at) <= Date.now())) {
+      toast(t("This event is no longer available."), "warning");
+      return;
+    }
+    if (status === "error") {
+      await refreshAccount();
+      toast(t("Check your plans and try again."), "warning");
+      return;
+    }
     if (!user) {
       setJoin({ reason: kind === "saved" ? "save" : "going", night });
       return;
@@ -72,7 +81,6 @@ export function NightActionsProvider({ children }: { children: React.ReactNode }
       toast(es ? "Comprueba tus planes y vuelve a intentarlo." : "Check your plans and try again.", "warning");
       return;
     }
-    const add = !has(night.id, kind);
     const plan = { kind, night_id: night.id };
     revision.current++;
     locks.current.add(night.id);
@@ -86,7 +94,7 @@ export function NightActionsProvider({ children }: { children: React.ReactNode }
       const label = kind === "saved"
         ? (add ? (es ? "Guardado" : "Saved") : (es ? "Quitado de guardados" : "Removed from saved"))
         : (add ? (es ? "Asistirás" : "You’re going") : (es ? "Ya no asistirás" : "No longer going"));
-      toast(`${label} · ${night.name}`);
+      toast(`${label} · ${night.name}`, "success", add ? { label: "My nights", href: `/my-nights/plans?tab=${kind}` } : undefined);
     } catch {
       toast(es ? "No se pudo actualizar el plan. Vuelve a intentarlo." : "Couldn’t update your plans. Please try again.", "error");
     } finally {
