@@ -30,6 +30,7 @@ import { useAuth, useLogOut } from "@/lib/auth/AuthContext";
 import { useNightActions } from "@/lib/nights/NightActions";
 import { color, layout, radius } from "@/theme/tokens";
 import { ThemeRow, ThemeSwitch } from "./ThemeSwitch";
+import { MoreLanguages } from "./MoreLanguages";
 import { initialsFor } from "@/lib/auth/initials";
 import { Logo } from "./Logo";
 import { NavSearch } from "./NavSearch";
@@ -155,7 +156,7 @@ function MobileMenu({ links, joinHref = "/signup" }: { links: NavLink[]; joinHre
           </Box>
           <Box component="nav" aria-label={t("Main")}>
             <List>{links.map((l) => item(l.href, t(l.label)))}</List>
-            <Box sx={{ px: 1.5 }}><LanguageSwitch /></Box>
+            <Box sx={{ px: 1.5, display: "flex", flexWrap: "wrap" }}><LanguageSwitch /><MoreLanguages /></Box>
             <ThemeRow as="list" />
           </Box>
           <Divider />
@@ -214,7 +215,7 @@ function Header() {
               </Box>
             ) : null}
           </Box>
-          <Box sx={{ display: { xs: "none", lg: "block" } }}><LanguageSwitch /></Box>
+          <Box sx={{ display: { xs: "none", lg: "flex" } }}><LanguageSwitch /><MoreLanguages /></Box>
           {/* Signed in: dark mode lives in the profile menu. Phones: in the ☰ panel. */}
           {status === "ready" && !account ? <Box sx={{ display: { xs: "none", md: "block" } }}><ThemeSwitch /></Box> : null}
           {status !== "ready" ? null : account?.profile.account_type === "organiser" ? (

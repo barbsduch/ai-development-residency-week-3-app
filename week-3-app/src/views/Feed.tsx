@@ -15,6 +15,9 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import Close from "@mui/icons-material/Close";
+import Style from "@mui/icons-material/Style";
+import AutoAwesome from "@mui/icons-material/AutoAwesome";
+import NextLink from "next/link";
 import MapOutlined from "@mui/icons-material/MapOutlined";
 import MyLocation from "@mui/icons-material/MyLocation";
 import ZoomOutMap from "@mui/icons-material/ZoomOutMap";
@@ -228,6 +231,10 @@ export function FeedView() {
               {city ? cityLabel(city) : t("All cities")}
             </Button>;
           })}
+        </Box>
+        <Box sx={{ mt: 2, display: "flex", flexWrap: "wrap", gap: 1 }}>
+          <Button component={NextLink} href="/swipe" startIcon={<Style />} sx={{ color: "#dbff79", fontWeight: 700, px: 1.5, "&:hover": { bgcolor: "#ffffff14" } }}>{t("Swipe the week")}</Button>
+          <Button component={NextLink} href="/quiz" startIcon={<AutoAwesome />} sx={{ color: "#dbff79", fontWeight: 700, px: 1.5, "&:hover": { bgcolor: "#ffffff14" } }}>{t("Which dance suits you?")}</Button>
         </Box>
       </Box>
 

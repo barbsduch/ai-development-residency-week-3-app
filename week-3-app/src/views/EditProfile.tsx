@@ -13,9 +13,9 @@ import { SignedInOnly } from "@/components/Guards";
 import { CheckboxChoices, RadioChoices } from "@/components/Onboarding";
 import { FormAlert, FormPage, PageTitle } from "@/components/ui";
 import { useAuth } from "@/lib/auth/AuthContext";
-import type { Account, City, DanceLevel, DanceStyle, OrganiserRole } from "@/lib/auth/types";
+import type { Account, City, DanceLevel, DanceRole, DanceStyle, OrganiserRole } from "@/lib/auth/types";
 import { linkError, setFlash } from "@/lib/helpers";
-import { CITIES, DANCE_LEVELS, DANCE_STYLES, ORGANISER_ROLES } from "@/lib/options";
+import { CITIES, DANCE_LEVELS, DANCE_ROLES, DANCE_STYLES, ORGANISER_ROLES } from "@/lib/options";
 import { layout } from "@/theme/tokens";
 
 function GroupTitle({ id, children }: { id: string; children: React.ReactNode }) {
@@ -48,6 +48,7 @@ function DancerEdit({ account }: { account: Account }) {
   const [styles, setStyles] = useState<DanceStyle[]>(d.styles);
   const [level, setLevel] = useState<DanceLevel | null>(d.level);
   const [city, setCity] = useState<City | null>(d.city);
+  const [role, setRole] = useState<DanceRole | null>(d.dance_role ?? null);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -56,7 +57,7 @@ function DancerEdit({ account }: { account: Account }) {
     setSaving(true);
     setFailed(false);
     try {
-      await backend.saveDancerPreferences({ styles, level, city });
+      await backend.saveDancerPreferences({ styles, level, city, dance_role: role });
       await refresh();
       setFlash("Changes saved.");
       router.push("/my-nights");
@@ -75,6 +76,8 @@ function DancerEdit({ account }: { account: Account }) {
         <CheckboxChoices labelledBy="edit-styles" options={DANCE_STYLES} value={styles} onChange={setStyles} hint={t("Pick any.")} errorId="styles-error" />
         <GroupTitle id="edit-level">{t("What’s your level?")}</GroupTitle>
         <RadioChoices name="level" labelledBy="edit-level" options={DANCE_LEVELS} value={level} onChange={setLevel} hint={t("Pick one.")} errorId="level-error" />
+        <GroupTitle id="edit-role">{t("How do you usually dance?")}</GroupTitle>
+        <RadioChoices name="dance_role" labelledBy="edit-role" options={DANCE_ROLES} value={role} onChange={setRole} hint={t("Optional. Others only ever see totals, never your name.")} errorId="role-error" />
         <GroupTitle id="edit-city">{t("Where do you dance?")}</GroupTitle>
         <RadioChoices name="city" labelledBy="edit-city" options={CITIES} value={city} onChange={setCity} hint={t("Pick one.")} errorId="city-error" />
         <Actions saving={saving} />
