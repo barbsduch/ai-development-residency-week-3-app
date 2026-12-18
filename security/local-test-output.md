@@ -322,3 +322,33 @@ npm test --prefix security/local-db
 ```
 
 The database exists only in memory. The runner uses no Supabase credentials. It verifies the five tables, the feed view, all 17 account outcomes and both plan scripts. The packaged runner passed a separate replay after installation from the local npm cache. A missing assertion, changed schema or unexpected SQL error stops the run.
+
+## Combined local replay
+
+Run from the repository root with the dependencies installed. The first command covers the application and client contracts. The second recreates the in-memory database and reruns the original checks before the new ones. Selected output follows.
+
+```sh
+node --test week-3-app/tests/*.test.mjs week-3-app/tests/bdd/*.test.mjs security/*.test.mjs
+node security/local-db/regression.mjs
+```
+
+```text
+✔ Unsupported declared file types stop before sign-in or storage (50.201417ms)
+✔ A photo one byte over 5 MiB stops before storage (4.294459ms)
+✔ image/jpeg uses generated names in the organiser folder without overwriting (8.821084ms)
+✔ image/png uses generated names in the organiser folder without overwriting (1.606416ms)
+✔ image/webp uses generated names in the organiser folder without overwriting (1.617083ms)
+ℹ tests 65
+ℹ suites 0
+ℹ pass 65
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 806.239792
+PASS DB-14 both database roles suppress 0–2 and return expected totals at 3
+PASS DM-05 repeated records raise unique violations and do not change totals
+PASS DM-06 event duration, price, name and description limits
+```
+
+DB-14 used anonymous and authenticated database roles with a synthetic third dancer for the positive control. The runner created attendance fixtures directly, so DM-05 and DM-06 cover database constraints only. Each additional database case rolls back. No real photo, account, external storage or live connection was involved.

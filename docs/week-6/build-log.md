@@ -22,3 +22,7 @@ Plain-language notes, newest at the bottom.
 - GitHub showed dependency alerts disabled. F-01 is open. The report records the setting and the proposed retest.
 - Added the five-page research PDF, ten slides and speaker notes. Linked the existing Notion requirements card. Later local-only results supersede the earlier card totals.
 - Kept the branch local at Barbara’s request. The email is a draft. Barbara writes the two reflection sections herself.
+
+## 18 December 2026 · Follow-up local regression checks
+
+The combined run passed 65 application tests. The database replay checked small-group privacy, duplicate attendance and event field limits. The photo helper tests used a simulated upload service. Seven audit rows now pass locally, one failed, 20 have partial evidence and 36 are untested. The local report is the current record while publishing is on hold.

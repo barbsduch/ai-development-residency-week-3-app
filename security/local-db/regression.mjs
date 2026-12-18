@@ -1,6 +1,8 @@
 // Run only the repository's SQL regression suite inside a new in-memory database.
 // The mocks deliberately have no connection to hosted Auth, Storage or PostgREST.
 import assert from "node:assert/strict";
+import { checkAttendance } from "./attendance.mjs";
+import { checkEventLimits } from "./event-validation.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 
@@ -71,6 +73,8 @@ try {
     await db.exec(sql("tests/" + name));
     console.log("PASS", name);
   }
+  await checkAttendance(db);
+  await checkEventLimits(db);
 } finally {
   await db.close();
 }
