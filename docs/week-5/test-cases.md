@@ -34,15 +34,19 @@ Given I'm a guest (not logged in), when I select Save on a night and then log in
 4. Nothing else in My nights has changed.
 
 ### Actual results
-Run by: Barbara · Date: _to fill in_ · Browser and device: _to fill in_
+Run by: Barbara · Date: 18 Dec 2026, 01:26 GMT · Browser: Chrome · Account: demo dancer (Edinburgh)
 
 | Step | What did you do? | What should happen? | What actually did happen? | Notes |
 |---|---|---|---|---|
-| 1–3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1–3 | Logged out, chose Edinburgh, selected Save on "Salsa on Vinyl" | Box: "Join to save this night" | The box appeared | Pass |
+| 4 | Selected Log in and logged in as the demo dancer | Message "Saved · Salsa on Vinyl" | The message appeared | Pass. The message disappears quickly |
+| 5 | Opened My nights → Saved | "Salsa on Vinyl" shows once | Shown once, under Saved (5) | Pass. Repeated the test: still saved once |
 
-Result: _Pass / Fail_
+Result: **Pass**
+
+![My nights, Saved tab, showing Salsa on Vinyl](test-case-1-my-nights.webp)
+
+Note for later: the "Saved" message disappears quickly. Barbara to decide if it should stay longer (WCAG 2.2: give people enough time to read).
 
 ---
 
