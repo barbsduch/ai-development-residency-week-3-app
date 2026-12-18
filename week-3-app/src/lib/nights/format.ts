@@ -127,7 +127,7 @@ export function statusInfo(n: Night, now = new Date()): StatusInfo {
   if (n.status === "cancelled") return { tone: "cancelled", label: "Cancelled" };
   if (Date.parse(n.ends_at) <= now.getTime()) return { tone: "ended", label: "Ended" };
   if (n.status === "changed") return { tone: "changed", label: "Changed" };
-  if (n.confirmed_at && daysFromToday(n.confirmed_at, now) === 0) return { tone: "confirmed", label: "Confirmed" };
+  if (n.confirmed_at && daysFromToday(n.confirmed_at, now) === 0) return { tone: "confirmed", label: "Confirmed today" };
   if (daysFromToday(n.starts_at, now) > 0) return { tone: "upcoming", label: "Confirmed on the day" };
   return { tone: "waiting", label: "Not confirmed yet" };
 }
