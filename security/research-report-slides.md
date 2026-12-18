@@ -1,117 +1,103 @@
-# Slide deck outline: Securing Dance Tonight's Database Layer
+# Database security · speaker notes
 
-Barbara Duchnowska (with Claude Code) · 18 December 2026 · Layer: Database
+[Open the slides](research-report-slides.pdf) · [Research and references](research-report-database-layer.md)
 
----
+## 1. Database security
 
-## Slide 1. Why the database matters
+People can browse public events while keeping their own attendance plans private.
 
-- Dance Tonight stores accounts, dance preferences and plans to attend
-- "Going alone" and "follower" describe a real person's evening
-- Organisers need their nights safe from other people's edits
-- The browser talks straight to the database, so its rules are the last line
+Barbara Duchnowska   /   Week 6 research
 
-**Speaker note:** If the database rules are wrong, nothing else in the app catches it.
+**Speaker notes**
 
----
+A dancer can share a venue with friends without sharing their own plans. Separate the public event from the private decision to attend.
 
-## Slide 2. How the layer works
+## 2. Where do the rules apply?
 
-- Browser → HTTPS → Supabase gateway → Data API (PostgREST) → Postgres
-- Supabase Auth gives each signed-in person a signed pass (JWT)
-- Storage holds night photos in the `night-images` bucket
-- One Vercel route reads the public feed with the public key only
+The browser sends a request over HTTPS. Supabase verifies the session and passes the user’s identity to PostgreSQL.
 
-**Speaker note:** Show the text diagram from section 2 of the report.
+PostgreSQL checks table permissions and row policies before returning data.
 
----
+**Speaker notes**
 
-## Slide 3. Who holds which key
+The browser calls the data API. PostgreSQL evaluates the role and the permissions for the requested records. The Vercel feed is a separate public route.
 
-- Public (anon) key: in every browser, safe only because of row rules
-- Secret `service_role` key: skips every rule, never in the app code
-- Row Level Security (RLS) and column permissions are the real gate
-- The repository does not use the secret key anywhere
+## 3. Who can read a plan?
 
-**Speaker note:** The public key is meant to be public; the secret key is the crown jewel.
+A visitor can browse published nights. A dancer can manage their own plans. An organiser can edit events they own.
 
----
+Keep privileged service keys on the server. They can bypass row security.
 
-## Slide 4. Main risks: who can see and change what
+**Speaker notes**
 
-- Missing or wrong row rules expose other people's data
-- Changing an ID in a request to reach someone else's night (IDOR)
-- Owner-rights functions and views that skip the rules
-- Writing columns the form never showed (mass assignment)
+A public client key identifies the application. A signed session identifies the user. Privileged server credentials must stay outside the browser.
 
-**Speaker note:** Broken access control is OWASP's top web risk of 2021.
+## 4. A private plan needs two checks
 
----
+When someone saves an event, the database checks that the plan belongs to them. When they return, it limits the list to their own rows.
 
-## Slide 5. Other risks at this layer
+Test both actions with two accounts. A successful save alone tells us little about privacy.
 
-- Injection and Data API filter tricks
-- Public photo bucket, fake file types, large uploads
-- Counts that reveal one person (role, going alone)
-- Key leaks, open database port, slow queries, missing logs, drift
+**Speaker notes**
 
-**Speaker note:** Most of these are "what to check" items, not proven problems.
+Distinguish permission to insert a record from permission to see it later. The local plan script checks that a different account cannot see the first account’s plan.
 
----
+## 5. A flyer can reveal its location
 
-## Slide 6. What Dance Tonight already does well
+An uploaded photo may carry GPS coordinates. Publishing the original can expose where someone took it.
 
-- RLS on all five tables and on photo storage
-- `night_feed` view follows the reader's rules (`security_invoker`)
-- Owner-rights functions fix their search path and limit who can call them
-- Column permissions lock `is_demo`, `going_count` and account type
-- `night_crowd` returns nothing when fewer than 3 people are going
+Check the file contents, remove location metadata and publish only the processed image.
 
-**Speaker note:** A strong base, built in from the first migration.
+**Speaker notes**
 
----
+The flyer example illustrates a risk. This review did not measure the metadata on hosted images.
 
-## Slide 7. Open questions to test in the PenTest
+## 6. All 17 account checks passed
 
-- Can a "before and after" comparison reveal a friend's role?
-- `attendance_total` shows exact counts, even 1
-- Does Storage check real file contents or only the declared type?
-- Are SSL enforcement and network limits on for the database port?
-- Do raw database errors reach the screen?
+The local database rejected incomplete organiser profiles. When one test account was deleted, the other account kept all three expected records.
 
-**Speaker note:** The PenTest has not run yet; these are the first things to try.
+The tests used synthetic users in PostgreSQL. Hosted sign-in still needs separate evidence.
 
----
+**Speaker notes**
 
-## Slide 8. Why this is hard
+The deletion assertion checked three related records for each of two synthetic accounts. The SQL test deliberately rolls back its work.
 
-- Rules live in SQL, invisible from the app screens
-- Defaults are risky: functions open to all, views run as owner
-- Live database can drift from the migration files
-- Testing needs several real accounts and roles
-- AI-written SQL can look right and still miss a case
+## 7. What can a crowd count reveal?
 
-**Speaker note:** The hardest part is seeing the rules at all.
+The demo hides the crowd breakdown when fewer than three people attend. That display rule covers only one part of the system.
 
----
+Check what the database returns and whether the published totals protect individual choices.
 
-## Slide 9. How to fix: the checklist
+**Speaker notes**
 
-- New table: RLS on, revoke all, grant only needed columns
-- New view: `security_invoker`; new function: invoker unless needed
-- Test as visitor, two dancers and two organisers
-- Run Supabase Security Advisor and fix each warning
-- Turn on SSL enforcement, network limits, CAPTCHA and secret scanning
+The product team needs a rule for small groups that covers both totals and breakdowns. The demo helper alone cannot establish database behaviour.
 
-**Speaker note:** Same steps every time, written down, so nobody relies on memory.
+## 8. Permissions can change over time
 
----
+A new view, a broader grant or a dashboard edit can change who sees a record even when the screen looks identical.
 
-## Slide 10. Next steps
+Review permissions with each migration and compare the deployed settings with the reviewed version.
 
-- Run the PenTest with the open questions from slide 7
-- Decide product questions: small counts, old photos, error wording
-- Keep every database change as a migration file
-- Record each decision as an ADR (Architecture Decision Record)
+**Speaker notes**
 
-**Speaker note:** Some fixes need Barbara's product decisions before any code changes.
+Treat migrations as the reviewed history of permissions. Keep an inventory of any intentional dashboard changes and verify them separately.
+
+## 9. How to protect each request
+
+Bind user input as query parameters. Give each role only the permissions it needs. Keep credentials and personal details out of logs.
+
+OWASP guidance covers database access, injection prevention and safe uploads.
+
+**Speaker notes**
+
+The research report links the OWASP guidance and PostgreSQL references. One confirmed configuration gap was disabled GitHub dependency alerts.
+
+## 10. What still needs proof?
+
+Record the hosted settings, verify file handling in an isolated environment and test recovery from a backup.
+
+Keep each check open until its evidence shows what passed, where and for whom.
+
+**Speaker notes**
+
+The dependency finding remains open. The local evidence is useful for regression testing, but the hosted controls require their own review.

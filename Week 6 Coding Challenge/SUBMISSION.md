@@ -8,13 +8,14 @@
 ## Documents
 
 ### In the repository (`/security`)
-- Security Research Report, Database layer: [security/research-report-database-layer.md](../security/research-report-database-layer.md)
-- Research report slide deck: [security/research-report-slides.md](../security/research-report-slides.md)
+- Security Research Report, Database layer: [security/research-report-database-layer.md](../security/research-report-database-layer.md) · [five-page PDF](../security/research-report-database-layer.pdf)
+- Research report slide deck: [10-slide PDF](../security/research-report-slides.pdf) · [speaker notes](../security/research-report-slides.md)
 - PenTest Report: [security/pentest-report.md](../security/pentest-report.md)
+- [Results by level](../security/local-test-summary.md) · [Test evidence](../security/local-test-output.md)
 - Build log: [docs/week-6/build-log.md](../docs/week-6/build-log.md)
 
 ### Notion documents
-- PenTest requirements specs: _(link added once in Notion)_
+- PenTest requirements specs: https://app.notion.com/p/43a2851d587281289e0ed280522d532a
 
 ## What I did
 

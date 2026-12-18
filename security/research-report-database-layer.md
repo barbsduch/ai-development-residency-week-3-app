@@ -14,11 +14,11 @@ Database security means making sure only the right person can read or change eac
 
 - **Personal data.** The database holds email-based accounts, age confirmation (18 or over), dance preferences and plans to attend. "Going alone" and "follower" together say something about a real person's evening.
 - **Trust.** Organisers depend on their nights not being changed or deleted by someone else.
-- **No server in the middle.** The browser talks straight to the database service. If the database rules are wrong, nothing else catches the mistake.
+- **Direct API access.** The browser talks straight to the database service. If the database rules are wrong, nothing else catches the mistake.
 
 OWASP (the Open Worldwide Application Security Project, a non-profit that publishes security guidance) ranks broken access control as the top web risk of 2021 [1]. Most of this report is about that risk at the database level.
 
-The PenTest (penetration test: a planned, permitted attack to find weak spots) has not been run yet. Everything below is based on reading the code and database files. Risks are written as "what to check", not as proven findings.
+This research describes the intended controls in the project files. The separate PenTest report records the local evidence and identifies outstanding checks. Hosted settings remain unverified.
 
 ## 2. Layer
 
@@ -80,7 +80,7 @@ This is the biggest area. Authorisation means "what is this signed-in person all
 
 | Vulnerability | How it happens | Consequence | Dance Tonight status |
 |---|---|---|---|
-| Missing RLS | A table is exposed with RLS off | Anyone with the project address reads or edits it [20] | RLS is on for all five tables and on Storage objects |
+| Missing RLS | A table is exposed with RLS off | A role with table privileges may see or edit unrelated rows [20] | Local checks confirmed RLS on five public tables. Verify hosted Storage separately |
 | Wrong RLS | Policy checks the wrong column or uses `true` | Users see others' rows | Policies compare `auth.uid()` to the owner column. **Check** each with two real accounts |
 | IDOR (Insecure Direct Object Reference: changing an ID in a request to reach someone else's data) [8] | Send another user's `id` in an update | Change another organiser's night | Update and delete policies require `organiser_id = auth.uid()` |
 | Privilege escalation through SECURITY DEFINER | A definer function returns or changes more than intended [17] | RLS bypassed | All five set `search_path = ''`; execute rights are revoked from `public` and granted only where needed |

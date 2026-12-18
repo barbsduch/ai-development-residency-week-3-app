@@ -13,3 +13,12 @@ Plain-language notes, newest at the bottom.
 - **Waiting on Barbara:** audit the plan.
 - Research report and slide outline drafted (`security/research-report-database-layer.md`, `security/research-report-slides.md`). About 2,300 words, 25 sources opened and cited.
 - The research turned up 7 more things to test (base `nights` table readable by visitors, `night_crowd` before/after trick, exact small counts, photo location data, raw error text, GraphQL, live database vs migration files). Added them: now 64 tests.
+
+## 18 December 2026 · Local checks and evidence review
+
+- Ran the app tests, checked types and lint, built the app and checked four local pages using placeholder settings. All passed. Six additional offline feed tests bring the application total to 60.
+- Applied 11 migrations in PGlite with simplified Auth and Storage tables. All three SQL scripts passed. No live data or credentials were used.
+- Five Claude Code agents reviewed evidence summaries. They covered the limits of tests in the database, domain, data source, service and presentation layers.
+- GitHub showed dependency alerts disabled. F-01 is open. The report records the setting and the proposed retest.
+- Added the five-page research PDF, ten slides and speaker notes. Linked the existing Notion requirements card. Later local-only results supersede the earlier card totals.
+- Kept the branch local at Barbara’s request. The email is a draft. Barbara writes the two reflection sections herself.

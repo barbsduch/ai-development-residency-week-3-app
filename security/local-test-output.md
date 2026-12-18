@@ -1,0 +1,324 @@
+# Dance Tonight local test output
+
+## `node --version`
+
+```text
+v26.14.0
+
+Exit code 0
+```
+
+## `npm test`
+
+```text
+
+> dance-tonight@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ dancer signup, resend, confirmation, onboarding, login and recovery requests (53.502709ms)
+✔ organiser signup, resend, confirmation, onboarding, login and recovery requests (7.450791ms)
+✔ an existing session cannot turn an expired recovery link into a valid one (3.064958ms)
+✔ signups with confirmation off continue immediately, logout clears the active ID (1.102375ms)
+✔ a failed revocation is distinguished from successful sign-out on this device (1.034667ms)
+✔ profile read failures never silently replace saved fields with empty defaults (2.742459ms)
+✔ reusing a password gives a specific field error (1.125208ms)
+✔ a logout failure with the session still present never reports success (1.422167ms)
+(node:61954) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/nights/calendar.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ overnight UK summer event converts to UTC (1.610709ms)
+✔ user-entered text cannot inject extra calendar fields (0.3425ms)
+✔ line folding preserves multi-byte text (1.30325ms)
+✔ a sample night is identified as a demo in calendar reminders (2.152042ms)
+(node:61955) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/nights/crowd.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo crowd adds up, is stable and hidden under 3 (33.036625ms)
+✔ balance labels (0.249ms)
+✔ a clear gap is not called balanced (0.109625ms)
+(node:61956) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/nights/nightForm.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Good to know keeps only what the organiser filled in (3.107334ms)
+(node:61957) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/nights/format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ UK times in both languages follow the venue through summer and winter (1.958042ms)
+✔ tomorrow, weekend and next seven days roll over at UK midnight (3.456ms)
+✔ last night's party remains discoverable until the instant it ends (0.527875ms)
+✔ accent, apostrophe and hyphen variants work across multiple fields (4.232625ms)
+✔ free entry and level narrow the union of selected styles (0.66775ms)
+✔ distance breaks same-day ties, then start times compare as instants (0.608375ms)
+(node:61958) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/auth/initials.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ profile initials (3.125625ms)
+(node:61959) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/helpers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ login accepts local routes and rejects external or malformed redirects (22.721833ms)
+✔ a remembered event only returns for the account that logged in, once (29.3515ms)
+✔ signup waiting for email keeps the event across tabs for the same user only (0.403417ms)
+✔ a guest save follows the right event through login exactly once (0.367666ms)
+✔ abandoned Save cannot affect a bare login or a login in another tab (0.209ms)
+✔ Going is explicit, belongs to its account and runs once even after email confirmation (0.253292ms)
+(node:61960) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/supabase/client.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61960) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+✔ tonight includes ongoing socials after midnight until closing time (2.645375ms)
+✔ organiser creates a draft, publishes, cancels, reconfirms and deletes (10.761041ms)
+✔ plans keep saving and attending independent and scoped to the account (2.76375ms)
+✔ map groups keep every matching date and separate nearby venues when zoomed (2.017792ms)
+(node:61961) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/nights/nightForm.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ overnight events use UK time in summer and winter, even outside the UK (2.479208ms)
+✔ form rejects missing spring hour and keeps autumn time when editing (1.361417ms)
+✔ same-time, impossible and finished events fail while ongoing nights remain editable (0.369458ms)
+✔ form rejects bad prices, unplaced pins and malformed post links (1.013208ms)
+✔ editing or deleting a stale night checks the version read from the database (112.766208ms)
+(node:61962) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/quiz.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ quiz picks the obvious style and always has a description (6.846583ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1042.379
+
+Exit code 0
+```
+
+## `node --test tests/bdd/accounts.test.mjs tests/bdd/confirmed-status.test.mjs tests/bdd/find-a-night.test.mjs`
+
+```text
+(node:61966) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/helpers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 1.1 Given an email without @ and a domain, then I see 'Enter an email like name@example.com.' (1.284792ms)
+✔ 1.1 Given a password under 8 characters, then I see 'Use at least 8 characters.' (0.509375ms)
+✔ 2.3 Given the organiser link isn't a web address, then I see 'Enter a link like instagram.com/yourname.' and the link can be left empty (0.577792ms)
+✔ 1.3 Given a confirmed account, when I log in, then I go home, or to my first unfinished onboarding step (0.19825ms)
+✔ 1.3 Given I log in from a link, then I only go back to a page on Dance Tonight, never another site (0.191416ms)
+(node:61967) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/nights/format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 3.5 and 4.3 Given the organiser tapped 'Still on' today, then dancers see 'Confirmed today' (0.930625ms)
+✔ 3.5 Given it was not confirmed today, then it says so honestly instead of 'Confirmed today' (0.1445ms)
+✔ 4.4 Given I mark a night 'Cancelled', then dancers see 'Cancelled' and it is not shown as confirmed (0.089834ms)
+✔ 4.4 Given I change the night, then dancers see 'Changed' (0.070292ms)
+✔ 3.5 Every status is shown in words, never colour alone (0.177291ms)
+(node:61968) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///project/week-3-app/src/lib/nights/format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/Documents/AI DEV /ai-development-residency-week-3-app/week-3-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 3.1 Given it's Thursday evening, when I open 'Tonight', then I see tonight's nights and finished nights are hidden (2.389833ms)
+✔ 3.1 Given a night runs 22:00 to 02:00, then at 1 am it is still listed (0.182416ms)
+✔ 3.2 Given I pick 'bachata' and 'beginner', then only bachata nights for beginners stay in the list (0.187083ms)
+✔ 3.3 and 3.4 Given the organiser didn't give the level, then it reads 'Not listed', never a blank or a guess (0.726125ms)
+✔ 3.3 Given I open a night, then I see the price in words: 'Free' or pounds (0.1285ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.811125
+
+Exit code 0
+```
+
+## `npm run typecheck`
+
+```text
+
+> dance-tonight@0.1.0 typecheck
+> tsc --noEmit
+
+
+Exit code 0
+```
+
+## `npm run lint`
+
+```text
+
+> dance-tonight@0.1.0 lint
+> eslint
+
+
+Exit code 0
+```
+
+## `npm audit --fetch-retries=0 --json`
+
+The first attempt could not reach the registry. The successful retry produced this filtered summary showing severity counts and the list of high or critical packages.
+
+```text
+{ info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 } []
+```
+
+All commands ran in `week-3-app/` at commit `8395b14`. Local home paths were shortened for privacy.
+
+## Second run · local verification
+
+TypeScript and ESLint passed again. Selected output from npm test, the behaviour tests and npm run build follows.
+
+```text
+ℹ tests 39
+ℹ pass 39
+ℹ fail 0
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+ ✓ Compiled successfully in 9.4s
+ ✓ Generating static pages (28/28)
+```
+
+## Database · PGlite 0.6.3
+
+The temporary harness applied the repository migrations in filename order. It emulated auth.uid(), auth.users, storage.foldername() and the bucket and object tables. The account suite deliberately raises an exception to return its assertions and roll back. The plan suites used two synthetic dancers, two organisers and two future events, one cancelled. PASS for each plan script means it reached rollback without an assertion error.
+
+```text
+Applied 20261209120000_slice1_accounts.sql
+Applied 20261209175636_revoke_rls_auto_enable_execute.sql
+Applied 20261214120000_nights.sql
+Applied 20261214150000_night_images_bucket.sql
+Applied 20261216030000_night_plans.sql
+Applied 20261217090000_cancelled_plans.sql
+Applied 20261217100000_demo_label.sql
+Applied 20261217120000_ticket_link.sql
+Applied 20261217140000_night_details.sql
+Applied 20261217160000_more_cities.sql
+Applied 20261217180000_role_and_solo.sql
+[
+  { tablename: 'profiles', rowsecurity: true },
+  { tablename: 'organiser_profiles', rowsecurity: true },
+  { tablename: 'nights', rowsecurity: true },
+  { tablename: 'dancer_preferences', rowsecurity: true },
+  { tablename: 'night_plans', rowsecurity: true }
+]
+[ { relname: 'night_feed', reloptions: [ 'security_invoker=true' ] } ]
+TEST RESULTS (all changes cancelled)
+PASS T1 no account type refused: Sign-up needs account_type "dancer" or "organiser"
+PASS T2 no 18+ refused: Sign-up needs the 18 or over box ticked
+PASS T3 no privacy version refused: Sign-up needs the privacy notice version
+PASS T4 dancer: profile + 1 dancer row, 0 organiser rows
+PASS T5 organiser: profile + 1 organiser row, 0 dancer rows
+PASS T6 organiser done blocked: Organiser onboarding needs name, at least one role and city before it is done
+PASS T7 organiser skip blocked: new row for relation "profiles" violates check constraint "organisers_cannot_skip"
+PASS T8 organiser done after filling name, role, city
+PASS T9 emptying required field blocked: Name, at least one role and city are required
+PASS T10 dancer can skip
+PASS T11 A sees 1 profile(s), 0 organiser rows
+PASS T12 A changing B's profile: 0 rows changed
+PASS T13 account type locked: permission denied for table profiles
+PASS T14 adding rows blocked: permission denied for table organiser_profiles
+PASS T15 anon read blocked: permission denied for table profiles
+PASS T16 anon delete blocked: permission denied for function delete_my_account
+PASS T17 after A deletes: 0 A rows left, 3 B rows left (expect 0 and 3)
+PASS night_plans_test.sql
+PASS cancelled_plans_test.sql
+```
+
+## Smoke checks
+
+The sandbox blocked the default server bind. The successful retry changed only the host and port to 127.0.0.1:38129. The last line is the exit code.
+
+```text
+ok   / (3.1 Tonight and this weekend)
+ok   /signup (1.1 Choose an account type (FR-2))
+ok   /privacy (1.5 Privacy notice (FR-13))
+ok   /login (1.3 Log in and reset password (FR-5, FR-7))
+0
+```
+
+## GitHub settings
+
+Read-only GitHub API review on 18 December 2026 for barbsduch/ai-development-residency-week-3-app. No settings changed.
+
+| Setting | Observation |
+|---|---|
+| Vulnerability alerts | GitHub CLI returned “Vulnerability alerts are disabled” (HTTP 404) |
+| Dependabot security updates | Disabled |
+| Secret scanning and push protection | Enabled |
+| Default workflow permissions | Read |
+| Workflows may approve pull requests | False |
+| CI workflow | contents read, .github/workflows/ci.yml line 11 |
+
+## Local credential hygiene
+
+The local clone was not shallow. A pattern check covered text among 516 distinct file blobs from 59 commits across locally available refs, plus 76 JavaScript files from the CI-placeholder build. Patterns included selected provider token prefixes, private key headers, PostgreSQL URLs with credentials, JWT roles and password literals. No non-example environment file appeared. Three password-like matches came from versions of the authentication test fixture and one from the browser translation dictionary. No credential values are reproduced. These patterns cannot exclude all secrets or establish the production bundle contents.
+
+## Claude Code evidence review
+
+Five Claude Code 2.1.348 agents reviewed short summaries with tools disabled. The following are their scope assessments, not additional test executions.
+
+**Database**
+
+All 11 migrations, 17 account checks, and two plan tests pass in PGlite with simplified Auth and Storage, but behavior against real Supabase Auth, Storage, and production Postgres remains unverified.
+
+**Domain**
+
+Local SQL proves incomplete organiser onboarding is blocked and unit tests prove demo crowds under three stay hidden, but production database enforcement, live API behaviour, and end-to-end UI remain unverified.
+
+**Data-source**
+
+The evidence shows SQL logic passes against an in-memory database only, while live API behaviour, production database behaviour, and response field minimisation for Dance Tonight remain unverified.
+
+**Service**
+
+Mocked tests prove the Dance Tonight service handles recovery-link expiry and sign-out failures, but behavior against the real hosted authentication provider remains unverified.
+
+**Presentation**
+
+The evidence proves four local pages return 200 with expected text and local redirect logic passes unit tests, but live deployment, production redirects, and other pages remain unverified.
+
+## Public feed contract
+
+Run `node --test security/feed-contract.test.mjs` from the repository root with Node 24 and the application dependencies installed. The test uses a local fetch stub. Selected output follows.
+
+```text
+✔ The feed exports a reader and no mutation handler (0.92725ms)
+✔ Discovery requests only public feed fields and omits personal request context (45.221833ms)
+✔ Feed errors are generic and uncached for unavailable upstream (0.493459ms)
+✔ Feed errors are generic and uncached for unexpected response shape (0.37925ms)
+✔ Feed errors are generic and uncached for unreadable response (0.588167ms)
+✔ Feed errors are generic and uncached for network failure (0.282209ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.0245
+```
+
+## Reproducing the database checks
+
+The [local regression runner](local-db/regression.mjs) uses the locked PGlite dependency. From the repository root with Node 24 and npm installed, run
+
+```sh
+npm ci --prefix security/local-db --ignore-scripts --no-audit --no-fund
+npm test --prefix security/local-db
+```
+
+The database exists only in memory. The runner uses no Supabase credentials. It verifies the five tables, the feed view, all 17 account outcomes and both plan scripts. The packaged runner passed a separate replay after installation from the local npm cache. A missing assertion, changed schema or unexpected SQL error stops the run.
