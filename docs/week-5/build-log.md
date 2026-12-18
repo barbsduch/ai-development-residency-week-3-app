@@ -64,9 +64,11 @@ Barbara chose **both repos**. This one runs on every push to the skills repo, so
 
 💡 The app break was caught **only** by the new scenario check. The 39 old unit tests did not notice it. That's why tests should come from the requirements.
 
-## Things found (not fixed, Barbara to decide)
+## Changed since the PRD
 
-| Where | PRD / Week 2 says | App does |
+The app shipped in Week 4 is the current version. The checks test what the app does now.
+
+| Where | PRD / Week 2 said | App does now |
 |---|---|---|
 | 3.2 Filters | Picking a level also keeps "open level" nights | The app has no "open level". Nights with no level are hidden when a level is picked |
 | 3.5 Status | "Not confirmed recently" | "Not confirmed yet" (same idea, other words) |

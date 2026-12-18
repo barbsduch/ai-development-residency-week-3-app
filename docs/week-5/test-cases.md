@@ -89,4 +89,4 @@ Run by: Claude (in the browser, with Barbara's go-ahead) · Date: 18 Dec 2026, a
 
 Result: **Pass**
 
-Note: the PRD (product requirements document) says "Not confirmed recently". The app says "Not confirmed yet". Same meaning, different words. Barbara to decide whether to change it.
+Changed since the PRD: the PRD (product requirements document) said "Not confirmed recently". The app says "Not confirmed yet". The app shipped in Week 4 is the current version.
