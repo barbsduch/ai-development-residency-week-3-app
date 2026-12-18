@@ -1,6 +1,7 @@
 // Run only the repository's SQL regression suite inside a new in-memory database.
 // The mocks deliberately have no connection to hosted Auth, Storage or PostgREST.
 import assert from "node:assert/strict";
+import { checkPermissions } from "./permissions.mjs";
 import { checkAttendance } from "./attendance.mjs";
 import { checkEventLimits } from "./event-validation.mjs";
 import { readFileSync, readdirSync } from "node:fs";
@@ -56,6 +57,7 @@ try {
   const views = await db.query("select relname, reloptions from pg_class where relnamespace='public'::regnamespace and relkind='v'");
   assert.deepEqual(views.rows, [{ relname: "night_feed", reloptions: ["security_invoker=true"] }]);
   console.log("PASS night_feed uses caller permissions");
+  await checkPermissions(db);
   await accounts();
   await db.exec(`
     insert into auth.users(id,raw_app_meta_data,raw_user_meta_data)

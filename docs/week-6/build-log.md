@@ -26,3 +26,7 @@ Plain-language notes, newest at the bottom.
 ## 18 December 2026 · Follow-up local regression checks
 
 The combined run passed 65 application tests. The database replay checked small-group privacy, duplicate attendance and event field limits. The photo helper tests used a simulated upload service. Seven audit rows now pass locally, one failed, 20 have partial evidence and 36 are untested. The local report is the current record while publishing is on hold.
+
+## 18 December 2026 · Database permissions replay
+
+The local catalog confirmed the direct permission requirements for DB-07 and DB-08. Configuration evidence narrowed DB-13 and ST-03 to partial checks and supported ST-04. The current audit covers 64 checks, with nine local passes, one failure, 20 partial results and 34 untested. The earlier Notion snapshot predates the local-only follow-up.

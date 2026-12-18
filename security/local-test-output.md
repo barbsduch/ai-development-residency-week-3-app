@@ -352,3 +352,16 @@ PASS DM-06 event duration, price, name and description limits
 ```
 
 DB-14 used anonymous and authenticated database roles with a synthetic third dancer for the positive control. The runner created attendance fixtures directly, so DM-05 and DM-06 cover database constraints only. Each additional database case rolls back. No real photo, account, external storage or live connection was involved.
+
+## Database catalog replay
+
+Running `node security/local-db/regression.mjs` recreated the isolated database from 11 migrations. The following lines cover migration settings. A passing configuration assertion alone cannot close a service-level test.
+
+```text
+PASS DB-07 direct insert and update grants exclude four locked fields for both client roles
+PASS DB-08 no visitor SELECT grants on any column of four private tables
+PASS DB-13 configuration only: five definer functions match caller and search path rules
+PASS ST-03/ST-04 configuration only: authenticated policy roles and expected bucket limits
+```
+
+DB-07 checked both write privileges for each of four columns under both client roles. DB-08 included a positive control for the authenticated role. Its table privileges still depend on row security. The runner did not request any live records.
