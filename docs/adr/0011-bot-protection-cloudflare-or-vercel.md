@@ -23,7 +23,9 @@ Settings (the same ideas Cloudflare would use):
 3. `robots.txt` stays the polite rule list for good bots (ADR 0009). The firewall is what stops bad ones.
 
 ## Consequences
-- Claude's Vercel connection has no permission to change firewall settings (403 forbidden), so Barbara switches them on in the Vercel dashboard herself.
+- Done 19 Dec 2026, in Barbara's Vercel dashboard (Barbara asked Claude to do it): **Bot Protection = Challenge**, **AI Bots = Allow** (AI Crawlers and AI Assistants both off, so none are blocked). Vercel showed "Firewall changes published".
+- Checked: the live site opens normally in a real browser. A plain script (curl) now gets 429 (a challenge), which is the point. Google's Lighthouse shows as a verified bot, so PageSpeed still works.
+- Watch out: online checkers that are not verified bots (for example WAVE's fetcher) may now be challenged. If WAVE can't load a page, use the WAVE browser extension instead.
 - The Week 9 brief names Cloudflare. Only Morgan can say whether Vercel's firewall is accepted instead; the submission says this openly.
 - With A, traffic goes visitor → Cloudflare → Vercel. Vercel's own docs warn that a second proxy in front can slow it down or hide visitor details, so Cloudflare's proxy needs care.
 - With B, the protection is live on the current address at no cost, and the Cloudflare plan is ready if a domain is bought later.

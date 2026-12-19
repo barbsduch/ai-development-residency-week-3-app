@@ -39,5 +39,5 @@ See `docs/week-9/wave-and-scores.md`. Before: PageSpeed 99/100/100/100, WAVE err
 
 ## Not done yet
 - Google Analytics, Clarity and Search Console accounts (Barbara, steps in `docs/week-9/setup-google-and-clarity.md`).
-- Vercel Firewall switches: Bot Protection on Challenge, AI Bots on Log (Barbara, in the Vercel dashboard).
+- Vercel Firewall: Bot Protection on Challenge, AI Bots on Allow. Live since 19 Dec 2026.
 - Live WAVE and PageSpeed "after" scores (after the merge).

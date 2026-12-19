@@ -30,10 +30,10 @@ Plain-language notes, newest at the bottom.
 
 ## 19 Dec 2026 · Bot protection choice
 - Barbara chose option B, the free plan: Vercel Firewall on the current address. Cloudflare steps stay written down for later (ADR 0011).
-- Claude tried to switch the firewall on through the Vercel connection. Vercel said no (403 forbidden: no permission), so Barbara switches it on in the dashboard.
+- Claude's Vercel connection had no permission to change the firewall (403 forbidden). Barbara said "do this now", so Claude used her Vercel dashboard in Chrome: Bot Protection set to Challenge, AI Bots left on Allow, changes published.
+- Checked: the live site opens in a real browser; curl gets 429 (challenged).
 
 ## Waiting on Barbara
-- Switch on Vercel Bot Protection (Challenge) and set AI Bots to Log (`docs/week-9/cloudflare-and-firewall.md`, option B).
 - Confirm or change 2 defaults: training bots allowed (ADR 0009), demo nights hidden from Google (ADR 0010).
 - Create the Google Analytics, Clarity and Search Console accounts (`docs/week-9/setup-google-and-clarity.md`).
 - Review and approve the pull request.

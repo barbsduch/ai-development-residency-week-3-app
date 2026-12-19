@@ -6,7 +6,7 @@ Decision record: ADR 0011. **Barbara chose B (free) on 19 Dec 2026.** Option A s
 1. **vercel.com** → project **dance-tonight** → **Firewall** (left menu).
 2. Open **Bot Management** (it may be under **Rules** or **Configure**).
 3. **Bot Protection** → set to **Challenge**. This asks suspected bad bots to prove they are a browser. Verified good bots, like Googlebot, pass through.
-4. **AI Bots** → set to **Log** (or leave **Off**). **Don't choose "Deny"**: that would block the AI bots Week 9 wants to let in.
+4. **AI Bots** → leave both switches off (**Allow**), or set **Log**. **Don't choose "Deny"**: that would block the AI bots Week 9 wants to let in.
 5. **Save / Publish** the changes.
 6. Over the next days, **Firewall → Traffic** shows what was challenged.
 
