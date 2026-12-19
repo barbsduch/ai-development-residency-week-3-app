@@ -5,6 +5,7 @@ import { checkAccountViews } from "./account-views.mjs";
 import { checkPermissions } from "./permissions.mjs";
 import { checkAttendance } from "./attendance.mjs";
 import { checkEventLimits } from "./event-validation.mjs";
+import { checkAbuseCases } from "./abuse-cases.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 
@@ -79,6 +80,7 @@ try {
   await checkAttendance(db);
   await checkEventLimits(db);
   await checkAccountViews(db);
+  await checkAbuseCases(db);
 } finally {
   await db.close();
 }

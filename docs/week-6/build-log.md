@@ -21,7 +21,7 @@ Plain-language notes, newest at the bottom.
 - Five Claude Code agents reviewed evidence summaries. They covered the limits of tests in the database, domain, data source, service and presentation layers.
 - GitHub showed dependency alerts disabled. F-01 is open. The report records the setting and the proposed retest.
 - Added the five-page research PDF, ten slides and speaker notes. Linked the existing Notion requirements card. Later local-only results supersede the earlier card totals.
-- Kept the branch local at Barbara’s request. The email is a draft. Barbara writes the two reflection sections herself.
+- Kept the branch local at Barbara’s request. Barbara writes the two reflection sections herself.
 
 ## 18 December 2026 · Follow-up local regression checks
 
@@ -46,3 +46,15 @@ Added seven simulated authentication checks and two flyer rendering checks. All 
 ## 19 December 2026 · Isolated staging
 
 Built a separate local Next app and Supabase database with four synthetic accounts and a local inbox. Both hosted free slots were occupied. No production access or Vercel changes were needed for this run. The repeat photo test confirmed retained GPS data. Both images were removed. See [replay instructions](../../security/staging/README.md) and [results](../../security/local-test-summary.md).
+
+## 19 Dec 2026: Claude Code takes over from Codex
+- Read Codex's handover. Kept all its work, plus Barbara's uncommitted changes (email draft removed, log and checklist edits).
+- New branch `feat/week6-security-tests`, started from Codex's last commit `e5d648d`. Nothing pushed.
+- Re-ran everything first: 74/74 app tests and the database regression passed, as Codex reported.
+- Codex had left 16 checks for an "independent assessment". Most of them are safe to test on the local copy, so I tested them:
+  - **Database rules** (in-memory copy, every change undone): another organiser can't post as you, a dancer can't post nights or upload photos, nobody can make plans in someone else's name, no plans on past or draft nights, dangerous links are refused, SQL tricks are stored as plain text.
+  - **Local Supabase** (real Storage and REST on this Mac, 4 synthetic accounts): organiser A can't touch B's photos, `../` path tricks are refused, a visitor gets nothing private even with REST filter tricks.
+  - **Open redirects:** 15 tricks, none left the site.
+- New problems found: no security headers (another site can frame the app), the crowd breakdown can reveal one known person's role, photos stay online after deletion, and the translate widget is unpinned.
+- Totals now: 32 passed, 6 failed, 6 observed, 19 partial, 1 not tested (HTTPS on the live site, out of scope locally).
+- Nothing fixed yet: fixes wait for Barbara's OK.

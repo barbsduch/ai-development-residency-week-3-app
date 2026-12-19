@@ -468,3 +468,64 @@ PASS organiser photo upload, generated folder path, public display and own direc
 PASS ST-03 signed-out local bucket listing returned zero while two photos existed
 PASS removed synthetic photo fixtures
 ```
+
+## Claude Code abuse cases · 19 December
+
+Environment: this Mac only. In-memory PostgreSQL (PGlite) for the database rules; the local native Supabase stack (Auth, Storage, REST on 127.0.0.1) with the 4 synthetic staging accounts for Storage and REST. The live site and live database were not contacted. Branch `feat/week6-security-tests`, based on `e5d648d`.
+
+Commands:
+
+```bash
+node --test week-3-app/tests/*.test.mjs week-3-app/tests/bdd/*.test.mjs security/*.test.mjs   # 75 pass, 0 fail
+node security/local-db/regression.mjs                                                         # exit 0
+(cd /private/tmp/dt-week6-local && node abuse.mjs)                                             # exit 1 = findings below
+(cd week-3-app && npm run typecheck && npm run lint)                                           # pass
+```
+
+`regression.mjs`, new lines from [abuse-cases.mjs](local-db/abuse-cases.mjs). "FAIL" lines are findings printed on purpose; the runner still exits 0.
+
+```text
+PASS DB-06 an organiser cannot create a night owned by another organiser (own night: allowed)
+PASS DM-01 a dancer cannot post a night (as self: error 23503; as an organiser: refused)
+PASS DB-11 a dancer cannot create a plan in another dancer's name
+PASS DB-12 no saved or going plan on a past or unpublished night
+OBSERVED DB-18 a visitor can read the base nights table; columns beyond night_feed: created_at, published, updated_at
+PASS PR-02 javascript:, data: and plain-http links refused by database rules
+PASS DS-05 SQL and script text stored as plain data; injection text as an id refused; tables intact
+OBSERVED PR-03 an organiser can point a night photo at any https site: accepted
+OBSERVED DM-02 an organiser can set "confirmed" to a date a year ahead: accepted
+PASS SV-02 called directly, functions give a visitor nothing about dancers or drafts; internal functions not callable
+FAIL DM-09 comparing the crowd counts before and after one person joins shows that person's role and that they came alone: {"leads":1,"follows":0,"both_roles":0,"solo":1}
+FAIL DM-04 when all 3+ people going share one role, the breakdown reveals each person's role: {"leads":0,"follows":3,"both_roles":0,"solo":0}
+PASS ST-01 a dancer cannot upload a night photo (rule level)
+PASS ST-02 organiser A cannot upload into, change, delete or list organiser B's photos (rule level)
+OBSERVED ST-05 the rule checks only the first folder: "<A>/../<B>/photo.jpg" was accepted by the rule (the Storage service must refuse or normalise it)
+```
+
+[staging/abuse.mjs](staging/abuse.mjs) on local Storage and REST. Account IDs replaced with <A> and <B>.
+
+```text
+PASS ST-01 dancer upload to own folder: refused (403)
+PASS ST-02 A into B's folder: refused; A overwrite B: refused; A delete B: no effect (0 reported); A lists B: 0 files
+PASS ST-05 "<A>/../<B>/st05.jpg": refused (403)
+PASS ST-05 "../<B>/st05.jpg": refused (Object path escapes the intended bucket endpoint)
+PASS ST-05 "<A>/%2e%2e/<B>/st05.jpg": refused (403)
+PASS ST-04 HTML: refused; SVG: refused; over 5 MB: refused
+OBSERVED ST-04 HTML bytes labelled image/jpeg were accepted; served back as Content-Type "image/jpeg", nosniff: not set
+  DS-03 profiles → error 42501
+  DS-03 dancer_preferences → error 42501
+  DS-03 organiser_profiles → error 42501
+  DS-03 night_plans → error 42501
+  DS-03 nights + embedded organiser_profiles → error 42501
+  DS-03 nights + embedded night_plans → error 42501
+  DS-03 unpublished via or= filter → 0 rows
+PASS DS-03 visitor got no private rows, embedded private data or unpublished nights
+OBSERVED SV-06 unknown column error: code 42703; message names the table/column: true; hint given: false
+OBSERVED NW-07 local GraphQL: HTTP 200; visitor sees 0 query fields
+FAIL PR-04 local build missing headers: content-security-policy, x-frame-options, x-content-type-options, referrer-policy, strict-transport-security, permissions-policy
+FAIL PR-05 framing allowed by another site: yes (no X-Frame-Options or frame-ancestors)
+CLEANUP removed 2 test objects; left in test folders: 0
+exit 1
+```
+
+Other checks the same day: `curl` on the local `/api/nights` with `Origin: https://evil.example` returned no `Access-Control-Allow-Origin`, and the OPTIONS preflight returned 204 without it (NW-06). Code review: no `dangerouslySetInnerHTML`/`innerHTML` in `week-3-app/src` (PR-01); `deleteNight` and `delete_my_account` don't remove photos (ST-06); GTranslate loads `cdn.gtranslate.net/widgets/latest/dropdown.js` without `integrity` (PR-06); no `headers()` in `next.config.ts` and no `vercel.json` (PR-04).

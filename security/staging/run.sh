@@ -15,7 +15,7 @@ app="$stack/week-3-app"
 cp "$src"/*.mjs "$src/launch.py" .
 case ${1:-start} in
  test)
-  for suite in accounts workflows photos; do
+  for suite in accounts workflows photos abuse; do
     env -i HOME="$HOME" PATH="$PATH" node "$suite.mjs"
   done
   ;;

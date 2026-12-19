@@ -1,24 +1,26 @@
 # Dance Tonight · Week 6 test results
 
-18–19 December 2026 · feat/week6-security · Application baseline 8395b14, additional tests after d7501cb
+18–19 December 2026 · feat/week6-security · Application baseline 8395b14, additional tests after d7501cb, abuse cases on e5d648d
 
-**18 local passes · 1 dashboard pass · 2 failed · 1 observation · 23 partial · 19 untested** across the [64 planned checks](pentest-report.md#5-audit-table-the-test-plan). These counts refer to audit requirements. A single requirement may need several automated tests and a hosted configuration review.
+**Updated 19 December 2026: 31 local passes · 1 dashboard pass · 6 failed · 6 observed · 19 partial · 1 untested** across the [64 planned checks](pentest-report.md#5-audit-table-the-test-plan). The 19 December abuse cases ran on local copies only ([evidence](local-test-output.md#claude-code-abuse-cases--19-december)). Earlier results below are kept as they were.
 
 ## Results by level
-
-The levels below give the review order. The checks ran in more than one batch.
 
 | Level | Passed | Failed | Observed | Partial | Untested |
 |---|---|---|---|---|---|
 | 1. Dependencies and workflow | NW-04 | NW-05 | — | — | — |
-| 2. Database and storage | DB-01, DB-02, DB-03, DB-04, DB-05, DB-07, DB-08, DB-09, DB-10, DB-14, DB-15, DB-16, DB-17, ST-03 | ST-07 | — | DB-12, DB-13, DB-19, ST-04, ST-05, ST-02 | DB-06, DB-11, DB-18, ST-01, ST-06 |
-| 3. Data access and business rules | DM-03, DM-05, DM-06 | — | DM-08 | DM-07, DS-01, DS-02, DS-04, DS-06, DM-02 | DM-01, DM-04, DM-09, DS-03, DS-05 |
-| 4. Service and browser | SV-01 | — | — | PR-01, PR-02, PR-07, SV-03, SV-04, SV-05, SV-06, SV-07 | PR-03, PR-04, PR-05, PR-06, PR-08, SV-02 |
-| 5. Hosting and network | — | — | — | NW-02, NW-03, NW-08 | NW-01, NW-06, NW-07 |
+| 2. Database and storage | DB-01, DB-02, DB-03, DB-04, DB-05, DB-06, DB-07, DB-08, DB-09, DB-10, DB-11, DB-12, DB-14, DB-15, DB-16, DB-17, ST-01, ST-02, ST-03, ST-05 | ST-07 | DB-18, ST-06 | DB-13, DB-19, ST-04 | — |
+| 3. Data access and business rules | DS-03, DS-05, DM-01, DM-03, DM-05, DM-06 | DM-04, DM-09 | DM-02, DM-08 | DS-01, DS-02, DS-04, DS-06, DM-07 | — |
+| 4. Service and browser | SV-01, SV-02, PR-01, PR-02, PR-07 | PR-04, PR-05 | PR-03, PR-06 | SV-03, SV-04, SV-05, SV-06, SV-07, PR-08 | — |
+| 5. Hosting and network | — | — | — | NW-02, NW-03, NW-06, NW-07, NW-08 | NW-01 |
 
 DB-16 met its zero-error criterion in both advisor panels. Eight security warnings still need review. The other passes are local. [Dashboard evidence](local-test-output.md#dashboard-review) covers all five updated checks.
 
 ## What needs your input
+
+- **F-03 (PR-04, PR-05).** OK to add security headers in `next.config.ts` on a branch? Proposed in the [report](pentest-report.md#7-recommendations-and-remediation); not applied.
+- **F-04 with DM-08.** How should small or one-role crowds be shown? The [abuse cases](local-db/abuse-cases.mjs) show the breakdown can reveal one known person's role.
+- **F-06 / ST-06.** When should a deleted night's or account's photos be removed?
 
 - **DM-08.** Decide whether visitors may see exact totals for one or two attendees. The [local account tests](local-db/account-views.mjs) verified exact counts and no breakdown on two separate events.
 - **NW-05.** GitHub reported disabled Dependabot alerts. Enabling alerts is a repository change and remains on hold. The earlier check did not verify notification delivery.
