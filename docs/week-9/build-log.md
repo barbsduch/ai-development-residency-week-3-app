@@ -41,6 +41,10 @@ Plain-language notes, newest at the bottom.
 - Barbara's Google Analytics account already had one property, for techfleet.org. Barbara said "do it", so Claude made a separate property in her Chrome: **Dance Tonight** (UK, GBP, Arts & entertainment, small), with a web stream for https://dance-tonight.vercel.app.
 - Its Measurement ID (public) is saved in Vercel as `NEXT_PUBLIC_GA_ID` for Production. It starts working once PR #23 is merged and deployed, and only after a visitor presses "Accept".
 
+## 19 Dec 2026 · Microsoft Clarity
+- Barbara signed in to Clarity herself (optional Clarity cookies rejected). Claude created the project **Dance Tonight** (https://dance-tonight.vercel.app, Entertainment).
+- Its project ID (public) is saved in Vercel as `NEXT_PUBLIC_CLARITY_ID` for Production. Like Analytics, it only loads after "Accept".
+
 ## Waiting on Barbara
 - Create the Google Analytics, Clarity and Search Console accounts (`docs/week-9/setup-google-and-clarity.md`).
 - Review and approve the pull request.
