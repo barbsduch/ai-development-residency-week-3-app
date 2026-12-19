@@ -37,6 +37,10 @@ Plain-language notes, newest at the bottom.
 - Barbara: "yes keep both". Training bots allowed (ADR 0009); demo nights get no event data and stay out of Google (ADR 0010).
 - Note: all upcoming nights are demo today, so event data will first appear when a real night is added.
 
+## 19 Dec 2026 · Google Analytics
+- Barbara's Google Analytics account already had one property, for techfleet.org. Barbara said "do it", so Claude made a separate property in her Chrome: **Dance Tonight** (UK, GBP, Arts & entertainment, small), with a web stream for https://dance-tonight.vercel.app.
+- Its Measurement ID (public) is saved in Vercel as `NEXT_PUBLIC_GA_ID` for Production. It starts working once PR #23 is merged and deployed, and only after a visitor presses "Accept".
+
 ## Waiting on Barbara
 - Create the Google Analytics, Clarity and Search Console accounts (`docs/week-9/setup-google-and-clarity.md`).
 - Review and approve the pull request.
