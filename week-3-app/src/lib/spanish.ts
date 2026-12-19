@@ -1,4 +1,10 @@
 export const spanish: Record<string, string> = {
+  // Week 9: analytics consent banner
+  "Can we measure how the site is used?": "¿Podemos medir cómo se usa la web?",
+  "With your OK, Google Analytics and Microsoft Clarity set cookies to count visits and see which pages are hard to use. No ads. You can change this any time in “Cookie settings” at the bottom of the page.": "Si nos das permiso, Google Analytics y Microsoft Clarity guardan cookies para contar visitas y ver qué páginas cuestan usar. Sin anuncios. Puedes cambiarlo cuando quieras en «Ajustes de cookies», al pie de la página.",
+  "Accept analytics": "Aceptar analítica",
+  "Reject analytics": "Rechazar analítica",
+  "Cookie settings": "Ajustes de cookies",
   "Find my night": "Encuentra mi noche",
   "Tap one, or say what you want. We’ll show up to 3 real nights.": "Toca una opción o di lo que quieres. Te mostramos hasta 3 eventos reales.",
   "Tap one, or say what you want. Free for members.": "Toca una opción o di lo que quieres. Gratis para miembros.",
