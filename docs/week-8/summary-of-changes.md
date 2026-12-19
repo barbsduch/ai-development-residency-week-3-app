@@ -35,7 +35,7 @@ Logged-in dancers tap a quick pick (Tonight, Beginner friendly, Under £10, Bach
 - API rules check (G1, G2, G9, G10): pass.
 - SQL test on the live database: pass.
 - Local server, real Supabase: 401 / 400 / 405 cases pass. Logged in, the real path (auth → limit → feed → OpenRouter) ran end-to-end.
-- Evals: 7 of 7 run read correctly, 0 made-up nights. 3 waiting for OpenRouter's limit to reset.
+- Evals: 7 of 7 run read correctly, 0 made-up nights. Cases 8–10 (including the prompt-injection test): ⏳ Scheduled: runs 00:05 UTC 20 Dec, after OpenRouter's free daily limit resets. Results to be added.
 - Phone width (375 px): no sideways scrolling.
 
 ## Shipped
