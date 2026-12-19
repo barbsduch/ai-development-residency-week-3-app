@@ -44,3 +44,9 @@ Plain-language notes, newest at the bottom.
 - **Hit OpenRouter's free limit** (50 a day for the whole account) after the evals and Week 7's use. The app now shows "used today's free answers" at once. Seen working in the real app while logged in.
 - Phone width checked (375 px).
 - Not done: evals 8–10 (after the reset at 00:00 UTC on 20 Dec), the Week 6 F-03 and F-01 fixes (waiting on Barbara), and the key for Vercel Preview (Production only now).
+
+## 19 Dec 2026 · Live, then the F-03 fix
+- PR #20 merged with Barbara's OK. Live checks on dance-tonight.vercel.app: the home page loads, the privacy page has the helper section, and `/api/ask` answers 401 without a login (so the key and Supabase are set up).
+- Barbara asked for the Week 6 F-03 fix. New branch `fix/week6-f03-security-headers`: 7 headers on every page (ADR 0007). The full CSP list starts in report-only mode, as the Notion spec says.
+- Tested on a local production build: map, night page, Post a night, swipe, privacy and translate gave 0 CSP warnings. Framing is blocked. The smoke check now fails if a header goes missing (gate G8).
+- Evals 8–10 are set to run on their own after OpenRouter's reset at 00:05 UTC on 20 Dec.

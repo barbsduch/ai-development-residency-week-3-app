@@ -29,6 +29,18 @@ async function waitForServer() {
   throw new Error("The app did not start within 30 seconds.");
 }
 
+// Week 6 fix F-03 / Week 8 gate G8: every page sends the security headers, and no
+// other site may frame the app (clickjacking, PenTest PR-04 and PR-05).
+const HEADERS = {
+  "x-frame-options": /^DENY$/,
+  "content-security-policy": /frame-ancestors 'none'/,
+  "content-security-policy-report-only": /default-src 'self'/,
+  "x-content-type-options": /^nosniff$/,
+  "referrer-policy": /^strict-origin-when-cross-origin$/,
+  "permissions-policy": /camera=\(\).*microphone=\(\)/,
+  "strict-transport-security": /max-age=\d+/,
+};
+
 let failed = 0;
 try {
   await waitForServer();
@@ -36,6 +48,9 @@ try {
     const res = await fetch(BASE + page.path);
     const html = (await res.text()).replace(/&#x27;|&#39;|’/g, "'");
     const missing = page.mustShow.filter((words) => !html.includes(words));
+    for (const [name, rule] of Object.entries(HEADERS)) {
+      if (!rule.test(res.headers.get(name) ?? "")) missing.push(`header ${name}`);
+    }
     if (res.status !== 200 || missing.length) {
       failed++;
       console.log(`FAIL ${page.path} (${page.scenario}): status ${res.status}${missing.length ? `, missing ${JSON.stringify(missing)}` : ""}`);
