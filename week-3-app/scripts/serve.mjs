@@ -5,7 +5,8 @@ export async function startApp(port) {
   const base = `http://localhost:${port}`;
   // Never test an old app that is still running on this port.
   if (await fetch(base).then(() => true, () => false)) throw new Error(`Port ${port} is already in use. Stop that app first.`);
-  const server = spawn("npx", ["next", "start", "-p", String(port)], { stdio: ["ignore", "ignore", "pipe"] });
+  // Start Next.js directly (not through npx), so stop() really stops the server.
+  const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], { stdio: ["ignore", "ignore", "pipe"] });
   server.stderr.on("data", (d) => process.stderr.write(d));
   for (let i = 0; i < 60; i++) {
     try {

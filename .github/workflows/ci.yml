@@ -119,6 +119,7 @@ jobs:
   seo-aeo:
     name: "Week 9: SEO and AEO (titles, descriptions, structured data, robots.txt, sitemap)"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -130,6 +131,7 @@ jobs:
   accessibility:
     name: "Week 9: Accessibility, WCAG 2.2 AA (axe on every public page, phone and desktop, light and dark)"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       # Fake IDs, only so the cookie banner appears and is checked too. Nothing is loaded
       # from Google or Microsoft unless someone presses "Accept", and the check never does.
@@ -147,6 +149,7 @@ jobs:
   lighthouse:
     name: "Week 9: Lighthouse (accessibility and SEO scores at least 95)"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

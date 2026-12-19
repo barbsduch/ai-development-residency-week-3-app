@@ -103,3 +103,4 @@ if (problems.length) {
   process.exit(1);
 }
 console.log("ok   SEO and AEO rules: titles, descriptions, canonical, one h1, structured data, robots.txt, sitemap, llms.txt, private pages hidden");
+process.exit(0);
