@@ -1,6 +1,6 @@
 # Week 9: letting good bots in and keeping bad bots out
 
-Decision record: ADR 0011. Pick **A** or **B**.
+Decision record: ADR 0011. **Barbara chose B (free) on 19 Dec 2026.** Option A stays here for later.
 
 ## Option B: Vercel Firewall (free, works on the current address)
 1. **vercel.com** → project **dance-tonight** → **Firewall** (left menu).

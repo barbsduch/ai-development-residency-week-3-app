@@ -28,8 +28,12 @@ Plain-language notes, newest at the bottom.
 - First CI run: Accessibility and Lighthouse passed. The SEO job hung, because stopping `npx` didn't stop the server on Linux. Fixed: it now starts Next.js directly and exits. Added 15-minute time limits.
 - The branch preview on Vercel needs a Vercel login, so WAVE can't test it. WAVE "after" runs on the live site after the merge. Previews send `noindex` (checked), so they never show in Google.
 
+## 19 Dec 2026 · Bot protection choice
+- Barbara chose option B, the free plan: Vercel Firewall on the current address. Cloudflare steps stay written down for later (ADR 0011).
+- Claude tried to switch the firewall on through the Vercel connection. Vercel said no (403 forbidden: no permission), so Barbara switches it on in the dashboard.
+
 ## Waiting on Barbara
-- Choose option A or B for Cloudflare (ADR 0011).
+- Switch on Vercel Bot Protection (Challenge) and set AI Bots to Log (`docs/week-9/cloudflare-and-firewall.md`, option B).
 - Confirm or change 2 defaults: training bots allowed (ADR 0009), demo nights hidden from Google (ADR 0010).
 - Create the Google Analytics, Clarity and Search Console accounts (`docs/week-9/setup-google-and-clarity.md`).
 - Review and approve the pull request.

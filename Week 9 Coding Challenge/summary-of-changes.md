@@ -29,7 +29,7 @@ Search engines and AI chatbots can now read, understand and quote Dance Tonight.
 | 4 | AI **training** bots allowed too | Proposed default, **waiting for Barbara** | ADR 0009 |
 | 5 | WebSite, Organization and DanceEvent structured data | In the approved plan | ADR 0010 |
 | 6 | Demo nights: no event data, `noindex`, not in sitemap | Proposed default, **waiting for Barbara** | ADR 0010 |
-| 7 | Bot protection: own domain + Cloudflare, or Vercel Firewall + Cloudflare plan | **Waiting for Barbara** | ADR 0011 |
+| 7 | Bot protection: option B, Vercel Firewall (free) now, Cloudflare plan written down | Barbara, 19 Dec ("free plan") | ADR 0011 |
 | 8 | Analytics only after "Accept"; equal "Reject"; IDs in Vercel settings | In the approved plan | ADR 0012 |
 | 9 | CI: own SEO/AEO script, axe-core for WCAG 2.2 AA, Lighthouse at least 95 for accessibility and SEO | In the approved plan | ADR 0013 |
 | 10 | WAVE stays a manual check (no free CI version); axe-core does that job in CI | Build finding | ADR 0013 |
@@ -39,5 +39,5 @@ See `docs/week-9/wave-and-scores.md`. Before: PageSpeed 99/100/100/100, WAVE err
 
 ## Not done yet
 - Google Analytics, Clarity and Search Console accounts (Barbara, steps in `docs/week-9/setup-google-and-clarity.md`).
-- Cloudflare or Vercel Firewall settings (after Barbara's choice).
+- Vercel Firewall switches: Bot Protection on Challenge, AI Bots on Log (Barbara, in the Vercel dashboard).
 - Live WAVE and PageSpeed "after" scores (after the merge).

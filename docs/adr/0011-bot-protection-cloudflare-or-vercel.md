@@ -1,6 +1,6 @@
 # ADR 0011: Letting good bots in, keeping bad bots out
 
-Date: 19 Dec 2026 · Status: **proposed**: waiting for Barbara's choice (option A or B)
+Date: 19 Dec 2026 · Status: **accepted**: option B, chosen by Barbara on 19 Dec 2026
 
 ## Context
 - The Week 9 brief asks to set Cloudflare to allow AI bot traffic and to stop malicious bots.
@@ -15,12 +15,16 @@ Date: 19 Dec 2026 · Status: **proposed**: waiting for Barbara's choice (option 
 | Work | Buy domain, move DNS to Cloudflare, connect to Vercel, set rules | Two switches in the Vercel dashboard |
 
 ## Decision
-To be filled in after Barbara chooses. In both options:
+**Option B: Vercel Firewall on the current address, £0.** Barbara chose the free plan. The Cloudflare steps stay written down in docs/week-9/cloudflare-and-firewall.md, ready if a domain is bought later.
+
+Settings (the same ideas Cloudflare would use):
 1. **Allow verified good bots** (Google, Bing, OAI-SearchBot, Claude-SearchBot, PerplexityBot and the "user fetch" bots). In Cloudflare: AI Crawl Control set to "Allow" and "Block AI bots" off. In Vercel: AI Bots rule set left on "Allow" (or "Log").
 2. **Challenge or block bad bots**: Cloudflare "Bot Fight Mode" on, or Vercel "Bot Protection" set to "Challenge".
 3. `robots.txt` stays the polite rule list for good bots (ADR 0009). The firewall is what stops bad ones.
 
 ## Consequences
+- Claude's Vercel connection has no permission to change firewall settings (403 forbidden), so Barbara switches them on in the Vercel dashboard herself.
+- The Week 9 brief names Cloudflare. Only Morgan can say whether Vercel's firewall is accepted instead; the submission says this openly.
 - With A, traffic goes visitor → Cloudflare → Vercel. Vercel's own docs warn that a second proxy in front can slow it down or hide visitor details, so Cloudflare's proxy needs care.
 - With B, the protection is live on the current address at no cost, and the Cloudflare plan is ready if a domain is bought later.
 - Full click steps: docs/week-9/cloudflare-and-firewall.md.
