@@ -2,7 +2,7 @@
 
 18–19 December 2026 · feat/week6-security · Application baseline 8395b14, additional tests after d7501cb
 
-**16 local passes · 1 dashboard pass · 1 failed · 1 observation · 23 partial · 22 untested** across the [64 planned checks](pentest-report.md#5-audit-table-the-test-plan). These counts refer to audit requirements. A single requirement may need several automated tests and a hosted configuration review.
+**18 local passes · 1 dashboard pass · 2 failed · 1 observation · 23 partial · 19 untested** across the [64 planned checks](pentest-report.md#5-audit-table-the-test-plan). These counts refer to audit requirements. A single requirement may need several automated tests and a hosted configuration review.
 
 ## Results by level
 
@@ -11,9 +11,9 @@ The levels below give the review order. The checks ran in more than one batch.
 | Level | Passed | Failed | Observed | Partial | Untested |
 |---|---|---|---|---|---|
 | 1. Dependencies and workflow | NW-04 | NW-05 | — | — | — |
-| 2. Database and storage | DB-01, DB-02, DB-03, DB-04, DB-05, DB-07, DB-08, DB-09, DB-10, DB-14, DB-15, DB-16, DB-17 | — | — | DB-12, DB-13, DB-19, ST-03, ST-04, ST-05 | DB-06, DB-11, DB-18, ST-01, ST-02, ST-06, ST-07 |
-| 3. Data access and business rules | DM-03, DM-05, DM-06 | — | DM-08 | DM-07, DS-01, DS-02, DS-04, DS-06 | DM-01, DM-02, DM-04, DM-09, DS-03, DS-05 |
-| 4. Service and browser | — | — | — | PR-01, PR-02, PR-07, SV-01, SV-03, SV-04, SV-05, SV-06, SV-07 | PR-03, PR-04, PR-05, PR-06, PR-08, SV-02 |
+| 2. Database and storage | DB-01, DB-02, DB-03, DB-04, DB-05, DB-07, DB-08, DB-09, DB-10, DB-14, DB-15, DB-16, DB-17, ST-03 | ST-07 | — | DB-12, DB-13, DB-19, ST-04, ST-05, ST-02 | DB-06, DB-11, DB-18, ST-01, ST-06 |
+| 3. Data access and business rules | DM-03, DM-05, DM-06 | — | DM-08 | DM-07, DS-01, DS-02, DS-04, DS-06, DM-02 | DM-01, DM-04, DM-09, DS-03, DS-05 |
+| 4. Service and browser | SV-01 | — | — | PR-01, PR-02, PR-07, SV-03, SV-04, SV-05, SV-06, SV-07 | PR-03, PR-04, PR-05, PR-06, PR-08, SV-02 |
 | 5. Hosting and network | — | — | — | NW-02, NW-03, NW-08 | NW-01, NW-06, NW-07 |
 
 DB-16 met its zero-error criterion in both advisor panels. Eight security warnings still need review. The other passes are local. [Dashboard evidence](local-test-output.md#dashboard-review) covers all five updated checks.
@@ -22,7 +22,7 @@ DB-16 met its zero-error criterion in both advisor panels. Eight security warnin
 
 - **DM-08.** Decide whether visitors may see exact totals for one or two attendees. The [local account tests](local-db/account-views.mjs) verified exact counts and no breakdown on two separate events.
 - **NW-05.** GitHub reported disabled Dependabot alerts. Enabling alerts is a repository change and remains on hold. The earlier check did not verify notification delivery.
-- **Hosted evidence.** A non-production environment with synthetic accounts and an email inbox for test sign-in and recovery flows would allow functional checks without touching production. No credentials should be sent in chat.
+- [Local staging](staging/README.md) now covers ordinary sign-in and recovery flows. Hosted checks still need an isolated deployment.
 
 ## What ran
 
@@ -46,16 +46,16 @@ The [attendance checks](local-db/attendance.mjs) verified that the local databas
 
 The [event checks](local-db/event-validation.mjs) accepted a free event at the text limits and rejected invalid duration, negative price and overlong names and descriptions. These checks exercise constraints independently of account permissions.
 
-The photo helper accepted the three supported declared image types at 5 MiB and rejected an oversized fixture and a text file. It used a different generated name for each upload. Hosted storage, file contents, GPS metadata and cleanup remain unverified.
+The photo helper accepted the three supported declared image types at 5 MiB and rejected an oversized fixture and a text file. It used a different generated name for each upload. On native staging both photos retained GPS metadata (F-02). Both test objects were deleted. Hosted storage remains unverified.
 
 ## Database permissions
 
 The [permissions regression](local-db/permissions.mjs) reads the in-memory PostgreSQL catalog. Both client roles lack direct write grants for all four system fields. Visitors have no direct read grants on the four private tables. The runner also checked the expected callers and fixed search paths of five privileged functions. This does not verify every value those functions return.
 
-The local photo bucket configuration allows JPEG, PNG and WebP up to 5 MiB. The migration defines an authenticated listing policy. The fixture does not implement hosted Storage enforcement, so the corresponding checks remain partial.
+The local photo bucket configuration allows JPEG, PNG and WebP up to 5 MiB. The migration defines an authenticated listing policy. A separate native Storage run verified signed-out listing behaviour.
 
 ## Limits
 
-The database used PGlite 0.6.3 with simplified Auth and Storage objects and synthetic records. It did not run Supabase Auth, the Storage service or the REST gateway. The local tests used no live credentials. The dashboard review used existing signed-in sessions. No production security verdict follows from this run.
+The initial database run used PGlite 0.6.3 with simplified Auth and Storage objects and synthetic records. It did not run Supabase Auth, the Storage service or the REST gateway. The subsequent [native staging run](local-test-output.md#native-staging) exercised all three services locally with synthetic accounts. The dashboard review used existing signed-in sessions. No production security verdict follows from this run.
 
 [Command output and database evidence](local-test-output.md)

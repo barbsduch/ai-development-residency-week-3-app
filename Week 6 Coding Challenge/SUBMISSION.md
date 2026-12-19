@@ -14,6 +14,8 @@
 - [Results by level](../security/local-test-summary.md) · [Test evidence](../security/local-test-output.md)
 - Build log: [docs/week-6/build-log.md](../docs/week-6/build-log.md)
 
+- [Local staging and replay instructions](../security/staging/README.md)
+
 ### Notion documents
 - PenTest requirements specs: https://app.notion.com/p/43a2851d587281289e0ed280522d532a
 

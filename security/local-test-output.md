@@ -434,3 +434,37 @@ node --test week-3-app/tests/*.test.mjs week-3-app/tests/bdd/*.test.mjs security
 ℹ todo 0
 ℹ duration_ms 1669.793958
 ```
+
+## Native staging
+
+19 December 2026 · app snapshot a33346f · [Restart and replay](staging/README.md)
+
+A private Next build used a separate local Supabase stack with all 11 migrations. The database started with zero users. The three SQL scripts ran against local PostgreSQL with synthetic fixtures and rollback. The account script deliberately raises an exception after its 17 assertions. The cleanup check counted four synthetic users and zero events, plans and stored test objects.
+
+Chrome followed a local recovery email to the reset form and signed out. The separate SDK test changed a synthetic password and signed back in. The workflow replay used a memory cookie jar. The 74 automated tests, typecheck and lint passed. The staging replay returned 1 for retained GPS metadata on both uploads. No hosted deployment was created.
+
+```text
+PASS real local signup, Mailpit confirmation and loopback callback
+PASS local recovery email, callback, password update and fresh sign-in
+PASS dancer 1 profile, sign-in and local session clearing
+PASS dancer 2 profile, sign-in and local session clearing
+PASS organiser 3 profile, sign-in and local session clearing
+PASS organiser 4 profile, sign-in and local session clearing
+PASS four local Next pages with expected copy
+PASS SV-01 Next feed includes the published future fixture, excludes draft and ended fixtures, POST and PUT return 405
+PASS DM-02 normal confirmation used current time
+PASS second organiser has separate listings
+PASS saved and going plans, solo choice, crowd suppression and second dancer isolation
+PASS cancellation and draft publication
+PASS temporary event cleanup
+PASS local SDK sign-out emptied the test cookie jar
+PASS synthetic JPEG contains a GPS directory for zero coordinates
+FAIL ST-07 GPS directory retained
+OBSERVED ST-07 original JPEG bytes identical after storage: true
+PASS organiser photo upload, generated folder path, public display and own directory listing
+FAIL ST-07 GPS directory retained
+OBSERVED ST-07 original JPEG bytes identical after storage: true
+PASS organiser photo upload, generated folder path, public display and own directory listing
+PASS ST-03 signed-out local bucket listing returned zero while two photos existed
+PASS removed synthetic photo fixtures
+```

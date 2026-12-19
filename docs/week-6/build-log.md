@@ -42,3 +42,7 @@ Added a local fixture suite for account lists, preferences, organiser profiles, 
 ## 19 December 2026 · Offline sign-in and rendering
 
 Added seven simulated authentication checks and two flyer rendering checks. All 74 application tests and the local database replay passed. SV-03 and PR-01 now have partial evidence. Live authentication behaviour still requires separate verification.
+
+## 19 December 2026 · Isolated staging
+
+Built a separate local Next app and Supabase database with four synthetic accounts and a local inbox. Both hosted free slots were occupied. No production access or Vercel changes were needed for this run. The repeat photo test confirmed retained GPS data. Both images were removed. See [replay instructions](../../security/staging/README.md) and [results](../../security/local-test-summary.md).
