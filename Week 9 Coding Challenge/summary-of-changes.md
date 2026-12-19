@@ -26,9 +26,9 @@ Search engines and AI chatbots can now read, understand and quote Dance Tonight.
 | 1 | Week 9 plan: Claude builds, Barbara creates the Google, Microsoft and (if any) Cloudflare accounts | Barbara, 19 Dec ("Yes, start") | build log |
 | 2 | Bots get real content in the first HTML; tags always in `<head>` | In the approved plan | ADR 0008 |
 | 3 | All good bots allowed on public pages; private pages blocked and `noindex` | In the approved plan | ADR 0009 |
-| 4 | AI **training** bots allowed too | Proposed default, **waiting for Barbara** | ADR 0009 |
+| 4 | AI **training** bots allowed too | Barbara, 19 Dec ("yes keep both") | ADR 0009 |
 | 5 | WebSite, Organization and DanceEvent structured data | In the approved plan | ADR 0010 |
-| 6 | Demo nights: no event data, `noindex`, not in sitemap | Proposed default, **waiting for Barbara** | ADR 0010 |
+| 6 | Demo nights: no event data, `noindex`, not in sitemap | Barbara, 19 Dec ("yes keep both") | ADR 0010 |
 | 7 | Bot protection: option B, Vercel Firewall (free) now, Cloudflare plan written down | Barbara, 19 Dec ("free plan") | ADR 0011 |
 | 8 | Analytics only after "Accept"; equal "Reject"; IDs in Vercel settings | In the approved plan | ADR 0012 |
 | 9 | CI: own SEO/AEO script, axe-core for WCAG 2.2 AA, Lighthouse at least 95 for accessibility and SEO | In the approved plan | ADR 0013 |

@@ -33,7 +33,10 @@ Plain-language notes, newest at the bottom.
 - Claude's Vercel connection had no permission to change the firewall (403 forbidden). Barbara said "do this now", so Claude used her Vercel dashboard in Chrome: Bot Protection set to Challenge, AI Bots left on Allow, changes published.
 - Checked: the live site opens in a real browser; curl gets 429 (challenged).
 
+## 19 Dec 2026 · Defaults confirmed
+- Barbara: "yes keep both". Training bots allowed (ADR 0009); demo nights get no event data and stay out of Google (ADR 0010).
+- Note: all upcoming nights are demo today, so event data will first appear when a real night is added.
+
 ## Waiting on Barbara
-- Confirm or change 2 defaults: training bots allowed (ADR 0009), demo nights hidden from Google (ADR 0010).
 - Create the Google Analytics, Clarity and Search Console accounts (`docs/week-9/setup-google-and-clarity.md`).
 - Review and approve the pull request.

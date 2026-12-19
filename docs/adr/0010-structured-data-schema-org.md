@@ -1,6 +1,6 @@
 # ADR 0010: Structured data (schema.org JSON-LD)
 
-Date: 19 Dec 2026 · Status: **proposed**: Barbara to confirm point 3 (demo nights)
+Date: 19 Dec 2026 · Status: **accepted**: Barbara confirmed on 19 Dec 2026
 
 ## Context
 - Structured data is a hidden label in the page, written in the shared schema.org vocabulary. It tells Google and AI bots exactly what a page is about: "this is a website", "this is who runs it", "this is a dance event on this date at this place for £8".
@@ -10,7 +10,7 @@ Date: 19 Dec 2026 · Status: **proposed**: Barbara to confirm point 3 (demo nigh
 ## Decisions
 1. **Every page:** `WebSite` and `Organization` (name, web address, logo, short description, UK). Added in `src/app/layout.tsx`.
 2. **Every real night page:** a `DanceEvent` with name, start and end time, status (on, changed or cancelled), venue and address, map position, organiser, and price in GBP. Built by `nightEventSchema()` in `src/lib/seo/structuredData.ts` and unit tested.
-3. **Demo nights get no event data, are marked `noindex`, and are left out of the sitemap** (proposed default). Labelling made-up events as real would mislead Google and AI answers, and Google's rules treat misleading structured data as spam. Demo night pages still show "(demo)" in their title.
+3. **Demo nights get no event data, are marked `noindex`, and are left out of the sitemap** (confirmed by Barbara). Labelling made-up events as real would mislead Google and AI answers, and Google's rules treat misleading structured data as spam. Demo night pages still show "(demo)" in their title.
 4. The JSON-LD text is made safe so it can't break out of its script tag.
 
 ## Consequences
