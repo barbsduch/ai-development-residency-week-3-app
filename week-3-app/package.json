@@ -16,7 +16,10 @@
     "test:confirmed-status": "node --test tests/bdd/confirmed-status.test.mjs",
     "smoke": "node scripts/smoke-pages.mjs",
     "test:api": "node --test tests/ask.test.mjs",
-    "check:api": "node scripts/check-api-rules.mjs"
+    "check:api": "node scripts/check-api-rules.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "check:lighthouse": "npx --yes @lhci/cli@0.18.0 autorun"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -36,6 +39,7 @@
     "react-leaflet": "^5.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^20",
@@ -43,6 +47,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
+    "playwright": "^1.66.1",
     "typescript": "^5"
   },
   "overrides": {

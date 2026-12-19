@@ -182,7 +182,8 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
       <>
         <ButtonBase
           onClick={() => setOpen("what")}
-          aria-label={`${t("Find nights")}. ${filters.query ? `“${filters.query}”, ` : ""}${where}, ${when}, ${style}`}
+          // Week 9 (WCAG 2.5.3 Label in Name): no aria-label, so the name read aloud is the
+          // words on screen and voice users can say what they see.
           sx={{
             width: "100%",
             minHeight: 48,
@@ -212,7 +213,7 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
   const seg = (id: Section, label: string, value: string, last = false) => (
     <ButtonBase
       onClick={() => setOpen(id)}
-      aria-label={`${label}: ${value}. ${t("Change")}`}
+      // Week 9 (WCAG 2.5.3): the visible words are the name; "Change" is added for screen readers.
       sx={{
         flexDirection: "column",
         alignItems: "flex-start",
@@ -226,10 +227,10 @@ export function NavSearch({ variant }: { variant: "desktop" | "phone" }) {
       }}
     >
       <Typography component="span" sx={{ fontSize: "0.75rem", fontWeight: 600, lineHeight: 1.2 }}>
-        {label}
+        {label}<span className="visually-hidden">: </span>
       </Typography>
       <Typography component="span" variant="body2" sx={{ color: color.text.secondary, whiteSpace: "nowrap", lineHeight: 1.3 }}>
-        {value}
+        {value}<span className="visually-hidden">. {t("Change")}</span>
       </Typography>
     </ButtonBase>
   );
