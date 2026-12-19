@@ -31,3 +31,7 @@ Plain-language notes, newest at the bottom.
 - `gemma-4-31b-it:free` and `glm-5.3:free`: 429 "temporarily rate-limited upstream" (busy shared free pool, not her account).
 - `nemotron-3.5-super-vl:free`: **HTTP 200, answered, cost $0**.
 - Result: the −$0.07 balance does **not** block free models, so nothing needs paying now. And trying the 4 models in order really is needed.
+
+## 19 Dec 2026 · Two more back-up models
+- Checked OpenRouter's live list again: 13 free models, all with tool calling.
+- **Barbara added 2 NVIDIA back-ups:** `nemotron-3-ultra-550b-a55b:free` and `nemotron-3.5-lightning:free`. That makes 6 models, tried in order. Not tested yet: they'll be checked with the 10 example sentences at build time.

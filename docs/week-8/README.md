@@ -1,6 +1,6 @@
 # Week 8: Integrate Apps Together, planning pack
 
-**Chosen API:** OpenRouter, with 4 free models tried in order (Gemma 4 31B, GLM 5.3, Nemotron 3.5 Super, Gemma 4 26B), for a **"Find my night"** helper: a dancer taps a quick-pick button or types one sentence, and gets 1–3 real nights, each with a reason. Logged-in users only. Visitors are nudged to log in.
+**Chosen API:** OpenRouter, with 6 free models tried in order (Gemma 4 31B, GLM 5.3, Nemotron 3.5 Super, Gemma 4 26B, then Nemotron 3 Ultra and Nemotron 3.5 Lightning as back-ups), for a **"Find my night"** helper: a dancer taps a quick-pick button or types one sentence, and gets 1–3 real nights, each with a reason. Logged-in users only. Visitors are nudged to log in.
 Chosen by Barbara on 19 Dec 2026. Nothing is built yet: building starts once she approves this plan.
 
 | File | What it is |
@@ -27,7 +27,7 @@ Already in the app, so not options: the map (OpenFreeMap + Nominatim) and "Add t
 
 ## Open questions for Barbara (one at a time)
 1. ~~OpenRouter balance~~ **Tested 19 Dec:** free models still work at −$0.07 (HTTP 200, cost $0). Nothing to pay now. Buying 10 credits would raise the free limit from 50 to 1,000 a day (optional).
-2. ~~Which free models~~ **Decided 19 Dec:** the 4 above. There's no free GPT-OSS.
+2. ~~Which free models~~ **Decided 19 Dec:** the 6 above. There's no free GPT-OSS.
 3. **Daily limit per person:** 10 asks a day is proposed (ADR 0006).
 4. **Week 6 findings to fix during the build** (from `security/pentest-report.md`):
 

@@ -6,7 +6,7 @@ Status: **plan only**, nothing is built yet. These checks will be added to `.git
 |---|---|---|---|
 | G1 · Key stays on the server | `OPENROUTER_API_KEY` appears only in server files (`src/app/api/**`, `src/lib/ai/**`). No `NEXT_PUBLIC_OPENROUTER` anywhere | Small Node script that searches the files (`scripts/check-api-rules.mjs`) | ADR 0004 · S3, S4 |
 | G2 · One door to OpenRouter | The text `openrouter.ai` appears only in `src/lib/ai/openrouter.ts` | Same script | ADR 0004 · S2 |
-| G3 · Free models only | Every model ID in `src/lib/ai/models.ts` ends in `:free`, and there are exactly the 4 listed in ADR 0004, in that order | Unit test | ADR 0004 · S17 |
+| G3 · Free models only | Every model ID in `src/lib/ai/models.ts` ends in `:free`, and there are exactly the 6 listed in ADR 0004, in that order | Unit test | ADR 0004 · S17 |
 | G4 · Logged-in only | `/api/ask` with no token, or a bad one, returns 401 and never calls OpenRouter | Unit test with fake `fetch` | ADR 0006 · S7 |
 | G5 · AI output is checked | A fake model reply with an unknown night ID, an extra field, HTML, or a wrong style → dropped or cleaned. The prompt sent out holds no email or user ID | Unit tests | ADR 0005 · S10–S12 |
 | G6 · Input, errors and caching | Empty or over-300-character text → 400. Provider timeout → 503 with our message only. Every reply has `Cache-Control: no-store` | Unit tests | S9, S13, S15, S18 |
