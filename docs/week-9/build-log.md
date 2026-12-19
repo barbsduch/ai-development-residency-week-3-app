@@ -45,6 +45,11 @@ Plain-language notes, newest at the bottom.
 - Barbara signed in to Clarity herself (optional Clarity cookies rejected). Claude created the project **Dance Tonight** (https://dance-tonight.vercel.app, Entertainment).
 - Its project ID (public) is saved in Vercel as `NEXT_PUBLIC_CLARITY_ID` for Production. Like Analytics, it only loads after "Accept".
 
+## 19 Dec 2026 · Google Search Console
+- Claude added the property `https://dance-tonight.vercel.app/` (URL prefix: a Domain property needs DNS, and we don't own vercel.app).
+- Chose the **HTML tag** method (not the Google Analytics method, because Analytics only loads after a visitor accepts cookies). The token is saved in Vercel as `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` for Production.
+- Not verified yet: press **Verify** after PR #23 is merged and live. Then submit `sitemap.xml`.
+
 ## Waiting on Barbara
 - Create the Google Analytics, Clarity and Search Console accounts (`docs/week-9/setup-google-and-clarity.md`).
 - Review and approve the pull request.
