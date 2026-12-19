@@ -41,9 +41,32 @@ Lighthouse's SEO score was already 100, but it only checks basics. It doesn't ch
 ## After
 - **Local production build, 19 Dec:** axe-core 0 violations on 48 page views (12 pages × phone and desktop × light and dark). Lighthouse: Accessibility 100 and SEO 100 on all 5 key pages; Best practices 100; Performance 83 to 99 (local computer).
 - **GitHub Actions (CI), 19 Dec:** the Accessibility and Lighthouse checks passed on the first push.
-- **Live site after merge:** to be filled in once Barbara approves the merge (WAVE on the same 8 pages, PageSpeed phone and desktop).
+- **Live site after merge (19 Dec, 20:50 to 21:00):**
 
-| Page | WAVE errors | Contrast errors | AIM score |
-|---|---|---|---|
-| `/swipe` | _after merge_ | _after merge_ | _after merge_ |
-| `/nights/…` | _after merge_ | _after merge_ | _after merge_ |
+### PageSpeed Insights (home page), after
+| | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Phone | 91 (was 99) | 100 | 100 | 100 |
+| Desktop | 97 (was 99) | 100 | 100 | 100 |
+
+Report: https://pagespeed.web.dev/analysis/https-dance-tonight-vercel-app/yhd8yd0n7orejneic3q5ox. Performance is one run and changes run to run; phone LCP (largest content shown) was 3.4 s. Still in the "good" band (90+).
+
+### WAVE, after
+The new bot filter (Vercel Bot Protection) showed WAVE a "Vercel Security Checkpoint" page, so WAVE was blocked. With Barbara's OK, Bot Protection was set to **Log for about 10 minutes**, WAVE was run, then it was set back to **Challenge**.
+
+| Page | Errors | Contrast errors | Alerts | AIM score | Before |
+|---|---|---|---|---|---|
+| `/` home | 0 | 0 | 1 | 10 | 0 / 0 / 0 / 10 |
+| `/organisers` | 0 | 0 | 1 | 10 | 0 / 0 / 0 / 10 |
+| `/privacy` | 0 | 0 | 1 | 10 | 0 / 0 / 0 / 10 |
+| `/login` | 0 | 0 | 1 | 10 | 0 / 0 / 0 / 10 |
+| `/signup` | 0 | 0 | 1 | 10 | 0 / 0 / 0 / 10 |
+| `/quiz` | 0 | 0 | 1 | 10 | 0 / 0 / 0 / 10 |
+| `/swipe` | 0 | **0** (was 2) | 1 | **10** (was 9.4) | fixed W1 |
+| `/nights/…` | **0** (was 2) | 1 | 1 | **10** (was 7.9) | fixed W2 |
+
+- The 1 alert on each page is "Redundant link" (two links next to each other go to the same place). An alert is a "please look" note, not a failure.
+- New finding on the night page, fixed in a follow-up pull request (checked with axe on a real night: 0 violations, phone and desktop, light and dark):
+  - W3: the "+9" bubble next to "dancers are going" had contrast 4.15:1 (needs 4.5:1). Now white on dark.
+  - W4 (found by axe): the night details list (`<dl>`) had divider lines (`<hr>`) inside it, which a `<dl>` may not hold. Lines are now borders.
+- Why CI missed W3 and W4: the CI accessibility check opens a *missing* night (no database in CI), not a real one.

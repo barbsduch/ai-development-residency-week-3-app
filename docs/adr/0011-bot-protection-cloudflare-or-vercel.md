@@ -25,6 +25,7 @@ Settings (the same ideas Cloudflare would use):
 ## Consequences
 - Done 19 Dec 2026, in Barbara's Vercel dashboard (Barbara asked Claude to do it): **Bot Protection = Challenge**, **AI Bots = Allow** (AI Crawlers and AI Assistants both off, so none are blocked). Vercel showed "Firewall changes published".
 - Checked: the live site opens normally in a real browser. A plain script (curl) now gets 429 (a challenge), which is the point. Google's Lighthouse shows as a verified bot, so PageSpeed still works.
+- 19 Dec, after merge: Search Console's ownership check was challenged too (Google's verifier is not on Vercel's verified-bot list). Fix, with Barbara's OK: custom firewall rule **"Bypass Google traffic"**: requests from Google's own network (AS number 15169) skip Bot Protection. A user-agent condition was left out because Google's checker did not always send "Google" in it. Search Console then verified.
 - Watch out: online checkers that are not verified bots (for example WAVE's fetcher) may now be challenged. If WAVE can't load a page, use the WAVE browser extension instead.
 - The Week 9 brief names Cloudflare. Only Morgan can say whether Vercel's firewall is accepted instead; the submission says this openly.
 - With A, traffic goes visitor → Cloudflare → Vercel. Vercel's own docs warn that a second proxy in front can slow it down or hide visitor details, so Cloudflare's proxy needs care.
