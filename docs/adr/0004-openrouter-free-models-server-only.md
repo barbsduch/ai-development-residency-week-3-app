@@ -13,7 +13,13 @@ What OpenRouter's limits page says (read 19 Dec 2026, https://openrouter.ai/docs
 
 ## Decisions
 1. **Free models only.** Every model ID the app may use ends in `:free`. The allowed list lives in one file, `week-3-app/src/lib/ai/models.ts`. A CI check fails the build if any ID there does not end in `:free`.
-2. **A primary model and a back-up model.** Both must support tool calling. The OpenRouter models list on 19 Dec showed 13 free models, all with tool calling (for example `google/gemma-4-31b-it:free` and `z-ai/glm-5.3:free`). We pick the final two at build time and record them in this ADR, because the free list changes often.
+2. **Four free models, tried in order** (Barbara's decision, 19 Dec 2026). All four supported tool calling and structured output in OpenRouter's live model list on 19 Dec:
+   1. `google/gemma-4-31b-it:free` (main)
+   2. `z-ai/glm-5.3:free`
+   3. `nvidia/nemotron-3.5-super-vl:free`
+   4. `google/gemma-4-26b-a4b-it:free`
+
+   If one is busy, over its limit or down, the app tries the next one, all within the 8-second limit. There's no free GPT-OSS on OpenRouter (checked 19 Dec): `openai/gpt-oss-120b` and `-20b` are paid only. The free list changes often, so we re-check it at build time and update this list if a model has gone.
 3. **The key never reaches the browser.** `OPENROUTER_API_KEY` is read only on the server, in one route (`/api/ask`). It is never a `NEXT_PUBLIC_` variable. Barbara stores it in `.env.local` and in Vercel (Production and Preview, marked Sensitive).
 4. **One file talks to OpenRouter:** `week-3-app/src/lib/ai/openrouter.ts`. No other file may contain `openrouter.ai`. A CI check enforces this.
 5. **No new package for the first build.** OpenRouter accepts plain `fetch` with OpenAI-style `tools`. This keeps the supply chain small. We can add one later if a review shows a clear gain.

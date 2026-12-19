@@ -20,3 +20,8 @@ Plain-language notes, newest at the bottom.
 - Design choice: the AI only picks filters. Our existing `applyFilters` picks the nights, so the AI can't make one up.
 - Wrote the Notion PRD (vision and scope, technical requirements) and the Kanban ticket.
 - **Waiting on Barbara:** review the planning PR, the balance question, the daily limit, and which Week 6 findings to fix.
+
+## 19 Dec 2026 · Models
+- Barbara asked for a free model like GPT-OSS. OpenRouter's live list shows no free GPT-OSS today (both sizes are paid only).
+- **Barbara's decision: use 4 free models, tried in order:** `google/gemma-4-31b-it:free`, `z-ai/glm-5.3:free`, `nvidia/nemotron-3.5-super-vl:free`, `google/gemma-4-26b-a4b-it:free`. All four support tool calling.
+- She asked for the same 4 in the Week 7 chatbot. Passed to the manager session.

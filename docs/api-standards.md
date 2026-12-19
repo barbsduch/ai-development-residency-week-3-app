@@ -35,7 +35,7 @@ Each rule links to the decision behind it. "CI" means a GitHub check enforces th
 | # | Rule | Why | CI |
 |---|---|---|---|
 | S13 | Every outside call has a timeout (`AbortSignal.timeout`). Feed: 6.5 s, as now. AI: 8 s in total | A slow service must not freeze the page | ✅ G6 |
-| S14 | At most one automatic retry, and only to the back-up model. No retry loops | Protects the 50-a-day free limit | — |
+| S14 | If a model fails fast (busy, over limit, down), try the next of the 4 free models in order, stopping at the 8-second limit. Never retry the same model, and never loop | Free models are often busy; protects the 50-a-day limit | ✅ G6 |
 | S15 | Errors use one JSON shape: `{ "error": "<code>", "message": "<plain words>" }` with 400, 401, 429, 502 or 503. Never pass on the provider's error text | No leaks, and clear messages for dancers | ✅ G6 |
 | S16 | When the AI fails, the screen falls back to the normal filters | ADR 0005 | — |
 
