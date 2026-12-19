@@ -59,9 +59,10 @@ function BackLink() {
   );
 }
 
-export function NightDetailsView({ id }: { id: string }) {
+/** `initial` is the night read on the server (Week 9), so the first HTML already shows it. */
+export function NightDetailsView({ id, initial = null }: { id: string; initial?: Night | null }) {
   const { t, locale } = useLanguage();
-  const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [load, setLoad] = useState<Load>(initial ? { state: "ready", night: initial } : { state: "loading" });
   const { account } = useAuth();
   const toast = useToast();
   const { isSaved, isGoing, toggleSave, toggleGoing, pending, failed } = useNightActions();
@@ -110,8 +111,10 @@ export function NightDetailsView({ id }: { id: string }) {
     }
   }, [id]);
 
+  // With a server copy, refresh quietly in the background instead of showing "Loading".
+  const hasInitial = useRef(Boolean(initial));
   useEffect(() => {
-    fetchNight();
+    fetchNight(hasInitial.current);
     const resume = () => { if (!document.hidden) fetchNight(true); };
     document.addEventListener("visibilitychange", resume);
     const counter = revision;
