@@ -50,6 +50,12 @@ Plain-language notes, newest at the bottom.
 - Chose the **HTML tag** method (not the Google Analytics method, because Analytics only loads after a visitor accepts cookies). The token is saved in Vercel as `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` for Production.
 - Not verified yet: press **Verify** after PR #23 is merged and live. Then submit `sitemap.xml`.
 
+## 19 Dec 2026 · Merged and live
+- PR #23 merged after all 15 checks passed (Barbara: "Yes, merge it"). Live: robots.txt, sitemap.xml (7 pages), llms.txt, page descriptions, canonical addresses, WebSite + Organization data, Search Console tag.
+- Search Console verify failed at first: the bot filter challenged Google's checker. Barbara OK'd a firewall rule letting Google's network (AS 15169) through. Verified; sitemap submitted ("Success", 7 pages).
+- Cookie banner on the live site: nothing loads before "Accept"; after it, Analytics and Clarity load with the real IDs.
+- PageSpeed after: phone 91/100/100/100, desktop 97/100/100/100.
+- WAVE was blocked by the bot filter. Barbara OK'd switching it to Log for about 10 minutes; WAVE run on 8 pages; switched back to Challenge. All pages 0 errors, AIM 10. One contrast error left on night pages, plus a list problem axe found: fixed in a follow-up pull request.
+
 ## Waiting on Barbara
-- Create the Google Analytics, Clarity and Search Console accounts (`docs/week-9/setup-google-and-clarity.md`).
-- Review and approve the pull request.
+- Approve the follow-up pull request (night page fixes).

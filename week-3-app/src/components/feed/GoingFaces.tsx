@@ -41,7 +41,11 @@ export function GoingFaces({ nightId, count, demo }: { nightId: string; count: n
           max={4}
           total={count}
           aria-hidden="true"
-          sx={{ "& .MuiAvatar-root": { width: 32, height: 32, fontSize: "0.75rem", fontWeight: 700, border: `2px solid ${color.surface.canvas}` } }}
+          sx={{
+            "& .MuiAvatar-root": { width: 32, height: 32, fontSize: "0.75rem", fontWeight: 700, border: `2px solid ${color.surface.canvas}` },
+            // The "+9" bubble: MUI's default grey fails contrast (4.15:1), so white on dark.
+            "& .MuiAvatar-colorDefault": { bgcolor: "#3d3a46", color: "#fff" },
+          }}
         >
           {faces.map((f, i) => (
             <Avatar key={i} sx={{ bgcolor: f.tone, color: "#fff" }}>{f.text}</Avatar>

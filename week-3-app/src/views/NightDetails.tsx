@@ -8,7 +8,6 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
-import Divider from "@mui/material/Divider";
 import Link from "@mui/material/Link";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
@@ -39,7 +38,16 @@ type Load = { state: "loading" } | { state: "error" } | { state: "missing" } | {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "140px 1fr" }, gap: { xs: 0.25, sm: 2 }, py: 1.5 }}>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", sm: "140px 1fr" },
+        gap: { xs: 0.25, sm: 2 },
+        py: 1.5,
+        // A line between rows. Borders, not <hr>: a <dl> may only hold dt/dd groups (WCAG 1.3.1).
+        "& + &": { borderTop: 1, borderColor: "divider" },
+      }}
+    >
       <Typography component="dt" sx={{ fontWeight: 600 }}>
         {label}
       </Typography>
@@ -290,16 +298,12 @@ export function NightDetailsView({ id, initial = null }: { id: string; initial?:
           </Typography>
           <Box component="dl" sx={{ m: 0 }}>
             <Row label={t("Dances")}>{stylesLabel(n)}</Row>
-            <Divider />
             <Row label={t("Level")}>{t(levelLabel(n))}</Row>
-            <Divider />
             <Row label={t("Class before")}>{n.class_before ? (n.isDemo ? t(n.class_before) : n.class_before) : t("Not listed")}</Row>
-            <Divider />
             <Row label={t("Price")}>
               {t(priceLabel(n))}
               {n.price_note ? ` · ${n.price_note}` : ""}
             </Row>
-            <Divider />
             <Row label={t("Where")}>
               {n.venue_name}, {n.address}
             </Row>
