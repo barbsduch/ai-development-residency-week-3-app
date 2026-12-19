@@ -1,6 +1,6 @@
 # ADR 0004: OpenRouter, free models only, called from our server only
 
-Date: 19 Dec 2026 · Status: **proposed** (API choice approved by Barbara on 19 Dec 2026; the details below wait for her review of the planning PR)
+Date: 19 Dec 2026 · Status: **accepted**. Barbara chose OpenRouter, free models only and the 6 models on 19 Dec 2026, then asked for the build.
 
 ## Context
 Week 8 asks us to integrate an outside API that meets an unmet need, and suggests OpenRouter to "make your application agentic". Barbara chose OpenRouter for a "Find my night" helper (option 1 of 5 in `docs/week-8/README.md`).
@@ -21,10 +21,15 @@ What OpenRouter's limits page says (read 19 Dec 2026, https://openrouter.ai/docs
    5. `nvidia/nemotron-3-ultra-550b-a55b:free` (back-up, added 19 Dec)
    6. `nvidia/nemotron-3.5-lightning:free` (back-up, added 19 Dec)
 
-   If one is busy, over its limit or down, the app tries the next one, all within the 8-second limit. There's no free GPT-OSS on OpenRouter (checked 19 Dec): `openai/gpt-oss-120b` and `-20b` are paid only. The free list changes often, so we re-check it at build time and update this list if a model has gone.
+   If one is busy, over its limit or down, the app tries the next one, all within one 25-second limit for the whole ask. There's no free GPT-OSS on OpenRouter (checked 19 Dec): `openai/gpt-oss-120b` and `-20b` are paid only. The free list changes often, so we re-check it at build time and update this list if a model has gone.
 3. **The key never reaches the browser.** `OPENROUTER_API_KEY` is read only on the server, in one route (`/api/ask`). It is never a `NEXT_PUBLIC_` variable. Barbara stores it in `.env.local` and in Vercel (Production and Preview, marked Sensitive).
 4. **One file talks to OpenRouter:** `week-3-app/src/lib/ai/openrouter.ts`. No other file may contain `openrouter.ai`. A CI check enforces this.
 5. **No new package for the first build.** OpenRouter accepts plain `fetch` with OpenAI-style `tools`. This keeps the supply chain small. We can add one later if a review shows a clear gain.
+
+## Build notes (19 Dec 2026)
+- In use: `src/lib/ai/models.ts`, `src/lib/ai/openrouter.ts`. `OPENROUTER_API_KEY` is in Vercel **Production only**. Preview deployments have no key, so the helper there shows "not available".
+- Measured: answers took 6–17 seconds on free models, so the time budget is **25 seconds** (not 8). The route's `maxDuration` is 30.
+- On 19 Dec the whole account hit OpenRouter's "free-models-per-day" limit (50) after the planning test calls, the evals and the Week 7 session's use. The app now spots this and says "used today's free answers" straight away, without trying all 6 models.
 
 ## Consequences
 - 💷 $0 running cost, but a hard limit of 50 AI answers a day across all users. Barbara can raise it by buying 10 credits (her decision).

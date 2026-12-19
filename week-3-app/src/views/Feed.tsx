@@ -33,6 +33,7 @@ import { LocationError, useLocationChoice } from "@/components/feed/PlaceChooser
 import { NightCard } from "@/components/feed/NightCard";
 import { NightsMapLazy } from "@/components/feed/NightsMapLazy";
 import { MapPreview } from "@/components/feed/MapPreview";
+import { FindMyNight } from "@/components/feed/FindMyNight";
 import { color, layout, radius, shadow } from "@/theme/tokens";
 
 
@@ -237,6 +238,8 @@ export function FeedView() {
           <Button component={NextLink} href="/quiz" startIcon={<AutoAwesome />} sx={{ color: "#dbff79", fontWeight: 700, px: 1.5, "&:hover": { bgcolor: "#ffffff14" } }}>{t("Which dance suits you?")}</Button>
         </Box>
       </Box>
+
+      <FindMyNight nights={load.state === "ready" ? load.nights : null} signedIn={signedIn} city={place?.kind === "city" ? place.city : null} />
 
       {/* Filters */}
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2, minWidth: 0 }}>

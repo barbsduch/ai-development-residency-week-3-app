@@ -1,7 +1,7 @@
 # Week 8: Integrate Apps Together, planning pack
 
 **Chosen API:** OpenRouter, with 6 free models tried in order (Gemma 4 31B, GLM 5.3, Nemotron 3.5 Super, Gemma 4 26B, then Nemotron 3 Ultra and Nemotron 3.5 Lightning as back-ups), for a **"Find my night"** helper: a dancer taps a quick-pick button or types one sentence, and gets 1–3 real nights, each with a reason. Logged-in users only. Visitors are nudged to log in.
-Chosen by Barbara on 19 Dec 2026. Nothing is built yet: building starts once she approves this plan.
+Chosen by Barbara on 19 Dec 2026. **Built 19 Dec 2026**: see [Summary of Changes](summary-of-changes.md) and [evals](evals.md).
 
 | File | What it is |
 |---|---|

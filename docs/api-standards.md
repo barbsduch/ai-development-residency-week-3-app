@@ -1,6 +1,6 @@
 # API architecture standards (Dance Tonight)
 
-Rules for every API route in the app and every call to an outside service. Written for Week 8 (19 Dec 2026). Status: **draft**, waiting for Barbara's review.
+Rules for every API route in the app and every call to an outside service. Written for Week 8 (19 Dec 2026). Status: **in use** from 19 Dec 2026 (`/api/ask`).
 Each rule links to the decision behind it. "CI" means a GitHub check enforces the rule (see `docs/week-8/ci-gate-plan.md`).
 
 ## 1. Where API code lives
@@ -34,8 +34,8 @@ Each rule links to the decision behind it. "CI" means a GitHub check enforces th
 ## 5. Failure and speed
 | # | Rule | Why | CI |
 |---|---|---|---|
-| S13 | Every outside call has a timeout (`AbortSignal.timeout`). Feed: 6.5 s, as now. AI: 8 s in total | A slow service must not freeze the page | ✅ G6 |
-| S14 | If a model fails fast (busy, over limit, down), try the next of the 6 free models in order, stopping at the 8-second limit. Never retry the same model, and never loop | Free models are often busy; protects the 50-a-day limit | ✅ G6 |
+| S13 | Every outside call has a timeout (`AbortSignal.timeout`). Feed: 6.5 s, as now. AI: 25 s in total (measured 6–17 s on free models) | A slow service must not freeze the page | ✅ G6 |
+| S14 | If a model fails fast (busy, over limit, down), try the next of the 6 free models in order, stopping at the 25-second limit. If OpenRouter says the app's free daily allowance is used up, stop at once. Never retry the same model, and never loop | Free models are often busy; protects the 50-a-day limit | ✅ G6 |
 | S15 | Errors use one JSON shape: `{ "error": "<code>", "message": "<plain words>" }` with 400, 401, 429, 502 or 503. Never pass on the provider's error text | No leaks, and clear messages for dancers | ✅ G6 |
 | S16 | When the AI fails, the screen falls back to the normal filters | ADR 0005 | — |
 

@@ -1,6 +1,6 @@
 # Week 8 CI gate plan: checks that enforce the API decisions
 
-Status: **plan only**, nothing is built yet. These checks will be added to `.github/workflows/ci.yml` next to the 10 Week 5 checks. Each one blocks a merge if it fails.
+Status: **built 19 Dec 2026**: G1, G2, G9, G10 in `scripts/check-api-rules.mjs` (job "Week 8: API rules"), and G3–G7 in `tests/ask.test.mjs` (job "Week 8: Find my night"). G7's SQL part is `supabase/tests/ask_usage_test.sql`, run on the live database (it rolls back). G8 is waiting for Barbara's F-03 decision. Originally planned to be added to `.github/workflows/ci.yml` next to the 10 Week 5 checks. Each one blocks a merge if it fails.
 
 | Gate | What it checks | How | Enforces |
 |---|---|---|---|

@@ -35,3 +35,12 @@ Plain-language notes, newest at the bottom.
 ## 19 Dec 2026 · Two more back-up models
 - Checked OpenRouter's live list again: 13 free models, all with tool calling.
 - **Barbara added 2 NVIDIA back-ups:** `nemotron-3-ultra-550b-a55b:free` and `nemotron-3.5-lightning:free`. That makes 6 models, tried in order. Not tested yet: they'll be checked with the 10 example sentences at build time.
+
+## 19 Dec 2026 · Build (Barbara: "ship the app, test all")
+- New branch `feat/week8-find-my-night`. Built the server route, agent, filters, OpenRouter client, the "Find my night" panel, the log-in nudge, Spanish text and the privacy line.
+- Supabase: added `ask_usage` and `ask_take()` to the live project (additive). The SQL test passed and rolled back.
+- Tests: 17 new unit tests, an API-rules script and 2 new CI jobs. Type check, lint, build and smoke all pass. No key or `openrouter.ai` in browser files.
+- Evals with the real AI: 7 of 7 read right, 0 made-up nights. Found and fixed cut-off JSON answers (short refs `n1`…, bigger token limit, rescue step).
+- **Hit OpenRouter's free limit** (50 a day for the whole account) after the evals and Week 7's use. The app now shows "used today's free answers" at once. Seen working in the real app while logged in.
+- Phone width checked (375 px).
+- Not done: evals 8–10 (after the reset at 00:00 UTC on 20 Dec), the Week 6 F-03 and F-01 fixes (waiting on Barbara), and the key for Vercel Preview (Production only now).
