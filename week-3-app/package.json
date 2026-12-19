@@ -14,7 +14,9 @@
     "test:accounts": "node --test tests/bdd/accounts.test.mjs",
     "test:find-a-night": "node --test tests/bdd/find-a-night.test.mjs",
     "test:confirmed-status": "node --test tests/bdd/confirmed-status.test.mjs",
-    "smoke": "node scripts/smoke-pages.mjs"
+    "smoke": "node scripts/smoke-pages.mjs",
+    "test:api": "node --test tests/ask.test.mjs",
+    "check:api": "node scripts/check-api-rules.mjs"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

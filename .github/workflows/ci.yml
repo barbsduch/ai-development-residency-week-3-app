@@ -93,6 +93,27 @@ jobs:
       - run: npm run build
       - run: npm run smoke
 
+  # ---- New in Week 8: gates that enforce the API decisions (ADR 0004-0006) ----
+
+  api-rules:
+    name: "Week 8: API rules (key on server, one door to OpenRouter, no secrets)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm run check:api
+
+  api-find-my-night:
+    name: "Week 8: Find my night (free models, logged-in only, daily limit, checked AI output)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: week-3-app/package-lock.json }
+      - run: npm ci
+      - run: npm run test:api
+
   week1-skills:
     name: Week 1 Claude skills
     runs-on: ubuntu-latest

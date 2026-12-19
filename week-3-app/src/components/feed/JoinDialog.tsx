@@ -17,12 +17,16 @@ import Close from "@mui/icons-material/Close";
 import { nightQuery, rememberNight } from "@/lib/helpers";
 import type { Night } from "@/lib/nights/types";
 
-export type JoinReason = "save" | "going";
+export type JoinReason = "save" | "going" | "ask";
 
 const COPY: Record<JoinReason, { title: string; body: string }> = {
   save: {
     title: "Join to save this night",
     body: "Log in or join and we’ll save this event for you.",
+  },
+  ask: {
+    title: "Log in to use Find my night",
+    body: "Find my night is free for members. Log in or join, and we’ll run your question when you’re back.",
   },
   going: {
     title: "Join to say you're going",
