@@ -1,0 +1,22 @@
+# Week 8 build log: Integrate Apps Together
+
+Plain-language notes, newest at the bottom.
+
+## 19 Dec 2026 · Choosing the API
+- Read the Week 8 brief (Premium track): pick an API that meets an unmet need, keep it usable for people with ADHD, and deliver ADRs, a PenTest, CI checks and a Summary of Changes.
+- Checked what the app already has: a map (OpenFreeMap + Nominatim) and "Add to calendar". So those weren't options.
+- Showed Barbara 5 options with evidence from her survey ranking and Week 2 research. **She chose OpenRouter, for a "Find my night" helper.**
+- Sketched the screen: quick-pick buttons, one optional sentence, 1–3 night cards with a reason each.
+
+## 19 Dec 2026 · OpenRouter account check
+- Barbara's OpenRouter balance: −$0.07, with no credits bought. The Logs page showed paid calls to `gpt-oss-120b` (not `:free`) from another project. The manager session asked the Week 7 session to switch that app to a free model.
+- OpenRouter's limits page: free models allow 20 a minute and 50 a day (1,000 after buying 10 credits). A negative balance can block free models too.
+- Decision: **free models only** for Week 8.
+- Barbara added the key herself. Name: `OPENROUTER_API_KEY` (server-only). An empty line for it was added to her `.env.local`. The key was never shared in chat.
+
+## 19 Dec 2026 · Planning
+- Barbara decided: **logged-in only**, and use the helper to nudge visitors to log in.
+- Wrote ADRs 0004–0006, the API standards, the CI gate plan (10 gates) and the PenTest plan (14 tests).
+- Design choice: the AI only picks filters. Our existing `applyFilters` picks the nights, so the AI can't make one up.
+- Wrote the Notion PRD (vision and scope, technical requirements) and the Kanban ticket.
+- **Waiting on Barbara:** review the planning PR, the balance question, the daily limit, and which Week 6 findings to fix.
