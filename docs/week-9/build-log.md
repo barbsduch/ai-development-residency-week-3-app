@@ -1,0 +1,35 @@
+# Week 9 build log: Implement an SEO / AEO Strategy
+
+Plain-language notes, newest at the bottom.
+
+## 19 Dec 2026 · Plan
+- Read the Week 9 brief (Premium does the same as Standard): ADRs, a WAVE test and fixes, new CI checks for accessibility and SEO/AEO, structured data, Cloudflare for good and bad bots, Google Search Console and Analytics, a Summary of Changes and the submission template.
+- Showed Barbara a plan table (what Claude does, what she does, time). **She said "Yes, start".**
+- Flagged early: Cloudflare needs a domain she owns, and analytics needs cookie consent (UK GDPR).
+
+## 19 Dec 2026 · Before scores
+- PageSpeed Insights, home page: 99 / 100 / 100 / 100 (performance, accessibility, best practices, SEO) on phone and desktop. The PageSpeed API had used up its free daily limit, so the scores came from the website.
+- WAVE on 8 pages: 6 clean, `/swipe` 2 contrast errors, a night page 2 errors and 2 alerts (WAVE's copy of the page crashed).
+- Looked at what a bot receives: no robots.txt, sitemap or llms.txt; no structured data; night pages say "Loading night…" with the title "Night". All 206 upcoming nights are demo data.
+
+## 19 Dec 2026 · Research
+- AI bots from OpenAI, Anthropic and Perplexity don't run JavaScript. Each company has separate bots for search, user fetches and training. Vercel's own firewall has free bot rules. Notes and sources: `docs/week-9/research.md`.
+
+## 19 Dec 2026 · Build
+- Night pages now read the night on the server. Each public page has its own title, description and canonical address. `robots.txt`, `sitemap.xml` and `llms.txt` added. WebSite, Organization and DanceEvent structured data added.
+- Proposed defaults (waiting for Barbara): training bots allowed; demo nights get no event data and stay out of Google.
+- Found while testing: Next.js put titles and descriptions in the page body for normal visitors, so Lighthouse said "no description". Fixed with one setting.
+- Cookie banner for Google Analytics and Clarity. It only appears once the IDs are set in Vercel. Tested locally with fake IDs: "Reject" loads nothing, "Accept" loads both, and "Cookie settings" in the footer opens it again.
+- Fixes: swipe stamps (WAVE), search bar button names (axe found a WCAG 2.5.3 problem on every page).
+
+## 19 Dec 2026 · CI checks
+- 3 new jobs: SEO and AEO (our own script), Accessibility (axe-core, 48 page views), Lighthouse (accessibility and SEO at least 95).
+- Local results: axe 0 violations; Lighthouse accessibility 100 and SEO 100 on 5 pages.
+- First CI run: Accessibility and Lighthouse passed. The SEO job hung, because stopping `npx` didn't stop the server on Linux. Fixed: it now starts Next.js directly and exits. Added 15-minute time limits.
+- The branch preview on Vercel needs a Vercel login, so WAVE can't test it. WAVE "after" runs on the live site after the merge. Previews send `noindex` (checked), so they never show in Google.
+
+## Waiting on Barbara
+- Choose option A or B for Cloudflare (ADR 0011).
+- Confirm or change 2 defaults: training bots allowed (ADR 0009), demo nights hidden from Google (ADR 0010).
+- Create the Google Analytics, Clarity and Search Console accounts (`docs/week-9/setup-google-and-clarity.md`).
+- Review and approve the pull request.
