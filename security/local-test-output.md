@@ -365,3 +365,43 @@ PASS ST-03/ST-04 configuration only: authenticated policy roles and expected buc
 ```
 
 DB-07 checked both write privileges for each of four columns under both client roles. DB-08 included a positive control for the authenticated role. Its table privileges still depend on row security. The runner did not request any live records.
+
+## Dashboard review
+
+19 December 2026 · Dance Tonight · signed-in Chrome dashboards, read only. Codex CLI reported successful Supabase OAuth authentication. The observations below came from the dashboards. No secret values were copied and no settings were changed.
+
+| Check | Evidence | Limit |
+|---|---|---|
+| DB-16 | Supabase Security Advisor showed 0 errors, 8 warnings and 0 suggestions. Performance Advisor showed 0 errors, 0 warnings and 2 suggestions. | The stated criterion was zero errors. Warning causes and remediation remain open. |
+| DB-19 | Database → Migrations showed nine entries, ending at role_and_solo. The local directory contains eleven SQL migrations. | The dashboard list included ticket_link_grants separately. The local names night_plans, cancelled_plans and demo_label were absent from the displayed list. This does not prove missing database objects. |
+| SV-05 | Email sign-in and email confirmation were enabled. Anonymous sign-in and leaked-password prevention were off. Email OTP expiry was 3,600 seconds. The site URL was localhost on port 3000. Allowed destinations included the production Vercel domain and localhost. | Minimum length was redacted. No login or recovery attempt was made. |
+| NW-02 | Vercel Deployment Protection showed Require Log In checked and Standard Protection selected. One shareable link was listed. Both Supabase public client variables showed All Environments. | The scope labels do not prove identical database targets. No variable values or share links were opened. |
+| NW-08 | Data API settings showed Max rows of 1,000. | The client variable name does not establish which key format is in use. |
+
+## 19 December · Two-account regression replay
+
+The [account view suite](local-db/account-views.mjs) uses the existing in-memory fixtures and checks the active role identity for each switch. It verifies the specific rows returned by reads and writes and rolls back the transaction. The final counts verified that the initial two nights and zero plans remained. The signed-out totals are observations, not a verdict on inference risk.
+
+```text
+node security/local-db/regression.mjs
+PASS DB-17 two permitted types, unsupported signup refused, organiser account type read-only
+PASS DB-02 both dancers see only their own profile and preferences
+PASS DB-03 only the signed-in dancer's preferences changed
+OBSERVED DM-08 visitor totals were 1 and 2 on separate events, both with no breakdown
+PASS DB-10 personal plan lists, updates and removals remained account-specific
+PASS DB-04 both organisers see and update only their own profile
+PASS DB-09 each organiser sees one own draft, visitors see none, feed contains both published fixtures only
+PASS DB-05 organiser updates and deletions applied only to owned listings
+
+node --test week-3-app/tests/*.test.mjs week-3-app/tests/bdd/*.test.mjs security/*.test.mjs
+ℹ tests 65
+ℹ suites 0
+ℹ pass 65
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1425.563167
+```
+
+The privacy product decision is separate from DB-14, which checks whether a breakdown appears. No live user, hosted account or third-party data was used for this replay.

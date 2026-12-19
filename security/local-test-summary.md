@@ -1,22 +1,32 @@
 # Dance Tonight · Week 6 test results
 
-18 December 2026 · feat/week6-security · Application baseline 8395b14, additional tests after d7501cb
+18–19 December 2026 · feat/week6-security · Application baseline 8395b14, additional tests after d7501cb
 
-**9 local passes · 1 failed · 20 partial · 34 untested** across the [64 planned checks](pentest-report.md#5-audit-table-the-test-plan). These counts refer to audit requirements. A single requirement may need several automated tests and a hosted configuration review.
+**16 local passes · 1 dashboard pass · 1 failed · 1 observation · 21 partial · 24 untested** across the [64 planned checks](pentest-report.md#5-audit-table-the-test-plan). These counts refer to audit requirements. A single requirement may need several automated tests and a hosted configuration review.
 
 ## Results by level
 
 The levels below give the review order. The checks ran in more than one batch.
 
-| Level | Local pass | Failed | Partial | Untested |
-|---|---|---|---|---|
-| 1. Dependencies and workflow | NW-04 | NW-05 | — | — |
-| 2. Database and storage | DB-01, DB-07, DB-08, DB-14, DB-15 | — | DB-02, DB-10, DB-12, DB-13, DB-17, ST-03, ST-04, ST-05 | DB-03, DB-04, DB-05, DB-06, DB-09, DB-11, DB-16, DB-18, DB-19, ST-01, ST-02, ST-06, ST-07 |
-| 3. Data access and business rules | DM-03, DM-05, DM-06 | — | DS-01, DS-02, DS-04, DS-06, DM-07 | DS-03, DS-05, DM-01, DM-02, DM-04, DM-08, DM-09 |
-| 4. Service and browser | — | — | SV-01, SV-04, SV-06, SV-07, PR-02, PR-07 | SV-02, SV-03, SV-05, PR-01, PR-03, PR-04, PR-05, PR-06, PR-08 |
-| 5. Hosting and network | — | — | NW-03 | NW-01, NW-02, NW-06, NW-07, NW-08 |
+| Level | Passed | Failed | Observed | Partial | Untested |
+|---|---|---|---|---|---|
+| 1. Dependencies and workflow | NW-04 | NW-05 | — | — | — |
+| 2. Database and storage | DB-01, DB-02, DB-03, DB-04, DB-05, DB-07, DB-08, DB-09, DB-10, DB-14, DB-15, DB-16, DB-17 | — | — | DB-12, DB-13, DB-19, ST-03, ST-04, ST-05 | DB-06, DB-11, DB-18, ST-01, ST-02, ST-06, ST-07 |
+| 3. Data access and business rules | DM-03, DM-05, DM-06 | — | DM-08 | DM-07, DS-01, DS-02, DS-04, DS-06 | DM-01, DM-02, DM-04, DM-09, DS-03, DS-05 |
+| 4. Service and browser | — | — | — | PR-02, PR-07, SV-01, SV-04, SV-05, SV-06, SV-07 | PR-01, PR-03, PR-04, PR-05, PR-06, PR-08, SV-02, SV-03 |
+| 5. Hosting and network | — | — | — | NW-02, NW-03, NW-08 | NW-01, NW-06, NW-07 |
+
+DB-16 met its zero-error criterion in both advisor panels. Eight security warnings still need review. The other passes are local. [Dashboard evidence](local-test-output.md#dashboard-review) covers all five updated checks.
+
+## What needs your input
+
+- **DM-08.** Decide whether visitors may see exact totals for one or two attendees. The [local account tests](local-db/account-views.mjs) verified exact counts and no breakdown on two separate events.
+- **NW-05.** GitHub reported disabled Dependabot alerts. Enabling alerts is a repository change and remains on hold. The earlier check did not verify notification delivery.
+- **Hosted evidence.** A non-production environment with synthetic accounts and an email inbox for test sign-in and recovery flows would allow functional checks without touching production. No credentials should be sent in chat.
 
 ## What ran
+
+- **Account separation.** Two dancers, two organisers and a signed-out visitor were represented in the in-memory database. Profile visibility, plan ownership, draft visibility, organiser edits and signup type restrictions passed. These results concern the local schema only.
 
 - **GitHub.** NW-05 failed because Dependabot alerts were disabled. Secret scanning and push protection were enabled. See F-01 in the report.
 - **Data source.** Limited checks covered 516 Git blobs and 76 local JavaScript files. The local build had placeholder configuration. The deployed bundle remains unverified.
@@ -46,6 +56,6 @@ The local photo bucket configuration allows JPEG, PNG and WebP up to 5 MiB. The 
 
 ## Limits
 
-The database used PGlite 0.6.3 with simplified Auth and Storage objects and synthetic records. It did not run Supabase Auth, the Storage service or the REST gateway. No live credentials were used. Hosted settings require separate evidence. No production security verdict follows from this run.
+The database used PGlite 0.6.3 with simplified Auth and Storage objects and synthetic records. It did not run Supabase Auth, the Storage service or the REST gateway. The local tests used no live credentials. The dashboard review used existing signed-in sessions. No production security verdict follows from this run.
 
 [Command output and database evidence](local-test-output.md)

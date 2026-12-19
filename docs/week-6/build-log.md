@@ -30,3 +30,11 @@ The combined run passed 65 application tests. The database replay checked small-
 ## 18 December 2026 · Database permissions replay
 
 The local catalog confirmed the direct permission requirements for DB-07 and DB-08. Configuration evidence narrowed DB-13 and ST-03 to partial checks and supported ST-04. The current audit covers 64 checks, with nine local passes, one failure, 20 partial results and 34 untested. The earlier Notion snapshot predates the local-only follow-up.
+
+## 19 December 2026 · Dashboard review
+
+Verified Supabase OAuth and read selected settings in Chrome for Dance Tonight on Supabase and Vercel. Updated five audit rows and refreshed the local package. No hosted settings were changed.
+
+## 19 December 2026 · Account separation
+
+Added a local fixture suite for account lists, preferences, organiser profiles, events, plans and signup constraints. Seven audit rows passed locally. One additional observation needs a product decision on exact small-group attendance totals. The 65 application tests passed again. No settings, public branches or messages changed.
