@@ -58,3 +58,6 @@ Built a separate local Next app and Supabase database with four synthetic accoun
 - New problems found: no security headers (another site can frame the app), the crowd breakdown can reveal one known person's role, photos stay online after deletion, and the translate widget is unpinned.
 - Totals now: 32 passed, 6 failed, 6 observed, 19 partial, 1 not tested (HTTPS on the live site, out of scope locally).
 - Nothing fixed yet: fixes wait for Barbara's OK.
+- Fact-checked where everything goes with the manager session, against the curriculum: reports in `/security` on GitHub, fix specs in Notion. Opened the Security Research Report Template: the report's 5 sections match it.
+- Wrote the fix specs in Notion (one toggle per fix, with problem, requirements, acceptance criteria and retest). Kanban: Week 6 card → Testing; "Test with 2 accounts per type" → Done.
+- Pushed the branch and opened a pull request for Barbara to merge.

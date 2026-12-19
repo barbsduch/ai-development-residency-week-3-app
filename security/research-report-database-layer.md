@@ -153,7 +153,7 @@ Drift means the live database no longer matches the migration files. One sign al
 
 ## 5. How to Fix The Vulnerabilities
 
-### Key security areas and how they work
+### Key security areas and how they work (OWASP secure coding principles)
 
 1. **Least privilege and deny by default** [7][4]. Start with no access, then grant each role only what it needs. Dance Tonight already revokes all table rights and grants single columns.
 2. **Row Level Security on every exposed table** [13]. Each policy names a role (`to authenticated`) and compares the owner column to `(select auth.uid())`.
