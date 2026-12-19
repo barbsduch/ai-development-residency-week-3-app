@@ -1,0 +1,6 @@
+{
+  "name": "dance-tonight-local-db-checks",
+  "private": true,
+  "scripts": { "test": "node regression.mjs" },
+  "dependencies": { "@electric-sql/pglite": "0.6.3" }
+}
