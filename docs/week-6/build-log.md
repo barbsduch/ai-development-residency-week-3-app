@@ -38,3 +38,7 @@ Verified Supabase OAuth and read selected settings in Chrome for Dance Tonight o
 ## 19 December 2026 · Account separation
 
 Added a local fixture suite for account lists, preferences, organiser profiles, events, plans and signup constraints. Seven audit rows passed locally. One additional observation needs a product decision on exact small-group attendance totals. The 65 application tests passed again. No settings, public branches or messages changed.
+
+## 19 December 2026 · Offline sign-in and rendering
+
+Added seven simulated authentication checks and two flyer rendering checks. All 74 application tests and the local database replay passed. SV-03 and PR-01 now have partial evidence. Live authentication behaviour still requires separate verification.

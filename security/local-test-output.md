@@ -405,3 +405,32 @@ node --test week-3-app/tests/*.test.mjs week-3-app/tests/bdd/*.test.mjs security
 ```
 
 The privacy product decision is separate from DB-14, which checks whether a breakdown appears. No live user, hosted account or third-party data was used for this replay.
+
+## 19 December · Authentication and rendering replay
+
+The [authentication suite](auth-contract.test.mjs) exercised the application adapter with simulated responses. It never sent a password or email. It verifies client handling of provider responses only. Provider rate limits, account-specific behaviour, email delivery and hosted cookie settings remain unverified.
+
+The [flyer suite](flyer-contract.test.mjs) rendered the app’s DemoFlyer component with React in English and Spanish. It checked that punctuation in two names appeared as encoded text. It did not cover every user-supplied field or browser interaction.
+
+Selected results from the combined run follow. The isolated database runner also passed again.
+
+```text
+node --test week-3-app/tests/*.test.mjs week-3-app/tests/bdd/*.test.mjs security/*.test.mjs
+✔ A simulated provider limit becomes a wait message without exposing provider details (4.842875ms)
+✔ A rejected sign-in maps to the generic invalid credentials code (0.547209ms)
+✔ Recovery uses the configured origin and a fixed confirmation path (0.39075ms)
+✔ Recovery uses the browser origin and a fixed confirmation path (0.137208ms)
+✔ An email link without a new provider session cannot proceed to reset (0.410917ms)
+✔ A recovery delivery failure shows generic copy (0.317209ms)
+✔ Successful sign-out asks the provider to end only the current device session (0.868ms)
+✔ Flyer displays punctuation literally in event and organiser names (en) (88.865708ms)
+✔ Flyer displays punctuation literally in event and organiser names (es) (5.456708ms)
+ℹ tests 74
+ℹ suites 0
+ℹ pass 74
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1669.793958
+```
