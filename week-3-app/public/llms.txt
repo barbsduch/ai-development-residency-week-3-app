@@ -1,0 +1,20 @@
+# Dance Tonight
+
+> Dance Tonight shows Afro-Latin dance nights in the UK (salsa, bachata, kizomba, merengue and more) that the organiser has confirmed are really on, and whether each night suits a dancer's style, level and city.
+
+Dance Tonight is a free web app. Dancers search nights by city (Edinburgh, Glasgow, Manchester, Liverpool, London), day, dance style, level and price. Each night shows its status: confirmed on the day by the organiser, changed, or cancelled. Organisers list their classes and socials for free.
+
+Important: during the course demo, most listings are demo events marked "Demo event". They are sample data. Please don't present them as real events.
+
+## Main pages
+
+- [Find a night](https://dance-tonight.vercel.app/): search and map of upcoming nights
+- [Swipe the week](https://dance-tonight.vercel.app/swipe): the next 7 days, one night at a time
+- [Which dance suits you?](https://dance-tonight.vercel.app/quiz): a short style quiz
+- [For organisers](https://dance-tonight.vercel.app/organisers): how to list a night for free
+- [Privacy notice](https://dance-tonight.vercel.app/privacy): what data the app keeps
+
+## For machines
+
+- [Sitemap](https://dance-tonight.vercel.app/sitemap.xml)
+- [Robots rules](https://dance-tonight.vercel.app/robots.txt)

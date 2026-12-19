@@ -34,6 +34,7 @@ import { MoreLanguages } from "./MoreLanguages";
 import { initialsFor } from "@/lib/auth/initials";
 import { Logo } from "./Logo";
 import { NavSearch } from "./NavSearch";
+import { analyticsEnabled, openCookieSettings } from "./Analytics";
 
 type NavLink = { href: string; label: string };
 
@@ -337,6 +338,13 @@ function Footer() {
                   </Link>
                 </li>
               ))}
+              {analyticsEnabled && (
+                <li>
+                  <Link component="button" type="button" variant="body2" onClick={openCookieSettings} sx={{ display: "inline-block", py: 1.25 }}>
+                    {t("Cookie settings")}
+                  </Link>
+                </li>
+              )}
             </Box>
           </Box>
         </Box>

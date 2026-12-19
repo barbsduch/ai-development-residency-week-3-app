@@ -126,9 +126,10 @@ export function SwipeView() {
               }}
             >
               <Box sx={{ pointerEvents: "none" }}><NightImage night={night} rounded={false} ratio="16 / 9" /></Box>
-              {/* Stamps that fade in while dragging. */}
-              <Box aria-hidden="true" sx={{ position: "absolute", top: 24, left: 20, px: 1.5, py: .5, border: "3px solid", borderRadius: 2, fontWeight: 800, fontSize: "1.4rem", transform: "rotate(-12deg)", color: color.going.text, bgcolor: color.going.bg, opacity: Math.max(0, Math.min(1, offset / THRESHOLD)) }}>{t("SAVE")}</Box>
-              <Box aria-hidden="true" sx={{ position: "absolute", top: 24, right: 20, px: 1.5, py: .5, border: "3px solid", borderRadius: 2, fontWeight: 800, fontSize: "1.4rem", transform: "rotate(12deg)", color: "#fff", bgcolor: "#5c5470", opacity: Math.max(0, Math.min(1, -offset / THRESHOLD)) }}>{t("SKIP")}</Box>
+              {/* Stamps that fade in while dragging. Hidden (not just see-through) when still, so
+                  checkers like WAVE don't read invisible text as low contrast (Week 9). */}
+              <Box aria-hidden="true" sx={{ position: "absolute", top: 24, left: 20, px: 1.5, py: .5, border: "3px solid", borderRadius: 2, fontWeight: 800, fontSize: "1.4rem", transform: "rotate(-12deg)", color: color.going.text, bgcolor: color.going.bg, opacity: Math.max(0, Math.min(1, offset / THRESHOLD)), visibility: offset > 0 ? "visible" : "hidden" }}>{t("SAVE")}</Box>
+              <Box aria-hidden="true" sx={{ position: "absolute", top: 24, right: 20, px: 1.5, py: .5, border: "3px solid", borderRadius: 2, fontWeight: 800, fontSize: "1.4rem", transform: "rotate(12deg)", color: "#fff", bgcolor: "#5c5470", opacity: Math.max(0, Math.min(1, -offset / THRESHOLD)), visibility: offset < 0 ? "visible" : "hidden" }}>{t("SKIP")}</Box>
               <Box sx={{ p: 2.5 }}>
                 <Typography sx={{ color: "primary.main", fontWeight: 700, fontSize: ".8rem", textTransform: "uppercase", letterSpacing: ".06em" }}>{whenLabel(night, new Date(), locale)}</Typography>
                 <Typography variant="h2" sx={{ fontSize: "1.5rem", my: .5 }}>{night.name}</Typography>

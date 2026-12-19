@@ -24,7 +24,7 @@ export async function listPublicNights(): Promise<Night[]> {
 }
 
 /** Numbers can arrive as text from Postgres `numeric`, so make sure they are numbers. */
-function toNight(row: Record<string, unknown>): Night {
+export function toNight(row: Record<string, unknown>): Night {
   return {
     ...(row as unknown as Night),
     organiser_name: (row.organiser_name as string | null) ?? "Organiser",

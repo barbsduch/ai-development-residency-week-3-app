@@ -114,6 +114,54 @@ jobs:
       - run: npm ci
       - run: npm run test:api
 
+  # ---- New in Week 9: gates that keep the site findable and accessible (ADR 0008 to 0013) ----
+
+  seo-aeo:
+    name: "Week 9: SEO and AEO (titles, descriptions, structured data, robots.txt, sitemap)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: week-3-app/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:seo
+
+  accessibility:
+    name: "Week 9: Accessibility, WCAG 2.2 AA (axe on every public page, phone and desktop, light and dark)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Fake IDs, only so the cookie banner appears and is checked too. Nothing is loaded
+      # from Google or Microsoft unless someone presses "Accept", and the check never does.
+      NEXT_PUBLIC_GA_ID: G-CICHECK000
+      NEXT_PUBLIC_CLARITY_ID: cicheck000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: week-3-app/package-lock.json }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run check:a11y
+
+  lighthouse:
+    name: "Week 9: Lighthouse (accessibility and SEO scores at least 95)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: week-3-app/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:lighthouse
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: lighthouse-reports, path: week-3-app/.lighthouseci, retention-days: 14 }
+
   week1-skills:
     name: Week 1 Claude skills
     runs-on: ubuntu-latest
