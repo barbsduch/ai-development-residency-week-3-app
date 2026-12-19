@@ -16,7 +16,8 @@ Logged-in dancers tap a quick pick (Tonight, Beginner friendly, Under £10, Bach
 | 5 | 10 asks per person a day (one constant, easy to change) | Proposed default, not yet confirmed by Barbara | ADR 0006 |
 | 6 | Time budget 25 s (8 s was too short for free models, measured 6–17 s) | Build finding | ADR 0004 |
 | 7 | Stop at once when the account's free daily limit is reached | Build finding | ADR 0004 |
-| 8 | Week 6 F-03 (security headers) and F-01 (dependency alerts) **not** in this build | Waiting for Barbara | `docs/week-8/README.md` |
+| 8 | Fix Week 6 **F-03**: security headers, framing blocked, full CSP in report-only mode first | Barbara, 19 Dec | ADR 0007, PR #21 |
+| 9 | Week 6 F-01 (GitHub dependency alerts) not done: it's a GitHub setting only Barbara can switch on | Waiting for Barbara | Notion fix specs |
 
 ## Files
 | Area | Files |
@@ -26,15 +27,19 @@ Logged-in dancers tap a quick pick (Tonight, Beginner friendly, Under £10, Bach
 | Privacy | `src/views/Privacy.tsx`: new "Find my night helper" section |
 | Database | `supabase/migrations/20261219120000_ask_usage.sql` (applied live 19 Dec), `supabase/tests/ask_usage_test.sql` |
 | Tests and CI | `tests/ask.test.mjs` (17 tests), `scripts/check-api-rules.mjs`, 2 new CI jobs in `.github/workflows/ci.yml`, `scripts/run-evals.mjs` (manual) |
-| Docs | ADR 0004–0006, `docs/api-standards.md`, `docs/week-8/*`, PenTest addendum in `security/pentest-report.md` |
+| Security headers | `next.config.ts`, `src/lib/securityHeaders.ts`, header check in `scripts/smoke-pages.mjs` (gate G8) |
+| Docs | ADR 0004–0007, `docs/api-standards.md`, `docs/week-8/*`, PenTest addendum in `security/pentest-report.md` |
 
 ## Test results (19 Dec 2026)
 - Unit tests: all pass (17 new; 56 in `npm test` in total). Type check, lint and production build pass. Smoke test of 4 key pages passes.
 - API rules check (G1, G2, G9, G10): pass.
 - SQL test on the live database: pass.
 - Local server, real Supabase: 401 / 400 / 405 cases pass. Logged in, the real path (auth → limit → feed → OpenRouter) ran end-to-end.
-- Evals: 7 of 7 run read correctly, 0 made-up nights. 3 waiting for OpenRouter's limit to reset.
+- Evals: 7 of 7 run read correctly, 0 made-up nights. Cases 8–10 (including the prompt-injection test): ⏳ Scheduled: runs 00:05 UTC 20 Dec, after OpenRouter's free daily limit resets. Results to be added.
 - Phone width (375 px): no sideways scrolling.
+
+## Shipped
+- 19 Dec 2026: PR #20 (Find my night) and PR #21 (security headers) merged with Barbara's OK. Checked on https://dance-tonight.vercel.app: pages load, `/api/ask` refuses requests without a login, and all security headers are present.
 
 ## Known limits
 - 50 free AI answers a day for the whole OpenRouter account, shared with the Week 7 chatbot.
