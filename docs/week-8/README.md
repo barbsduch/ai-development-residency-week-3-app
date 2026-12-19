@@ -26,7 +26,7 @@ Chosen by Barbara on 19 Dec 2026. Nothing is built yet: building starts once she
 Already in the app, so not options: the map (OpenFreeMap + Nominatim) and "Add to calendar" (an `.ics` file).
 
 ## Open questions for Barbara (one at a time)
-1. **OpenRouter balance is −$0.07.** OpenRouter says a negative balance can block free models too (error 402). It needs to be at $0 or above before the build. Buying 10 credits also raises the free limit from 50 to 1,000 answers a day. Your call.
+1. ~~OpenRouter balance~~ **Tested 19 Dec:** free models still work at −$0.07 (HTTP 200, cost $0). Nothing to pay now. Buying 10 credits would raise the free limit from 50 to 1,000 a day (optional).
 2. ~~Which free models~~ **Decided 19 Dec:** the 4 above. There's no free GPT-OSS.
 3. **Daily limit per person:** 10 asks a day is proposed (ADR 0006).
 4. **Week 6 findings to fix during the build** (from `security/pentest-report.md`):

@@ -25,3 +25,9 @@ Plain-language notes, newest at the bottom.
 - Barbara asked for a free model like GPT-OSS. OpenRouter's live list shows no free GPT-OSS today (both sizes are paid only).
 - **Barbara's decision: use 4 free models, tried in order:** `google/gemma-4-31b-it:free`, `z-ai/glm-5.3:free`, `nvidia/nemotron-3.5-super-vl:free`, `google/gemma-4-26b-a4b-it:free`. All four support tool calling.
 - She asked for the same 4 in the Week 7 chatbot. Passed to the manager session.
+
+## 19 Dec 2026 · Test call (with Barbara's OK)
+- 4 small test calls using her key from `.env.local` (the key was never printed).
+- `gemma-4-31b-it:free` and `glm-5.3:free`: 429 "temporarily rate-limited upstream" (busy shared free pool, not her account).
+- `nemotron-3.5-super-vl:free`: **HTTP 200, answered, cost $0**.
+- Result: the −$0.07 balance does **not** block free models, so nothing needs paying now. And trying the 4 models in order really is needed.

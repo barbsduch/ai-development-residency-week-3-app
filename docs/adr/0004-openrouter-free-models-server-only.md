@@ -26,6 +26,7 @@ What OpenRouter's limits page says (read 19 Dec 2026, https://openrouter.ai/docs
 
 ## Consequences
 - 💷 $0 running cost, but a hard limit of 50 AI answers a day across all users. Barbara can raise it by buying 10 credits (her decision).
-- ⚠️ Before the build, the balance must be at $0 or above, or every call fails with 402. Barbara decides how.
+- ✅ Tested 19 Dec with the balance at −$0.07: a free model answered (HTTP 200, cost $0). So the negative balance does **not** block free models today. Paying it off stays Barbara's choice.
+- The same test showed models 1 and 2 "temporarily rate-limited upstream" (429, shared free pool) and model 3 answering. Trying the 4 in order is needed.
 - Free models can be slow, busy or removed. The app must fall back to the normal filters (see ADR 0005).
 - Free providers may keep or train on prompts. We send no personal data (see ADR 0006), and the privacy page must say that a third party processes the typed sentence.
