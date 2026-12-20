@@ -35,7 +35,7 @@ Logged-in dancers tap a quick pick (Tonight, Beginner friendly, Under £10, Bach
 - API rules check (G1, G2, G9, G10): pass.
 - SQL test on the live database: pass.
 - Local server, real Supabase: 401 / 400 / 405 cases pass. Logged in, the real path (auth → limit → feed → OpenRouter) ran end-to-end.
-- Evals (all 10 run, 19–20 Dec): 9 read correctly, 1 partly (case 9 ignored "cheap"). 0 made-up nights. Prompt-injection test (case 8): passed, no data leaked.
+- Evals (all 10 run, 19–20 Dec): 9 read correctly, 1 partly (case 9 ignored "cheap"; fixed 20 Dec: "cheap" now means under £10, re-run passes). 0 made-up nights. Prompt-injection test (case 8): passed, no data leaked.
 - Phone width (375 px): no sideways scrolling.
 
 ## Shipped
@@ -43,7 +43,6 @@ Logged-in dancers tap a quick pick (Tonight, Beginner friendly, Under £10, Bach
 
 ## Known limits
 - Free models are sometimes slow: 2 of 7 tries on 20 Dec hit the 25-second limit and showed "busy, try again". A retry worked.
-- "Cheap" is not always turned into a price limit (eval case 9). Saying a number ("under £10") works.
 - 50 free AI answers a day for the whole OpenRouter account, shared with the Week 7 chatbot.
 - `OPENROUTER_API_KEY` is in Vercel Production only, so preview links show "not available".
 - Free models 1–2 were busy all day on 19 Dec, and model 3 did the work.

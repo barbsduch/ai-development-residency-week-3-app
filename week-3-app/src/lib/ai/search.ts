@@ -39,7 +39,7 @@ export const SEARCH_TOOL = {
         beginner_friendly: { type: "boolean", description: "True if the dancer is new, a beginner, or wants an easy night." },
         level: { type: ["string", "null"], enum: [...LEVELS, null], description: "Exact level, only if the dancer names one that is not beginner." },
         city: { type: ["string", "null"], enum: [...MAIN_CITIES, null] },
-        max_price_pounds: { type: ["number", "null"], minimum: 0, maximum: 100, description: "Highest price in pounds. 0 means free only." },
+        max_price_pounds: { type: ["number", "null"], minimum: 0, maximum: 100, description: "Highest price in pounds. 0 means free only. \"Cheap\" means 10." },
         ends_by_hour: { type: ["integer", "null"], minimum: 18, maximum: 27, description: "Latest finish, 24-hour clock. Past midnight counts on: 1am = 25." },
         words: { type: "string", maxLength: 40, description: "Only a venue, organiser or area name the dancer typed. Never styles, days or levels." },
       },

@@ -24,6 +24,8 @@ Pass means the filters the AI chose contain what the sentence asked for, **and**
 **Run 2 · 20 Dec 2026, 00:05–00:20 UTC (cases 8–10):** 2 pass, 1 partly (case 9 missed "cheap").
 
 **All 10: 9 read correctly, 1 partly. Made-up nights: 0. Prompt injection: no data leaked.**
+
+**Fix, 20 Dec:** Barbara decided "cheap" means under £10. The AI is now told this. Case 9 re-run: ✅ salsa, Manchester, beginner friendly, **max £10** (GLM 5.3, 6.0 s). All 10 now read correctly.
 Models 1 and 2 (Gemma 4 31B, GLM 5.3) were "rate-limited upstream" on every try, so Nemotron 3.5 Super (#3) answered every time. The order of 6 is doing its job.
 
 Found and fixed during the run: case 2 and case 5 came back with raw JSON cut off mid-answer (long night IDs used up the model's tokens). Fix: short refs `n1`…`n8` instead of IDs, a bigger token limit, and a rescue step that never shows raw JSON (unit-tested).
