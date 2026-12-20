@@ -20,7 +20,7 @@ The lead column in each table below still names the next source of evidence. On 
 
 ## Confirmed issues awaiting a retest
 
-**PR-04, PR-05 / F-03** — No security headers; another site can frame the app. Proposed fix in `next.config.ts`, not applied.
+**PR-04, PR-05 / F-03** — Fixed in pull request #21 (19 Dec): security headers now on every page. Now pass on the local build. The live site was not re-checked here.
 
 **DM-04, DM-09 / F-04** — The crowd breakdown can reveal one known person's role. Decide together with DM-08.
 
@@ -85,8 +85,8 @@ The lead column in each table below still names the next source of evidence. On 
 | ID | What remains unverified | Evidence so far | Suggested lead |
 |---|---|---|---|
 | PR-03 | Approved image origins | Observed (19 Dec) — an organiser can set image_url to any https site (possible tracking pixel). Product decision | Product owner |
-| PR-04 | Production security headers | Fail (19 Dec) — no security headers in next.config.ts and none on the local build: CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy (F-03). Hosted not re-checked | Configuration review |
-| PR-05 | Framing restrictions | Fail (19 Dec) — no X-Frame-Options or frame-ancestors, so another site can frame the app (F-03) | Independent assessment |
+| PR-04 | Production security headers | Fail (19 Dec) — no security headers in next.config.ts and none on the local build: CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy (F-03). Hosted not re-checked. **Fixed 19 Dec (PR #21), now Pass on the local build** | Configuration review |
+| PR-05 | Framing restrictions | Fail (19 Dec) — no X-Frame-Options or frame-ancestors, so another site can frame the app (F-03). **Fixed 19 Dec (PR #21), now Pass on the local build** | Independent assessment |
 | PR-06 | Third-party script integrity and data access | Observed (19 Dec, code review) — GTranslate loads only after the visitor opts in, from cdn.gtranslate.net/latest with no integrity check; once loaded it can read the page and the session cookie (F-05, Low) | Engineering review |
 | PR-08 | Privacy of browser storage and URLs | Partial (19 Dec, code review) — browser storage holds language, a counter, a flash message and the pending sign-up email (sessionStorage); the Supabase session is in a cookie scripts can read. Hosted cookie flags unverified | Staging review |
 
