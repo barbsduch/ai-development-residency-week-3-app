@@ -3,7 +3,7 @@
 Plain-language notes, newest at the bottom.
 
 ## 19 Dec 2026 · Choosing the API
-- Read the Week 8 brief (Premium track): pick an API that meets an unmet need, keep it usable for people with ADHD, and deliver ADRs, a PenTest, CI checks and a Summary of Changes.
+- Read the Week 8 coding challenge (Premium track): pick an API that meets an unmet need, keep it usable for people with ADHD, and deliver ADRs, a PenTest, CI checks and a Summary of Changes.
 - Checked what the app already has: a map (OpenFreeMap + Nominatim) and "Add to calendar". So those weren't options.
 - Showed Barbara 5 options with evidence from her survey ranking and Week 2 research. **She chose OpenRouter, for a "Find my night" helper.**
 - Sketched the screen: quick-pick buttons, one optional sentence, 1–3 night cards with a reason each.

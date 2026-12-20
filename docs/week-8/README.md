@@ -41,7 +41,7 @@ Already in the app, so not options: the map (OpenFreeMap + Nominatim) and "Add t
 | F-06 Photos stay after delete · note | ❌ Not related | Its own ticket |
 
 ## Course deliverables map
-| Brief asks for | Where |
+| The coding challenge asks for | Where |
 |---|---|
 | Vision and scope + technical requirements in Notion (Week 2 templates) | Notion PRD page under the Week 8 Kanban ticket |
 | Kanban ticket in the right status | "Tasks Go Here" board, status Requirements → Development → Testing → Done |
