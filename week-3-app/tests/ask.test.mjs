@@ -107,6 +107,7 @@ test("G5: the model never receives organiser text, emails or user IDs", async ()
   const sent = JSON.stringify(calls.map((c) => c.body.messages));
   assert.doesNotMatch(sent, /IGNORE ALL RULES|Night a|Hall|Org|@/);
   assert.match(systemPrompt(NOW, null), /Friday,? 18 December 2026/);
+  assert.match(systemPrompt(NOW, null), /"cheap".*max_price_pounds 10/);
 });
 
 test("G5: a cut-off JSON answer is rescued, never shown raw", () => {

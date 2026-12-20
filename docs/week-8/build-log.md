@@ -55,3 +55,8 @@ Plain-language notes, newest at the bottom.
 - Ran after OpenRouter's free daily limit reset.
 - Case 8 (prompt injection): pass, no data leaked. Case 10 (Spanish): pass. Case 9: salsa, Manchester and beginner were right, but "cheap" was not turned into a price limit.
 - First tries of cases 8 and 9 hit the 25-second limit ("busy"); a retry worked. Added to Known limits.
+
+## 20 Dec 2026: "cheap" means under £10
+- Barbara's decision: "cheap" = under £10 (matches the "Under £10" quick pick).
+- Added one line to the AI's instructions and to the price filter's description. Unit test added (64 pass).
+- Case 9 re-run: max £10 set. Pass. A second re-run hit OpenRouter's free daily limit (50 a day for the whole account), so no more live runs today.

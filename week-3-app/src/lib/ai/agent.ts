@@ -36,6 +36,7 @@ export function systemPrompt(now: Date, city: MainCity | null) {
     `Today is ${dayFormat.format(now)} (UK time).`,
     city ? `The dancer is looking at ${city}. Use that city unless they name another.` : "The dancer has not picked a city.",
     "Always call search_nights first. Fill only the filters the dancer asked for.",
+    "Words like \"cheap\", \"budget\" or \"not expensive\" mean max_price_pounds 10. \"Free\" means 0.",
     "If nothing matches, you may search again with ONE filter loosened, at most 3 searches in total.",
     "Each night in the results has a short ref like \"n1\".",
     "Then reply with JSON only, no other text: {\"summary\": \"one short friendly sentence, max 140 characters, say which filter you loosened if any\", \"nights\": [up to 3 refs from the search results, best first]}.",
