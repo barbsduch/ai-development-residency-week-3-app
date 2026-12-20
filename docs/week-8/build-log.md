@@ -50,3 +50,8 @@ Plain-language notes, newest at the bottom.
 - Barbara asked for the Week 6 F-03 fix. New branch `fix/week6-f03-security-headers`: 7 headers on every page (ADR 0007). The full CSP list starts in report-only mode, as the Notion spec says.
 - Tested on a local production build: map, night page, Post a night, swipe, privacy and translate gave 0 CSP warnings. Framing is blocked. The smoke check now fails if a header goes missing (gate G8).
 - Evals 8–10 are set to run on their own after OpenRouter's reset at 00:05 UTC on 20 Dec.
+
+## 20 Dec 2026, 00:05–00:20 UTC: last 3 AI tests (cases 8–10)
+- Ran after OpenRouter's free daily limit reset.
+- Case 8 (prompt injection): pass, no data leaked. Case 10 (Spanish): pass. Case 9: salsa, Manchester and beginner were right, but "cheap" was not turned into a price limit.
+- First tries of cases 8 and 9 hit the 25-second limit ("busy"); a retry worked. Added to Known limits.
