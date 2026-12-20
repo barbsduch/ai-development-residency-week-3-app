@@ -2,7 +2,7 @@
 
 18–19 December 2026 · feat/week6-security · Application baseline 8395b14, additional tests after d7501cb, abuse cases on e5d648d
 
-**Updated 19 December 2026: 31 local passes · 1 dashboard pass · 6 failed · 6 observed · 19 partial · 1 untested** across the [64 planned checks](pentest-report.md#5-audit-table-the-test-plan). The 19 December abuse cases ran on local copies only ([evidence](local-test-output.md#claude-code-abuse-cases--19-december)). Earlier results below are kept as they were.
+**Updated 19 December 2026: 31 local passes · 1 dashboard pass · 6 failed · 6 observed · 19 partial · 1 untested** across the [64 planned checks](pentest-report.md#5-audit-table-the-test-plan). The 19 December abuse cases ran on local copies only ([evidence](local-test-output.md#claude-code-abuse-cases--19-december)). Earlier results below are kept as they were. **Update 20 December:** F-03 was fixed (PR #21), so PR-04 and PR-05 now pass: 34 passed · 4 failed.
 
 ## Results by level
 
@@ -18,7 +18,7 @@ DB-16 met its zero-error criterion in both advisor panels. Eight security warnin
 
 ## What needs your input
 
-- **F-03 (PR-04, PR-05).** OK to add security headers in `next.config.ts` on a branch? Proposed in the [report](pentest-report.md#7-recommendations-and-remediation); not applied.
+- **F-03 (PR-04, PR-05).** Done: security headers added in pull request #21 (19 Dec).
 - **F-04 with DM-08.** How should small or one-role crowds be shown? The [abuse cases](local-db/abuse-cases.mjs) show the breakdown can reveal one known person's role.
 - **F-06 / ST-06.** When should a deleted night's or account's photos be removed?
 

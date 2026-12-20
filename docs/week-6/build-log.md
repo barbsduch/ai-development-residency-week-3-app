@@ -61,3 +61,6 @@ Built a separate local Next app and Supabase database with four synthetic accoun
 - Fact-checked where everything goes with the manager session, against the curriculum: reports in `/security` on GitHub, fix specs in Notion. Opened the Security Research Report Template: the report's 5 sections match it.
 - Wrote the fix specs in Notion (one toggle per fix, with problem, requirements, acceptance criteria and retest). Kanban: Week 6 card → Testing; "Test with 2 accounts per type" → Done.
 - Pushed the branch and opened a pull request for Barbara to merge.
+
+## 20 Dec 2026: F-03 recorded as fixed
+- F-03 (security headers) was fixed in pull request #21 on 19 Dec, after the Week 6 pull request merged. Updated the PenTest report, results summary, checklist, Notion card and fix specs. PR-04 and PR-05 now pass on the local build: 34 passed, 4 failed. The live site was not re-checked here. Barbara's reflection text is untouched.
