@@ -1,6 +1,6 @@
 # Security Research Report: The Database Layer of Dance Tonight
 
-**Author:** Barbara Duchnowska (with Claude Code)
+**Author:** Barbara (with Claude Code)
 **Date:** 18 December 2026
 **Layer:** Database
 
