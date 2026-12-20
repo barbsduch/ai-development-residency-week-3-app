@@ -6,7 +6,7 @@
 
 People can browse public events while keeping their own attendance plans private.
 
-Barbara Duchnowska   /   Week 6 research
+Barbara   /   Week 6 research
 
 **Speaker notes**
 
